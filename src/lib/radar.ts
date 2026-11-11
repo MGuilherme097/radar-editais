@@ -89,6 +89,11 @@ export const prazoCurto = (o: Oportunidade) => {
   return dias != null && dias < DIAS_MINIMOS;
 };
 
+/** Ids das notícias de portais (prefixos de PORTAIS em lib/coletaNoticias.ts: manter iguais). */
+const ID_NOTICIA = /^(obs3|abcr|filan|itau|gife)-/;
+/** Ids de fontes estruturadas oficiais (Transferegov). */
+const ID_OFICIAL = /^tgov-/;
+
 /** Notícia sem prazo identificado sai depois disso (quase sempre já encerrou). */
 const DIAS_NOTICIA_SEM_PRAZO = 45;
 
@@ -96,9 +101,9 @@ const DIAS_NOTICIA_SEM_PRAZO = 45;
 export function saiDoRadar(o: Oportunidade, status: Status) {
   if (status === "Submetida") return false;
   if (urgencia(o) === "encerrado") return true;
-  // Notícia (Observatório) sem prazo e sem ninguém acompanhando: sai depois de 45 dias.
+  // Notícia sem prazo e sem ninguém acompanhando: sai depois de 45 dias.
   const dias = diasAte(o.publicado);
-  return /observat/i.test(o.fonte) && !o.prazo && status === "Nova" && dias != null && dias < -DIAS_NOTICIA_SEM_PRAZO;
+  return ID_NOTICIA.test(o.id) && !o.prazo && status === "Nova" && dias != null && dias < -DIAS_NOTICIA_SEM_PRAZO;
 }
 
 // ---------- Duplicatas (o mesmo edital vindo de fontes diferentes) ----------
@@ -119,7 +124,10 @@ function palavras(titulo: string) {
 
 /** Mesmo prazo e títulos quase iguais (ex.: "BNDES Periferias em Rede (6º ciclo)" no radar e no Prosas). */
 export function mesmoEdital(a: Oportunidade, b: Oportunidade): boolean {
-  if (a.id === b.id || (a.prazo ?? "").slice(0, 10) !== (b.prazo ?? "").slice(0, 10)) return false;
+  if (a.id === b.id) return false;
+  // Duas notícias (ou notícia e cadastro) apontando para a mesma página de edital.
+  if (a.link && a.link === b.link && !/^https?:\/\/[^/]+\/?$/.test(a.link) && !/transferegov/.test(a.link)) return true;
+  if ((a.prazo ?? "").slice(0, 10) !== (b.prazo ?? "").slice(0, 10)) return false;
   // Duas entradas da mesma fonte são editais distintos para ela (ex.: dois fomentos com o mesmo nome).
   if (/prosas/i.test(a.fonte) && /prosas/i.test(b.fonte)) return false;
   const pa = palavras(a.titulo);
@@ -133,8 +141,8 @@ export function mesmoEdital(a: Oportunidade, b: Oportunidade): boolean {
 
 /** Qual das duas cópias fica: a que a equipe já acompanha, depois a cadastrada à mão, depois a mais antiga. */
 function peso(o: Oportunidade, acomp: MapaAcompanhamento) {
-  // Cadastrada à mão > notícia do Observatório (traz link da fonte e resumo) > Prosas.
-  const fonte = /prosas/i.test(o.fonte) ? 0 : /observat/i.test(o.fonte) ? 1 : 2;
+  // Cadastrada à mão > fonte oficial (Transferegov) > notícia (traz link da fonte e resumo) > Prosas.
+  const fonte = o.id.startsWith("prosas-") ? 0 : ID_NOTICIA.test(o.id) ? 1 : ID_OFICIAL.test(o.id) ? 1.5 : 2;
   return (acomp[o.id] ? 4 : 0) + fonte;
 }
 
