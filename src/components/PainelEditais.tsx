@@ -2,7 +2,16 @@
 
 import { useMemo, useState } from "react";
 import CartaoEdital from "@/components/CartaoEdital";
-import { EM_ANDAMENTO, FILTROS_INICIAIS, filtrar, ordenar, statusDe, type Filtros } from "@/lib/radar";
+import {
+  DIAS_MINIMOS,
+  EM_ANDAMENTO,
+  FILTROS_INICIAIS,
+  filtrar,
+  ordenar,
+  prazoCurto,
+  statusDe,
+  type Filtros,
+} from "@/lib/radar";
 import { STATUS, type MapaAcompanhamento, type Oportunidade } from "@/types/oportunidade";
 
 type Props = {
@@ -22,7 +31,9 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
   );
   const visiveis = useMemo(() => filtrar(oportunidades, acomp, f).sort(ordenar), [oportunidades, acomp, f]);
   const andamento = visiveis.filter((o) => EM_ANDAMENTO.includes(statusDe(acomp, o.id)));
-  const demais = visiveis.filter((o) => !EM_ANDAMENTO.includes(statusDe(acomp, o.id)));
+  const resto = visiveis.filter((o) => !EM_ANDAMENTO.includes(statusDe(acomp, o.id)));
+  const demais = resto.filter((o) => !prazoCurto(o));
+  const curtos = resto.filter(prazoCurto);
 
   const muda = <K extends keyof Filtros>(k: K, v: Filtros[K]) => setF((atual) => ({ ...atual, [k]: v }));
   const grade = (lista: Oportunidade[]) => (
@@ -59,8 +70,8 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
           Prazo
           <select value={f.prazo} onChange={(e) => muda("prazo", e.target.value as Filtros["prazo"])} className={campo}>
             <option value="">Qualquer prazo</option>
-            <option value="30">Encerra em até 30 dias</option>
-            <option value="60">Encerra em até 60 dias</option>
+            <option value="20">Perto dos 20 dias (20 a 29)</option>
+            <option value="30">Perto dos 30 dias (30 a 39)</option>
             <option value="continuo">Contínuas ou sem data</option>
           </select>
         </label>
@@ -98,7 +109,7 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
       )}
 
       <section className="grid gap-3">
-        {andamento.length > 0 && (
+        {(andamento.length > 0 || curtos.length > 0) && (
           <h2 className="text-xs font-bold uppercase tracking-widest text-magenta">
             Oportunidades do radar ({demais.length})
           </h2>
@@ -107,10 +118,22 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
           grade(demais)
         ) : (
           <div className="rounded-2xl border border-dashed border-linha bg-superficie p-8 text-center text-suave">
-            Nenhuma oportunidade com esses filtros.
+            Nenhuma oportunidade com {DIAS_MINIMOS} dias ou mais de prazo com esses filtros.
           </div>
         )}
       </section>
+
+      {curtos.length > 0 && (
+        <section className="grid gap-3">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-suave">
+              Prazo curto: menos de {DIAS_MINIMOS} dias ({curtos.length})
+            </h2>
+            <p className="mt-1 text-sm text-suave">Pouco tempo para montar uma proposta. Ficam aqui só para consulta.</p>
+          </div>
+          {grade(curtos)}
+        </section>
+      )}
     </div>
   );
 }

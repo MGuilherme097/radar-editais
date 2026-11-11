@@ -34,15 +34,15 @@ export default function BotaoColetar({ ultima }: { ultima: InfoColeta | null }) 
       <p className="text-suave">
         {ultima ? (
           <>
-            Última busca no Prosas: <b className="text-tinta">{dataHora(ultima.em)}</b>
+            Última busca: <b className="text-tinta">{dataHora(ultima.em)}</b>
             {ultima.erro ? (
               <span className="text-urgente"> · falhou ({ultima.erro})</span>
             ) : (
-              <> · {ultima.novos} novo(s) entre {ultima.abertos} editais abertos</>
+              <> · {ultima.novos === 1 ? "1 edital novo" : `${ultima.novos} editais novos`}</>
             )}
           </>
         ) : (
-          "Busca automática no Prosas: todo dia pela manhã."
+          "Busca automática todo dia pela manhã."
         )}
         {aviso && <span className="ml-2 font-semibold text-azul">{aviso}</span>}
       </p>

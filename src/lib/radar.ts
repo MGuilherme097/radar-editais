@@ -81,10 +81,23 @@ export function ordenar(a: Oportunidade, b: Oportunidade): number {
   return da - db;
 }
 
+/** Menos que isso não dá tempo de montar uma proposta: vai para a seção "Prazo curto". */
+export const DIAS_MINIMOS = 20;
+
+export const prazoCurto = (o: Oportunidade) => {
+  const dias = diasAte(o.prazo);
+  return dias != null && dias < DIAS_MINIMOS;
+};
+
+/** Encerrado sai do radar; só fica o que a equipe já submeteu (aguardando resultado). */
+export const saiDoRadar = (o: Oportunidade, status: Status) =>
+  urgencia(o) === "encerrado" && status !== "Submetida";
+
 export type Filtros = {
   busca: string;
   tema: string;
-  prazo: "" | "30" | "60" | "continuo";
+  /** "20" = de 20 a 29 dias (logo cruza os 20); "30" = de 30 a 39 dias (logo cruza os 30). */
+  prazo: "" | "20" | "30" | "continuo";
   status: "" | Status;
   mostrarDescartadas: boolean;
 };
@@ -106,7 +119,10 @@ export function filtrar(lista: Oportunidade[], acomp: MapaAcompanhamento, f: Fil
     if (f.tema && o.tema !== f.tema) return false;
     const dias = diasAte(o.prazo);
     if (f.prazo === "continuo" && dias != null) return false;
-    if (f.prazo && f.prazo !== "continuo" && (dias == null || dias > Number(f.prazo))) return false;
+    if (f.prazo && f.prazo !== "continuo") {
+      const de = Number(f.prazo);
+      if (dias == null || dias < de || dias >= de + 10) return false;
+    }
     if (busca && ![o.titulo, o.financiador, o.local, o.objetivo].join(" ").toLowerCase().includes(busca))
       return false;
     return true;
