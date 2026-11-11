@@ -112,7 +112,7 @@ const TEMAS: { tema: string; nota: number; termos: RegExp }[] = [
  * - 11/11/2026, FUNBIO "Restauração ecológica e recursos hídricos": meio ambiente puro não é nossa linha.
  */
 const EXCLUIR =
-  /\b(bolsas? de (extensao|iniciacao|pos|mestrado|doutorado|pesquisa)|extensao (tecnologica|universitaria)|professor visitante|iniciacao cientifica|pos-?graduacao|mestrado|doutorado|bioterio\w*|residencia (medica|multiprofissional)|intercambio|startups?|fapesp|pipe|eficiencia energetica|carnaval|registro de entidades|universitarios|pos-graduandos|recem-formados|restauracao (ecologica|florestal)|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|bacias? hidrografic\w*|nascentes|areas? degradad\w*)\b/;
+  /\b(bolsas? de (extensao|iniciacao|pos|mestrado|doutorado|pesquisa)|extensao (tecnologica|universitaria)|professor visitante|iniciacao cientifica|pos-?graduacao|mestrado|doutorado|bioterio\w*|residencia (medica|multiprofissional)|intercambio|startups?|fapesp|pipe|eficiencia energetica|carnaval|registro de entidades|universitarios|pos-graduandos|recem-formados|restauracao (ecologica|florestal|ambiental)|bacias? do rio|cadeias? produtivas?|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|bacias? hidrografic\w*|nascentes|areas? degradad\w*)\b/;
 
 /** Financiadores que aceitam projeto de qualquer tema (crescer conforme aparecerem casos). */
 const TEMA_LIVRE =
@@ -125,7 +125,10 @@ export function triar(e: EditalProsas): Triagem {
   return triarTexto(`${e.titulo} ${e.financiador}`, e.areas);
 }
 
-/** Triagem de qualquer fonte: título + financiador (+ resumo, quando houver). Áreas = ids de área do Prosas. */
+/** Cai numa exclusão (fora do perfil mesmo que seja para OSC). */
+export const excluido = (bruto: string) => EXCLUIR.test(semAcento(bruto));
+
+/** Triagem de qualquer fonte:título + financiador (+ resumo, quando houver). Áreas = ids de área do Prosas. */
 export function triarTexto(bruto: string, areas: string[] = []): Triagem {
   const texto = semAcento(bruto);
   if (EXCLUIR.test(texto)) return null;

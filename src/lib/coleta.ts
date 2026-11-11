@@ -7,8 +7,9 @@ import {
   registrarFalhaColeta,
   type InfoColeta,
 } from "@/lib/armazenamento";
-import { coletarObservatorio, FONTE_OBSERVATORIO } from "@/lib/coletaObservatorio";
+import { coletarPortal, PORTAIS } from "@/lib/coletaNoticias";
 import { listarAbertosProsas, paraOportunidade, triar } from "@/lib/coletaProsas";
+import { coletarTransferegov, FONTE_TRANSFEREGOV } from "@/lib/coletaTransferegov";
 import { duplicadas, saiDoRadar, statusDe } from "@/lib/radar";
 import type { Oportunidade } from "@/types/oportunidade";
 
@@ -37,13 +38,25 @@ async function doProsas(porId: Map<string, Oportunidade>, em: string): Promise<C
   return { fonte: "Prosas", vistos: abertos.length, candidatas, prazos };
 }
 
-async function doObservatorio(porId: Map<string, Oportunidade>, em: string): Promise<Colhido> {
-  const r = await coletarObservatorio(new Set(porId.keys()), em);
-  return { fonte: FONTE_OBSERVATORIO, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
+async function doTransferegov(porId: Map<string, Oportunidade>, em: string): Promise<Colhido> {
+  const r = await coletarTransferegov(new Set(porId.keys()), em);
+  return { fonte: FONTE_TRANSFEREGOV, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
 }
 
-const FONTES = [doProsas, doObservatorio];
-const NOMES = ["Prosas", FONTE_OBSERVATORIO];
+type Fonte = { nome: string; rodar: (porId: Map<string, Oportunidade>, em: string) => Promise<Colhido> };
+
+/** Todas as fontes, verificadas em 11/11/2026 (acesso público e permitido). */
+const FONTES: Fonte[] = [
+  { nome: "Prosas", rodar: doProsas },
+  { nome: FONTE_TRANSFEREGOV, rodar: doTransferegov },
+  ...PORTAIS.map((p) => ({
+    nome: p.nome,
+    rodar: async (porId: Map<string, Oportunidade>, em: string): Promise<Colhido> => {
+      const r = await coletarPortal(p, new Set(porId.keys()), em);
+      return { fonte: p.nome, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
+    },
+  })),
+];
 
 export async function executarColeta({ simular = false } = {}): Promise<ResultadoColeta> {
   const em = new Date().toISOString();
@@ -51,10 +64,12 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
     const [atuais, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
 
-    const resultados = await Promise.allSettled(FONTES.map((f) => f(porId, em)));
+    const resultados = await Promise.allSettled(FONTES.map((f) => f.rodar(porId, em)));
     const colhidos = resultados.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
     const falhas = resultados.flatMap((r, i) =>
-      r.status === "rejected" ? [`${NOMES[i]}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`] : [],
+      r.status === "rejected"
+        ? [`${FONTES[i].nome}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`]
+        : [],
     );
     if (!colhidos.length) throw new Error(falhas.join(" · "));
 
