@@ -3,7 +3,7 @@ import BotaoColetar from "@/components/BotaoColetar";
 import FaixaTitulo from "@/components/FaixaTitulo";
 import PainelEditais from "@/components/PainelEditais";
 import { lerAcompanhamento, lerOportunidades, lerUltimaColeta } from "@/lib/armazenamento";
-import { saiDoRadar, statusDe } from "@/lib/radar";
+import { duplicadas, saiDoRadar, statusDe } from "@/lib/radar";
 
 export default async function PaginaInicial() {
   await connection(); // lê os dados a cada acesso, não no build
@@ -13,7 +13,10 @@ export default async function PaginaInicial() {
     lerUltimaColeta(),
   ]);
   // A coleta diária apaga os encerrados; aqui eles somem já no dia seguinte ao prazo.
-  const oportunidades = todas.filter((o) => !saiDoRadar(o, statusDe(acompanhamento, o.id)));
+  // Cópias do mesmo edital (outra fonte) também somem já, sem esperar a coleta.
+  const abertas = todas.filter((o) => !saiDoRadar(o, statusDe(acompanhamento, o.id)));
+  const copias = duplicadas(abertas, acompanhamento);
+  const oportunidades = abertas.filter((o) => !copias.has(o.id));
 
   return (
     <>

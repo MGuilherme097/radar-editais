@@ -93,6 +93,57 @@ export const prazoCurto = (o: Oportunidade) => {
 export const saiDoRadar = (o: Oportunidade, status: Status) =>
   urgencia(o) === "encerrado" && status !== "Submetida";
 
+// ---------- Duplicatas (o mesmo edital vindo de fontes diferentes) ----------
+
+/** Palavras que não ajudam a distinguir editais ("BRASIL - CHAMADA - ..."). */
+const GENERICAS = new Set([
+  "brasil", "nacional", "chamada", "chamamento", "publica", "publico", "edital", "editais", "ciclo", "selecao",
+  "programa", "premio", "premiacao", "fomento", "para", "com", "dos", "das", "del", "nos", "nas",
+]);
+
+function palavras(titulo: string) {
+  const txt = titulo.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/(\d+)\s*[ºo°]/g, "$1");
+  const todas = txt.match(/[a-z0-9]+/g) ?? [];
+  const numeros = new Set(todas.filter((p) => /^\d+$/.test(p) && !/^(19|20)\d\d$/.test(p))); // sem anos
+  const termos = new Set(todas.filter((p) => !/^\d+$/.test(p) && p.length >= 3 && !GENERICAS.has(p)));
+  return { numeros, termos };
+}
+
+/** Mesmo prazo e títulos quase iguais (ex.: "BNDES Periferias em Rede (6º ciclo)" no radar e no Prosas). */
+export function mesmoEdital(a: Oportunidade, b: Oportunidade): boolean {
+  if (a.id === b.id || (a.prazo ?? "").slice(0, 10) !== (b.prazo ?? "").slice(0, 10)) return false;
+  // Duas entradas da mesma fonte são editais distintos para ela (ex.: dois fomentos com o mesmo nome).
+  if (/prosas/i.test(a.fonte) && /prosas/i.test(b.fonte)) return false;
+  const pa = palavras(a.titulo);
+  const pb = palavras(b.titulo);
+  // "Lote 1" x "Lote 2", "6º ciclo" x "7º ciclo": números diferentes = editais diferentes.
+  if (pa.numeros.size && pb.numeros.size && ![...pa.numeros].every((n) => pb.numeros.has(n))) return false;
+  const comuns = [...pa.termos].filter((p) => pb.termos.has(p)).length;
+  const menor = Math.min(pa.termos.size, pb.termos.size);
+  return comuns >= 3 && comuns / menor >= 0.8 && (a.prazo != null || comuns / menor === 1);
+}
+
+/** Qual das duas cópias fica: a que a equipe já acompanha, depois a cadastrada à mão, depois a mais antiga. */
+function peso(o: Oportunidade, acomp: MapaAcompanhamento) {
+  return (acomp[o.id] ? 4 : 0) + (/prosas/i.test(o.fonte) ? 0 : 2);
+}
+
+/** Ids que são cópia de outra oportunidade da lista (e podem sair). */
+export function duplicadas(lista: Oportunidade[], acomp: MapaAcompanhamento): Set<string> {
+  const sair = new Set<string>();
+  for (let i = 0; i < lista.length; i++) {
+    for (let j = i + 1; j < lista.length; j++) {
+      const a = lista[i];
+      const b = lista[j];
+      if (sair.has(a.id) || sair.has(b.id) || (acomp[a.id] && acomp[b.id]) || !mesmoEdital(a, b)) continue;
+      const pa = peso(a, acomp);
+      const pb = peso(b, acomp);
+      sair.add(pb > pa ? a.id : b.id); // empate: fica a que entrou primeiro
+    }
+  }
+  return sair;
+}
+
 export type Filtros = {
   busca: string;
   tema: string;
