@@ -40,6 +40,12 @@ export default function BotaoColetar({ ultima }: { ultima: InfoColeta | null }) 
             ) : (
               <> · {ultima.novos === 1 ? "1 edital novo" : `${ultima.novos} editais novos`}</>
             )}
+            {ultima.falhas?.length ? (
+              <span className="text-urgente" title={ultima.falhas.join("\n")}>
+                {" "}
+                · {ultima.falhas.length === 1 ? "1 fonte falhou" : `${ultima.falhas.length} fontes falharam`}
+              </span>
+            ) : null}
           </>
         ) : (
           "Busca automática todo dia pela manhã."
