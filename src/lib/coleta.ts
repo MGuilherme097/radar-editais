@@ -7,7 +7,7 @@ import {
   type InfoColeta,
 } from "@/lib/armazenamento";
 import { listarAbertosProsas, paraOportunidade, triar } from "@/lib/coletaProsas";
-import { saiDoRadar, statusDe } from "@/lib/radar";
+import { duplicadas, saiDoRadar, statusDe } from "@/lib/radar";
 import type { Oportunidade } from "@/types/oportunidade";
 
 export type ResultadoColeta = InfoColeta & { titulosNovos: string[]; prazosAtualizados: number };
@@ -48,9 +48,15 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
         .map((o) => o.id),
     );
 
-    const info: InfoColeta = { em, abertos: abertos.length, aprovados, novos: novas.length, removidos: remover.size };
-    if (!simular) await gravarColeta(novas, prazos, info, remover);
-    return { ...info, titulosNovos: novas.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };
+    // O mesmo edital por duas fontes (ex.: cadastrado pela equipe e achado no Prosas): fica uma cópia só.
+    const ficam = atuais.filter((o) => !remover.has(o.id)).map((o) => (prazos[o.id] ? { ...o, ...prazos[o.id] } : o));
+    const copias = duplicadas([...ficam, ...novas], acompanhamento);
+    for (const id of copias) if (porId.has(id)) remover.add(id);
+    const entram = novas.filter((o) => !copias.has(o.id));
+
+    const info: InfoColeta = { em, abertos: abertos.length, aprovados, novos: entram.length, removidos: remover.size };
+    if (!simular) await gravarColeta(entram, prazos, info, remover);
+    return { ...info, titulosNovos: entram.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };
   } catch (e) {
     const info: InfoColeta = { em, abertos: 0, aprovados: 0, novos: 0, erro: e instanceof Error ? e.message : String(e) };
     if (!simular) await registrarFalhaColeta(info).catch(() => undefined);
