@@ -106,9 +106,13 @@ const TEMAS: { tema: string; nota: number; termos: RegExp }[] = [
   { tema: "Pessoa idosa", nota: 5, termos: /\b(idos[oa]s?|envelhec\w*)\b/ },
 ];
 
-/** Fora do perfil mesmo quando citam educação (bolsas acadêmicas, pesquisa de laboratório etc.). */
+/**
+ * Fora do perfil mesmo quando citam educação ou vêm de financiador "tema livre".
+ * Cresce com os descartes da equipe (ver o motivo na tela Descartes):
+ * - 11/11/2026, FUNBIO "Restauração ecológica e recursos hídricos": meio ambiente puro não é nossa linha.
+ */
 const EXCLUIR =
-  /\b(bolsas? de (extensao|iniciacao|pos|mestrado|doutorado|pesquisa)|extensao (tecnologica|universitaria)|professor visitante|iniciacao cientifica|pos-?graduacao|mestrado|doutorado|bioterio\w*|residencia (medica|multiprofissional)|intercambio|startups?|fapesp|pipe|eficiencia energetica|carnaval|registro de entidades)\b/;
+  /\b(bolsas? de (extensao|iniciacao|pos|mestrado|doutorado|pesquisa)|extensao (tecnologica|universitaria)|professor visitante|iniciacao cientifica|pos-?graduacao|mestrado|doutorado|bioterio\w*|residencia (medica|multiprofissional)|intercambio|startups?|fapesp|pipe|eficiencia energetica|carnaval|registro de entidades|restauracao (ecologica|florestal)|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|bacias? hidrografic\w*|nascentes|areas? degradad\w*)\b/;
 
 /** Financiadores que aceitam projeto de qualquer tema (crescer conforme aparecerem casos). */
 const TEMA_LIVRE =
