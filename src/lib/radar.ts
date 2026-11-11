@@ -89,9 +89,17 @@ export const prazoCurto = (o: Oportunidade) => {
   return dias != null && dias < DIAS_MINIMOS;
 };
 
-/** Encerrado sai do radar; só fica o que a equipe já submeteu (aguardando resultado). */
-export const saiDoRadar = (o: Oportunidade, status: Status) =>
-  urgencia(o) === "encerrado" && status !== "Submetida";
+/** Notícia sem prazo identificado sai depois disso (quase sempre já encerrou). */
+const DIAS_NOTICIA_SEM_PRAZO = 45;
+
+/** Encerrado sai do radar; só fica o que a equipe já submeteu (aguardando resultado) ou acompanha. */
+export function saiDoRadar(o: Oportunidade, status: Status) {
+  if (status === "Submetida") return false;
+  if (urgencia(o) === "encerrado") return true;
+  // Notícia (Observatório) sem prazo e sem ninguém acompanhando: sai depois de 45 dias.
+  const dias = diasAte(o.publicado);
+  return /observat/i.test(o.fonte) && !o.prazo && status === "Nova" && dias != null && dias < -DIAS_NOTICIA_SEM_PRAZO;
+}
 
 // ---------- Duplicatas (o mesmo edital vindo de fontes diferentes) ----------
 
@@ -125,7 +133,9 @@ export function mesmoEdital(a: Oportunidade, b: Oportunidade): boolean {
 
 /** Qual das duas cópias fica: a que a equipe já acompanha, depois a cadastrada à mão, depois a mais antiga. */
 function peso(o: Oportunidade, acomp: MapaAcompanhamento) {
-  return (acomp[o.id] ? 4 : 0) + (/prosas/i.test(o.fonte) ? 0 : 2);
+  // Cadastrada à mão > notícia do Observatório (traz link da fonte e resumo) > Prosas.
+  const fonte = /prosas/i.test(o.fonte) ? 0 : /observat/i.test(o.fonte) ? 1 : 2;
+  return (acomp[o.id] ? 4 : 0) + fonte;
 }
 
 /** Ids que são cópia de outra oportunidade da lista (e podem sair). */

@@ -118,6 +118,8 @@ export type InfoColeta = {
   aprovados: number;
   novos: number;
   removidos?: number;
+  /** Fontes que falharam numa busca que, no geral, deu certo. */
+  falhas?: string[];
   erro?: string;
 };
 
