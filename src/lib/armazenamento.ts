@@ -112,19 +112,31 @@ export async function mesclarAcompanhamento(alteracoes: MapaAcompanhamento): Pro
 }
 
 /** Resultado da última coleta automática, para mostrar no app. */
-export type InfoColeta = { em: string; abertos: number; aprovados: number; novos: number; erro?: string };
+export type InfoColeta = {
+  em: string;
+  abertos: number;
+  aprovados: number;
+  novos: number;
+  removidos?: number;
+  erro?: string;
+};
 
 /**
- * Acrescenta oportunidades novas e atualiza o prazo das que já existem.
+ * Acrescenta oportunidades novas, atualiza prazos e tira as encerradas.
  * Só a coleta grava a lista (uma vez por dia), então ler-alterar-gravar é suficiente.
  */
 export async function gravarColeta(
   novas: Oportunidade[],
   prazos: Record<string, Pick<Oportunidade, "prazo" | "inscricoesContinuas">>,
   info: InfoColeta,
+  remover: Set<string> = new Set(),
 ): Promise<void> {
   const atuais = await lerOportunidades();
-  const lista = [...atuais.map((o) => (prazos[o.id] ? { ...o, ...prazos[o.id] } : o)), ...novas];
+  const jaTem = new Set(atuais.map((o) => o.id)); // evita duplicar se duas buscas rodarem juntas
+  const lista = [
+    ...atuais.filter((o) => !remover.has(o.id)).map((o) => (prazos[o.id] ? { ...o, ...prazos[o.id] } : o)),
+    ...novas.filter((o) => !jaTem.has(o.id)),
+  ];
   if (usandoRedis) {
     await redis(["SET", CHAVES.oportunidades, JSON.stringify(lista)], ["SET", CHAVES.coleta, JSON.stringify(info)]);
     return;

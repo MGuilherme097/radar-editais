@@ -1,6 +1,13 @@
 // Coleta diária: busca no Prosas, tria e grava só o que é novo.
-import { gravarColeta, lerOportunidades, registrarFalhaColeta, type InfoColeta } from "@/lib/armazenamento";
+import {
+  gravarColeta,
+  lerAcompanhamento,
+  lerOportunidades,
+  registrarFalhaColeta,
+  type InfoColeta,
+} from "@/lib/armazenamento";
 import { listarAbertosProsas, paraOportunidade, triar } from "@/lib/coletaProsas";
+import { saiDoRadar, statusDe } from "@/lib/radar";
 import type { Oportunidade } from "@/types/oportunidade";
 
 export type ResultadoColeta = InfoColeta & { titulosNovos: string[]; prazosAtualizados: number };
@@ -10,7 +17,11 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
   const clientId = process.env.PROSAS_CLIENT_ID;
   try {
     if (!clientId) throw new Error("PROSAS_CLIENT_ID não configurado.");
-    const [abertos, atuais] = await Promise.all([listarAbertosProsas(clientId), lerOportunidades()]);
+    const [abertos, atuais, acompanhamento] = await Promise.all([
+      listarAbertosProsas(clientId),
+      lerOportunidades(),
+      lerAcompanhamento(),
+    ]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
 
     const novas: Oportunidade[] = [];
@@ -30,8 +41,15 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
       novas.push(paraOportunidade(e, t, em));
     }
 
-    const info: InfoColeta = { em, abertos: abertos.length, aprovados, novos: novas.length };
-    if (!simular) await gravarColeta(novas, prazos, info);
+    // Encerrados saem (prorrogados no Prosas já ganharam prazo novo acima e ficam).
+    const remover = new Set(
+      atuais
+        .filter((o) => !prazos[o.id] && saiDoRadar(o, statusDe(acompanhamento, o.id)))
+        .map((o) => o.id),
+    );
+
+    const info: InfoColeta = { em, abertos: abertos.length, aprovados, novos: novas.length, removidos: remover.size };
+    if (!simular) await gravarColeta(novas, prazos, info, remover);
     return { ...info, titulosNovos: novas.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };
   } catch (e) {
     const info: InfoColeta = { em, abertos: 0, aprovados: 0, novos: 0, erro: e instanceof Error ? e.message : String(e) };
