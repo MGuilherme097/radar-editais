@@ -117,6 +117,7 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
     const foraDoPerfil = new Set<string>();
     for (const o of atuais) {
       if (statusDe(acompanhamento, o.id) !== "Nova") continue;
+      if (o.fonteResumo) continue; // já analisado na fonte original: a análise vale mais que o título
       if (excluido(o.titulo)) {
         foraDoPerfil.add(o.id);
       } else if (o.id.startsWith("prosas-")) {
