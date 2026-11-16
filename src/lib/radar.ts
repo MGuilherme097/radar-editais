@@ -90,7 +90,7 @@ export const prazoCurto = (o: Oportunidade) => {
 };
 
 /** Ids das notícias de portais (prefixos de PORTAIS em lib/coletaNoticias.ts: manter iguais). */
-const ID_NOTICIA = /^(obs3|abcr|filan|itau|gife)-/;
+const ID_NOTICIA = /^(obs3|abcr|filan|itau|gife|cmdcassa|sempre|cemig|feac|tide|sabin|pbh)-/;
 /** Ids de fontes estruturadas oficiais (Transferegov). */
 const ID_OFICIAL = /^tgov-/;
 

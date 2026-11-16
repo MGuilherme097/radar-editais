@@ -7,6 +7,7 @@ import {
   registrarFalhaColeta,
   type InfoColeta,
 } from "@/lib/armazenamento";
+import { coletarBH, FONTE_BH } from "@/lib/coletaBH";
 import { coletarPortal, PORTAIS } from "@/lib/coletaNoticias";
 import { listarAbertosProsas, paraOportunidade, triar } from "@/lib/coletaProsas";
 import { coletarTransferegov, FONTE_TRANSFEREGOV } from "@/lib/coletaTransferegov";
@@ -33,6 +34,8 @@ async function doProsas(porId: Map<string, Oportunidade>, em: string): Promise<C
       if (e.prazo && e.prazo !== existente.prazo) prazos[id] = { prazo: e.prazo, inscricoesContinuas: false };
       continue;
     }
+    // O Prosas às vezes ainda lista edital com prazo vencido: entraria e sairia no dia seguinte.
+    if (e.prazo && e.prazo < em.slice(0, 10)) continue;
     const t = triar(e);
     if (t) candidatas.push(paraOportunidade(e, t, em));
   }
@@ -44,12 +47,18 @@ async function doTransferegov(porId: Map<string, Oportunidade>, em: string): Pro
   return { fonte: FONTE_TRANSFEREGOV, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
 }
 
+async function doBH(porId: Map<string, Oportunidade>, em: string): Promise<Colhido> {
+  const r = await coletarBH(new Set(porId.keys()), em);
+  return { fonte: FONTE_BH, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
+}
+
 type Fonte = { nome: string; rodar: (porId: Map<string, Oportunidade>, em: string) => Promise<Colhido> };
 
-/** Todas as fontes, verificadas em 11/11/2026 (acesso público e permitido). */
+/** Todas as fontes, verificadas em 11/11/2026 e 16/11/2026 (acesso público e permitido). */
 const FONTES: Fonte[] = [
   { nome: "Prosas", rodar: doProsas },
   { nome: FONTE_TRANSFEREGOV, rodar: doTransferegov },
+  { nome: FONTE_BH, rodar: doBH },
   ...PORTAIS.map((p) => ({
     nome: p.nome,
     rodar: async (porId: Map<string, Oportunidade>, em: string): Promise<Colhido> => {
