@@ -68,8 +68,29 @@ const FONTES: Fonte[] = [
   })),
 ];
 
+/**
+ * O INLABS (DOU) está fora do ar desde 11/11/2026. Na manutenção ele responde 200 com a página
+ * "Manutenção Programada": por isso olha o conteúdo, não só o código HTTP.
+ */
+async function checarInlabs(): Promise<NonNullable<InfoColeta["inlabs"]>> {
+  try {
+    const r = await fetch("https://inlabs.in.gov.br/", {
+      headers: { "user-agent": "RadarEditais/1.0 (Instituto Anima; uso interno, 1x ao dia)" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const html = await r.text();
+    if (!r.ok) return { noAr: false, detalhe: `respondeu HTTP ${r.status}` };
+    if (/manuten[cç][aã]o/i.test(html)) return { noAr: false, detalhe: "em manutenção programada" };
+    return { noAr: true, detalhe: "no ar: já dá para fazer o cadastro" };
+  } catch (e) {
+    return { noAr: false, detalhe: `sem resposta (${e instanceof Error ? e.message : String(e)})` };
+  }
+}
+
 export async function executarColeta({ simular = false } = {}): Promise<ResultadoColeta> {
   const em = new Date().toISOString();
+  const inlabs = checarInlabs();
   try {
     const [atuais, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
@@ -114,11 +135,14 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
       novos: entram.length,
       removidos: remover.size,
       ...(falhas.length ? { falhas } : {}),
+      inlabs: await inlabs,
     };
     if (!simular) await gravarColeta(entram, prazos, info, remover);
     return { ...info, titulosNovos: entram.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };
   } catch (e) {
-    const info: InfoColeta = { em, abertos: 0, aprovados: 0, novos: 0, erro: e instanceof Error ? e.message : String(e) };
+    const info: InfoColeta = {
+      em, abertos: 0, aprovados: 0, novos: 0, erro: e instanceof Error ? e.message : String(e), inlabs: await inlabs,
+    };
     if (!simular) await registrarFalhaColeta(info).catch(() => undefined);
     return { ...info, titulosNovos: [], prazosAtualizados: 0 };
   }

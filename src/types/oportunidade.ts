@@ -38,6 +38,8 @@ export const STATUS = [
   "Em aprovação interna",
   "Vamos submeter",
   "Submetida",
+  "Aprovada",
+  "Não aprovada",
   "Descartada",
 ] as const;
 
@@ -49,9 +51,18 @@ export type Acompanhamento = {
   por?: string | null;
   nota?: string;
   motivoDescarte?: string;
+  /** Valor aprovado pelo financiador (R$), informado pela equipe quando o status é "Aprovada". */
+  valorCaptado?: number;
   /** Status de antes do descarte, para o "Desfazer descarte" devolver. */
   statusAnterior?: Status;
 };
+
+/** Edital guardado no histórico do radar (fica mesmo depois de encerrar), para o dashboard. */
+export type Resumo = Pick<
+  Oportunidade,
+  | "id" | "titulo" | "financiador" | "fonte" | "link" | "tema" | "local" | "tipo"
+  | "prazo" | "publicado" | "coletadoEm" | "valorPorProjeto" | "valorTotal" | "nota"
+>;
 
 /** Chave = id da oportunidade. */
 export type MapaAcompanhamento = Record<string, Acompanhamento>;

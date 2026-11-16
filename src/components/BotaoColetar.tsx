@@ -46,6 +46,9 @@ export default function BotaoColetar({ ultima }: { ultima: InfoColeta | null }) 
                 · {ultima.falhas.length === 1 ? "1 fonte falhou" : `${ultima.falhas.length} fontes falharam`}
               </span>
             ) : null}
+            {ultima.inlabs?.noAr && (
+              <span className="font-semibold text-ok"> · INLABS (DOU) voltou: já dá para fazer o cadastro</span>
+            )}
           </>
         ) : (
           "Busca automática todo dia pela manhã."

@@ -20,7 +20,7 @@ export async function GET() {
   return (await semSessao()) ?? NextResponse.json(await lerAcompanhamento());
 }
 
-type CorpoPatch = { id: string; status: Status; motivoDescarte?: string };
+type CorpoPatch = { id: string; status: Status; motivoDescarte?: string; valorCaptado?: number | null };
 
 /** Muda o status de uma oportunidade. Descartar exige motivo, que também vai para o histórico. */
 export async function PATCH(req: Request) {
@@ -39,6 +39,10 @@ export async function PATCH(req: Request) {
   }
   if (status === "Descartada" && !motivo) {
     return NextResponse.json({ erro: "Informe o motivo do descarte" }, { status: 400 });
+  }
+  const valor = corpo.valorCaptado;
+  if (valor != null && (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0 || valor > 1e10)) {
+    return NextResponse.json({ erro: "Valor captado inválido" }, { status: 400 });
   }
 
   const o = (await lerOportunidades()).find((x) => x.id === id);
@@ -82,7 +86,10 @@ export async function PATCH(req: Request) {
             motivoDescarte: motivo,
             statusAnterior: estavaDescartada ? atual.statusAnterior : (atual?.status ?? "Nova"),
           }
-        : { status, em },
+        : status === "Aprovada"
+          ? // Sem valor no pedido (ex.: troca de status pelo cartão), mantém o que já estava.
+            { status, em, ...((valor ?? atual?.valorCaptado) != null ? { valorCaptado: valor ?? atual?.valorCaptado } : {}) }
+          : { status, em },
   };
   return NextResponse.json(await mesclarAcompanhamento(linha));
 }

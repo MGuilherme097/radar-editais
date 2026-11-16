@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconeGrade, IconeLixeira } from "@/components/Icones";
+import { IconeGrade, IconeGrafico, IconeLixeira } from "@/components/Icones";
 
 const ITENS = [
   { href: "/", rotulo: "Editais", Icone: IconeGrade, ativo: (p: string) => p === "/" || p.startsWith("/editais") },
+  { href: "/dashboard", rotulo: "Dashboard", Icone: IconeGrafico, ativo: (p: string) => p.startsWith("/dashboard") },
   { href: "/descartes", rotulo: "Descartes", Icone: IconeLixeira, ativo: (p: string) => p.startsWith("/descartes") },
 ];
 

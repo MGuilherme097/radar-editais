@@ -8,9 +8,10 @@
 //   radar:acompanhamento  hash    id da oportunidade -> JSON do acompanhamento
 //   radar:descartes       lista   JSON de cada descarte, em ordem de registro
 //   radar:coleta          string  JSON com o resultado da última coleta automática
+//   radar:historico       hash    id -> JSON resumido de todo edital que passou pelo radar (desde 16/11/2026)
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Acompanhamento, Descarte, MapaAcompanhamento, Oportunidade } from "@/types/oportunidade";
+import type { Acompanhamento, Descarte, MapaAcompanhamento, Oportunidade, Resumo } from "@/types/oportunidade";
 
 const PASTA = join(process.cwd(), "data");
 
@@ -19,7 +20,14 @@ const CHAVES = {
   acompanhamento: "radar:acompanhamento",
   descartes: "radar:descartes",
   coleta: "radar:coleta",
+  historico: "radar:historico",
 } as const;
+
+/** Só o que o dashboard usa (o histórico cresce sempre: guardar pouco). */
+export function resumir(o: Oportunidade): Resumo {
+  const { id, titulo, financiador, fonte, link, tema, local, tipo, prazo, publicado, coletadoEm, valorPorProjeto, valorTotal, nota } = o;
+  return { id, titulo, financiador, fonte, link, tema, local, tipo, prazo, publicado, coletadoEm, valorPorProjeto, valorTotal, nota };
+}
 
 // A integração da Vercel cria KV_REST_API_*; o painel do Upstash mostra UPSTASH_REDIS_REST_*.
 const REDIS_URL = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
@@ -121,6 +129,8 @@ export type InfoColeta = {
   /** Fontes que falharam numa busca que, no geral, deu certo. */
   falhas?: string[];
   erro?: string;
+  /** Checagem diária do INLABS (DOU), fora do ar desde 11/11/2026: avisa quando voltar. */
+  inlabs?: { noAr: boolean; detalhe: string };
 };
 
 /**
@@ -139,12 +149,31 @@ export async function gravarColeta(
     ...atuais.filter((o) => !remover.has(o.id)).map((o) => (prazos[o.id] ? { ...o, ...prazos[o.id] } : o)),
     ...novas.filter((o) => !jaTem.has(o.id)),
   ];
+  // Histórico: tudo que estava e o que entrou (inclusive o que sai agora). O dashboard filtra
+  // depois território e cópias, como no radar.
+  const historico = [...atuais, ...novas].map(resumir);
   if (usandoRedis) {
-    await redis(["SET", CHAVES.oportunidades, JSON.stringify(lista)], ["SET", CHAVES.coleta, JSON.stringify(info)]);
+    await redis(
+      ["SET", CHAVES.oportunidades, JSON.stringify(lista)],
+      ["SET", CHAVES.coleta, JSON.stringify(info)],
+      ...(historico.length ? [["HSET", CHAVES.historico, ...historico.flatMap((r) => [r.id, JSON.stringify(r)])]] : []),
+    );
     return;
   }
   await gravarJson("oportunidades.json", lista);
   await gravarJson("coleta.json", info);
+  const antigo = await lerJson<Record<string, Resumo>>("historico.json", {});
+  await gravarJson("historico.json", { ...antigo, ...Object.fromEntries(historico.map((r) => [r.id, r])) });
+}
+
+/** Todo edital que já passou pelo radar (inclui encerrados e removidos). */
+export async function lerHistorico(): Promise<Resumo[]> {
+  if (!usandoRedis) return Object.values(await lerJson<Record<string, Resumo>>("historico.json", {}));
+  const [plano] = await redis(["HGETALL", CHAVES.historico]);
+  const lista = Array.isArray(plano) ? (plano as string[]) : [];
+  const saida: Resumo[] = [];
+  for (let i = 1; i < lista.length; i += 2) saida.push(JSON.parse(lista[i]) as Resumo);
+  return saida;
 }
 
 export async function registrarFalhaColeta(info: InfoColeta): Promise<void> {
