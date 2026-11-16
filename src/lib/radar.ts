@@ -2,7 +2,7 @@
 import type { MapaAcompanhamento, Oportunidade, Status } from "@/types/oportunidade";
 
 /** Propostas que o Instituto já decidiu construir: ficam numa seção própria no topo. */
-export const EM_ANDAMENTO: Status[] = ["Em aprovação interna", "Vamos submeter", "Submetida"];
+export const EM_ANDAMENTO: Status[] = ["Em aprovação interna", "Vamos submeter", "Submetida", "Aprovada"];
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
@@ -97,9 +97,9 @@ const ID_OFICIAL = /^tgov-/;
 /** Notícia sem prazo identificado sai depois disso (quase sempre já encerrou). */
 const DIAS_NOTICIA_SEM_PRAZO = 45;
 
-/** Encerrado sai do radar; só fica o que a equipe já submeteu (aguardando resultado) ou acompanha. */
+/** Encerrado sai do radar; só fica o que a equipe submeteu (aguardando resultado) ou aprovou. */
 export function saiDoRadar(o: Oportunidade, status: Status) {
-  if (status === "Submetida") return false;
+  if (status === "Submetida" || status === "Aprovada") return false;
   if (urgencia(o) === "encerrado") return true;
   // Notícia sem prazo e sem ninguém acompanhando: sai depois de 45 dias.
   const dias = diasAte(o.publicado);

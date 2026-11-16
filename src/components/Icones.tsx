@@ -36,3 +36,9 @@ export const IconeAlerta = ({ className }: Props) => (
     <path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01" />
   </svg>
 );
+
+export const IconeGrafico = ({ className }: Props) => (
+  <svg {...base} className={className}>
+    <path d="M4 20h16M7 16v-5M12 16V7M17 16v-8" />
+  </svg>
+);
