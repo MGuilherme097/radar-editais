@@ -94,38 +94,6 @@ export default async function PaginaDashboard() {
             <Cartao titulo="Editais por status da equipe" nota="Inclui os que já saíram do radar">
               <BarrasH dados={gestao.porStatus} />
             </Cartao>
-            <Cartao titulo="Resultado por ano" nota="Ano de publicação do edital">
-              {porAno.length ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm tabular-nums">
-                    <thead>
-                      <tr className="border-b border-linha text-left text-xs text-suave">
-                        <th className="py-1.5 pr-3 font-semibold">Ano</th>
-                        <th className="py-1.5 pr-3 text-right font-semibold">Prospectados</th>
-                        <th className="py-1.5 pr-3 text-right font-semibold">Submetidos</th>
-                        <th className="py-1.5 pr-3 text-right font-semibold">Aprovados</th>
-                        <th className="py-1.5 text-right font-semibold">Captado</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {porAno.map((a) => (
-                        <tr key={a.ano} className="border-b border-linha last:border-0">
-                          <td className="py-1.5 pr-3 font-semibold">{a.ano}</td>
-                          <td className="py-1.5 pr-3 text-right">{numero(a.prospectados)}</td>
-                          <td className="py-1.5 pr-3 text-right">{numero(a.submetidos)}</td>
-                          <td className="py-1.5 pr-3 text-right">{numero(a.aprovados)}</td>
-                          <td className="py-1.5 text-right">{a.captado ? reais(a.captado) : "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="text-sm text-suave">Sem dados ainda.</p>
-              )}
-            </Cartao>
-          </div>
-
           <Cartao
             titulo="Propostas aprovadas"
             nota='Marque o status "Aprovada" na página do edital e informe o valor captado.'
@@ -156,6 +124,7 @@ export default async function PaginaDashboard() {
               <p className="text-sm text-suave">Nenhuma proposta aprovada registrada ainda.</p>
             )}
           </Cartao>
+          </div>
         </section>
       </main>
     </>
