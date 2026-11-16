@@ -1,4 +1,5 @@
 // Contas do dashboard e regra única de "o que aparece no radar". Só servidor (usa a tabela de municípios).
+import { lerAcompanhamento, lerDescartes, lerHistorico, lerOportunidades, lerUltimaColeta } from "@/lib/armazenamento";
 import { diasAte, duplicadas, saiDoRadar, statusDe } from "@/lib/radar";
 import { comLugar, foraDoTerritorio, lugarDe } from "@/lib/territorio";
 import { ESTADOS_ATUACAO } from "@/lib/estadosAtuacao";
@@ -159,4 +160,16 @@ export function dadosDashboard(
       listaAprovados: aprovados,
     },
   };
+}
+
+/** Lê tudo do armazenamento e calcula o dashboard (usado pelas três telas do Dashboard). */
+export async function carregarDashboard() {
+  const [todas, historico, descartes, acomp, coleta] = await Promise.all([
+    lerOportunidades(),
+    lerHistorico(),
+    lerDescartes(),
+    lerAcompanhamento(),
+    lerUltimaColeta(),
+  ]);
+  return { ...dadosDashboard(todas, historico, descartes, acomp), coleta };
 }
