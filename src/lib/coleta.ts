@@ -11,6 +11,7 @@ import { coletarPortal, PORTAIS } from "@/lib/coletaNoticias";
 import { listarAbertosProsas, paraOportunidade, triar } from "@/lib/coletaProsas";
 import { coletarTransferegov, FONTE_TRANSFEREGOV } from "@/lib/coletaTransferegov";
 import { duplicadas, saiDoRadar, statusDe } from "@/lib/radar";
+import { comLugar, foraDoTerritorio } from "@/lib/territorio";
 import type { Oportunidade } from "@/types/oportunidade";
 
 export type ResultadoColeta = InfoColeta & { titulosNovos: string[]; prazosAtualizados: number };
@@ -74,11 +75,21 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
     if (!colhidos.length) throw new Error(falhas.join(" · "));
 
     const prazos: Prazos = Object.assign({}, ...colhidos.map((c) => c.prazos));
-    const novas = colhidos.flatMap((c) => c.candidatas);
+    // Só os estados onde o Instituto atua (SP, BA, MG, PA, PR), nacionais e os de local não identificado.
+    const novas = colhidos
+      .flatMap((c) => c.candidatas)
+      .filter((o) => !foraDoTerritorio(o))
+      .map((o) => ({ ...o, local: comLugar(o).local })); // preenche o Local quando a fonte não traz
 
-    // Encerrados saem (prorrogados já ganharam prazo novo acima e ficam).
+    // Encerrados saem (prorrogados já ganharam prazo novo acima e ficam), e também os de fora do
+    // território que ninguém da equipe mexeu.
     const remover = new Set(
-      atuais.filter((o) => !prazos[o.id] && saiDoRadar(o, statusDe(acompanhamento, o.id))).map((o) => o.id),
+      atuais
+        .filter((o) => {
+          const st = statusDe(acompanhamento, o.id);
+          return (!prazos[o.id] && saiDoRadar(o, st)) || (st === "Nova" && foraDoTerritorio(o));
+        })
+        .map((o) => o.id),
     );
 
     // O mesmo edital por duas fontes: fica uma cópia só.

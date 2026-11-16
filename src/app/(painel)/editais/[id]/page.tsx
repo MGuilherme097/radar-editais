@@ -11,6 +11,7 @@ import StatusDetalhe from "@/components/StatusDetalhe";
 import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
 import { localizarNavegador } from "@/lib/navegadorPdf";
 import { dataBr, iniciais, proximoPasso, textoValor } from "@/lib/radar";
+import { comLugar } from "@/lib/territorio";
 
 const caixa = "rounded-2xl border border-linha bg-superficie p-6";
 
@@ -29,8 +30,9 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
   await connection();
   const { id } = await params;
   const [oportunidades, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
-  const o = oportunidades.find((x) => x.id === decodeURIComponent(id));
-  if (!o) notFound();
+  const achada = oportunidades.find((x) => x.id === decodeURIComponent(id));
+  if (!achada) notFound();
+  const o = comLugar(achada); // preenche o Local quando a fonte não traz
 
   const valor = textoValor(o);
   const semResumo = !o.objetivo && !o.quemPode;

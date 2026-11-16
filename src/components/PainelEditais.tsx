@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import CartaoEdital from "@/components/CartaoEdital";
+import { ESTADOS_ATUACAO } from "@/lib/estadosAtuacao";
 import {
   DIAS_MINIMOS,
   EM_ANDAMENTO,
@@ -64,6 +65,18 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
             {temas.map((t) => (
               <option key={t}>{t}</option>
             ))}
+          </select>
+        </label>
+        <label className="grid gap-1 text-xs font-semibold text-suave">
+          Estado
+          <select value={f.estado} onChange={(e) => muda("estado", e.target.value)} className={campo}>
+            <option value="">Todos os territórios</option>
+            {ESTADOS_ATUACAO.map((e) => (
+              <option key={e.uf} value={e.uf}>
+                {e.nome}
+              </option>
+            ))}
+            <option value="nacional">Nacionais ou sem estado</option>
           </select>
         </label>
         <label className="grid gap-1 text-xs font-semibold text-suave">
