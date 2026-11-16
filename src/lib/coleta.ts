@@ -9,7 +9,7 @@ import {
 } from "@/lib/armazenamento";
 import { coletarBH, FONTE_BH } from "@/lib/coletaBH";
 import { coletarPortal, PORTAIS } from "@/lib/coletaNoticias";
-import { listarAbertosProsas, paraOportunidade, triar } from "@/lib/coletaProsas";
+import { excluido, listarAbertosProsas, paraOportunidade, triar, triarTexto } from "@/lib/coletaProsas";
 import { coletarTransferegov, FONTE_TRANSFEREGOV } from "@/lib/coletaTransferegov";
 import { duplicadas, saiDoRadar, statusDe } from "@/lib/radar";
 import { comLugar, foraDoTerritorio } from "@/lib/territorio";
@@ -111,19 +111,35 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
       .filter((o) => !foraDoTerritorio(o))
       .map((o) => ({ ...o, local: comLugar(o).local })); // preenche o Local quando a fonte não traz
 
+    // A régua do perfil (src/lib/perfil.ts) vale também para o que já está no radar e ninguém mexeu:
+    // título fora do perfil sai; os do Prosas são triados de novo e ganham o tema novo.
+    const ajustes: Record<string, Partial<Oportunidade>> = {};
+    const foraDoPerfil = new Set<string>();
+    for (const o of atuais) {
+      if (statusDe(acompanhamento, o.id) !== "Nova") continue;
+      if (excluido(o.titulo)) {
+        foraDoPerfil.add(o.id);
+      } else if (o.id.startsWith("prosas-")) {
+        const t = triarTexto(o.titulo, o.financiador);
+        if (!t) foraDoPerfil.add(o.id);
+        else if (t.tema !== o.tema) ajustes[o.id] = { tema: t.tema, nota: t.nota, motivoTriagem: t.motivo };
+      }
+    }
+    for (const [id, p] of Object.entries(prazos)) ajustes[id] = { ...ajustes[id], ...p };
+
     // Encerrados saem (prorrogados já ganharam prazo novo acima e ficam), e também os de fora do
-    // território que ninguém da equipe mexeu.
+    // território ou do perfil que ninguém da equipe mexeu.
     const remover = new Set(
       atuais
         .filter((o) => {
           const st = statusDe(acompanhamento, o.id);
-          return (!prazos[o.id] && saiDoRadar(o, st)) || (st === "Nova" && foraDoTerritorio(o));
+          return (!prazos[o.id] && saiDoRadar(o, st)) || (st === "Nova" && foraDoTerritorio(o)) || foraDoPerfil.has(o.id);
         })
         .map((o) => o.id),
     );
 
     // O mesmo edital por duas fontes: fica uma cópia só.
-    const ficam = atuais.filter((o) => !remover.has(o.id)).map((o) => (prazos[o.id] ? { ...o, ...prazos[o.id] } : o));
+    const ficam = atuais.filter((o) => !remover.has(o.id)).map((o) => (ajustes[o.id] ? { ...o, ...ajustes[o.id] } : o));
     const copias = duplicadas([...ficam, ...novas], acompanhamento);
     for (const id of copias) if (porId.has(id)) remover.add(id);
     const entram = novas.filter((o) => !copias.has(o.id));
@@ -137,7 +153,7 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
       ...(falhas.length ? { falhas } : {}),
       inlabs: await inlabs,
     };
-    if (!simular) await gravarColeta(entram, prazos, info, remover);
+    if (!simular) await gravarColeta(entram, ajustes, info, remover);
     return { ...info, titulosNovos: entram.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };
   } catch (e) {
     const info: InfoColeta = {

@@ -118,7 +118,7 @@ export const PORTAIS: Portal[] = [
     feeds: ["https://fundacaotidesetubal.org.br/?s=edital&feed=rss2&orderby=date"],
     dominio: /fundacaotidesetubal\.org\.br/,
     linkProprio: true,
-    temaPadrao: { tema: "Periferias e territórios", nota: 6 },
+    temaPadrao: { tema: "Outros", nota: 4 }, // periferias não é linha do perfil (16/11/2026)
     aceitar: SO_EDITAL,
   },
   {
@@ -309,11 +309,11 @@ export async function coletarPortal(portal: Portal, conhecidos: Set<string>, ago
   for (const i of itens) {
     const financiador = portal.linkProprio ? portal.nome : financiadorDoTitulo(i.titulo);
     const padrao =
-      portal.temaPadrao && !excluido(`${i.titulo} ${i.resumo}`)
+      portal.temaPadrao && !excluido(i.titulo)
         ? { ...portal.temaPadrao, motivo: `fonte dedicada ao tema (${portal.nome}, sem IA)` }
         : null;
     const t =
-      triarTexto(`${i.titulo} ${financiador} ${i.resumo}`) ?? padrao ?? paraOscEmGeral(`${i.titulo} ${i.resumo}`);
+      triarTexto(i.titulo, `${financiador} ${i.resumo}`) ?? padrao ?? paraOscEmGeral(`${i.titulo} ${i.resumo}`);
     if (!t) continue; // fora do perfil: nem abre a notícia
     let corpoHtml: string;
     try {

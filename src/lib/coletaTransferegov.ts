@@ -6,7 +6,7 @@
 //
 // Este arquivo não importa nada do Next, para também rodar direto no Node (testes e scripts).
 import type { Oportunidade } from "../types/oportunidade";
-import { triarTexto } from "./coletaProsas.ts";
+import { excluido, triarTexto } from "./coletaProsas.ts";
 
 export const FONTE_TRANSFEREGOV = "Transferegov — chamamentos federais";
 const API = "https://api-publica.transferegov.gestao.gov.br/discricionarias/todos-programas";
@@ -74,7 +74,7 @@ export async function coletarTransferegov(conhecidos: Set<string>, agora: string
     // O tema tem de estar no nome do programa: descrições longas citam "capacitação" em quase tudo.
     // A descrição só serve para confirmar exclusões (ex.: cadeia produtiva, restauração ambiental).
     const t = triarTexto(p.nome_programa);
-    if (!t || t.tema === "Outros" || !triarTexto(`${p.nome_programa} ${descricao.slice(0, 800)}`)) continue;
+    if (!t || t.tema === "Outros" || excluido(descricao.slice(0, 800))) continue;
     candidatas.push({
       id,
       titulo: p.nome_programa.replace(/\s+/g, " ").trim(),

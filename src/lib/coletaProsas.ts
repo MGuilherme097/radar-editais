@@ -6,6 +6,7 @@
 //
 // Este arquivo não importa nada do Next, para também rodar direto no Node (testes e scripts).
 import type { Oportunidade } from "../types/oportunidade";
+import { motivoForaDoPerfil, triarPeloPerfil, type Triagem } from "./perfil.ts";
 
 const TOKEN_URL = "https://prosas.com.br/auth/oauth2/token";
 const LISTA_URL =
@@ -81,69 +82,23 @@ export async function listarAbertosProsas(clientId: string): Promise<EditalProsa
 }
 
 // ---------- Triagem ----------
+// A régua é o perfil do Instituto (src/lib/perfil.ts). Aqui só o que é específico do Prosas.
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Em ordem de prioridade: o primeiro tema que casar é o do edital. */
-const TEMAS: { tema: string; nota: number; termos: RegExp }[] = [
-  {
-    tema: "Educação básica",
-    nota: 8,
-    termos:
-      /\b(educacao basica|escolas?|escolar|alfabetiza\w*|professor\w*|docente|gestao escolar|ensino (fundamental|medio)|educacao infantil|eja|pedagogic\w*|letramento)\b/,
-  },
-  {
-    tema: "Infância e adolescência",
-    nota: 7,
-    termos: /\b(crianca\w*|adolescen\w*|infancia|infantojuvenil|juventude|jovens?|fia|cmdca|primeira infancia)\b/,
-  },
-  { tema: "Educação", nota: 7, termos: /\b(educa\w*|formacao|capacitacao|qualificacao profissional|aprendiz\w*|leitura)\b/ },
-  {
-    tema: "Periferias e territórios",
-    nota: 6,
-    termos: /\b(periferi\w*|territori\w*|favelas?|comunidades?|comunitari\w*|quilombo\w*|vulnerab\w*)\b/,
-  },
-  { tema: "Pessoa idosa", nota: 5, termos: /\b(idos[oa]s?|envelhec\w*)\b/ },
-];
+export type { Triagem };
 
-/**
- * Fora do perfil mesmo quando citam educação ou vêm de financiador "tema livre".
- * Cresce com os descartes da equipe (ver o motivo na tela Descartes):
- * - 11/11/2026, FUNBIO "Restauração ecológica e recursos hídricos": meio ambiente puro não é nossa linha.
- */
-const EXCLUIR =
-  /\b(bolsas? de (extensao|iniciacao|pos|mestrado|doutorado|pesquisa)|extensao (tecnologica|universitaria)|professor visitante|iniciacao cientifica|pos-?graduacao|mestrado|doutorado|bioterio\w*|residencia (medica|multiprofissional)|intercambio|startups?|fapesp|pipe|eficiencia energetica|carnaval|registro de entidades|universitarios|pos-graduandos|recem-formados|restauracao (ecologica|florestal|ambiental)|bacias? do rio|cadeias? produtivas?|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|bacias? hidrografic\w*|nascentes|areas? degradad\w*)\b/;
-
-/** Financiadores que aceitam projeto de qualquer tema (crescer conforme aparecerem casos). */
-const TEMA_LIVRE =
-  /\b(edp|petrobras|itau|bndes|cemig|kinross|vale|crianca esperanca|votorantim|bradesco|santander|natura|gerdau|usiminas|arcelor\w*|neoenergia|energisa|enel|copel|sabesp|projetos incentivados|incentivad[oa]s)\b/;
-
-export type Triagem = { tema: string; nota: number; motivo: string } | null;
-
-/** null = fora do perfil. */
+/** null = fora do perfil. Área de educação no Prosas vale +1 na nota. */
 export function triar(e: EditalProsas): Triagem {
-  return triarTexto(`${e.titulo} ${e.financiador}`, e.areas);
+  return triarTexto(e.titulo, e.financiador, e.areas);
 }
 
-/** Cai numa exclusão (fora do perfil mesmo que seja para OSC). */
-export const excluido = (bruto: string) => EXCLUIR.test(semAcento(bruto));
+/** O título diz que está fora do perfil (mesmo que seja para OSC). */
+export const excluido = (titulo: string) => motivoForaDoPerfil(titulo) !== null;
 
-/** Triagem de qualquer fonte:título + financiador (+ resumo, quando houver). Áreas = ids de área do Prosas. */
-export function triarTexto(bruto: string, areas: string[] = []): Triagem {
-  const texto = semAcento(bruto);
-  if (EXCLUIR.test(texto)) return null;
-  const areaEducacao = areas.some((a) => AREAS_EDUCACAO.includes(a));
-
-  for (const t of TEMAS) {
-    const achado = texto.match(t.termos);
-    if (achado) {
-      const nota = Math.min(9, t.nota + (areaEducacao ? 1 : 0));
-      return { tema: t.tema, nota, motivo: `triagem por palavras-chave (sem IA): "${achado[0]}"` };
-    }
-  }
-  const livre = texto.match(TEMA_LIVRE);
-  if (livre) return { tema: "Outros", nota: 5, motivo: `financiador aceita temas variados (sem IA): "${livre[0]}"` };
-  return null;
+/** Triagem de qualquer fonte: título; extra = financiador e resumo, quando houver. Áreas = ids de área do Prosas. */
+export function triarTexto(titulo: string, extra = "", areas: string[] = []): Triagem {
+  return triarPeloPerfil(titulo, extra, areas.some((a) => AREAS_EDUCACAO.includes(a)) ? 1 : 0);
 }
 
 // ---------- Conversão para o formato do radar ----------
