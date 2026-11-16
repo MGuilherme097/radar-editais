@@ -28,6 +28,8 @@ export type Oportunidade = {
   excecaoPorte: string | null;
   /** "equipe" quando foi cadastrada à mão, não pelo bot. */
   origem?: string;
+  /** Estados identificados no edital (calculado ao exibir; vazio = nacional ou não identificado). */
+  ufs?: string[];
 };
 
 export const STATUS = [

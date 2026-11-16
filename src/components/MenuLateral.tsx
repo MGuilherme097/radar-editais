@@ -14,7 +14,8 @@ export default function MenuLateral() {
   return (
     <nav
       aria-label="Menu principal"
-      className="flex shrink-0 gap-1 border-linha bg-superficie max-md:border-b max-md:px-2 md:w-20 md:flex-col md:border-r md:py-4"
+      // Fixo na rolagem: no computador, coluna grudada abaixo do topo; no celular, faixa grudada abaixo do topo.
+      className="sticky top-14 z-10 flex shrink-0 gap-1 border-linha bg-superficie max-md:border-b max-md:px-2 md:h-[calc(100dvh-3.5rem)] md:w-20 md:flex-col md:self-start md:border-r md:py-4"
     >
       {ITENS.map(({ href, rotulo, Icone, ativo }) => {
         const marcado = ativo(caminho);

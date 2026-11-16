@@ -167,6 +167,8 @@ export type Filtros = {
   tema: string;
   /** "20" = de 20 a 29 dias (logo cruza os 20); "30" = de 30 a 39 dias (logo cruza os 30). */
   prazo: "" | "20" | "30" | "continuo";
+  /** Sigla do estado, ou "nacional" = nacional ou sem estado identificado. */
+  estado: string;
   status: "" | Status;
   mostrarDescartadas: boolean;
 };
@@ -175,6 +177,7 @@ export const FILTROS_INICIAIS: Filtros = {
   busca: "",
   tema: "",
   prazo: "",
+  estado: "",
   status: "",
   mostrarDescartadas: false,
 };
@@ -186,6 +189,8 @@ export function filtrar(lista: Oportunidade[], acomp: MapaAcompanhamento, f: Fil
     if (!f.mostrarDescartadas && st === "Descartada" && f.status !== "Descartada") return false;
     if (f.status && st !== f.status) return false;
     if (f.tema && o.tema !== f.tema) return false;
+    const ufs = o.ufs ?? [];
+    if (f.estado === "nacional" ? ufs.length > 0 : f.estado && !ufs.includes(f.estado)) return false;
     const dias = diasAte(o.prazo);
     if (f.prazo === "continuo" && dias != null) return false;
     if (f.prazo && f.prazo !== "continuo") {
