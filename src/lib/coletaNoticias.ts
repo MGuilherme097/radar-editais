@@ -21,7 +21,14 @@ type Portal = {
   linkProprio?: boolean;
   /** Filtro extra por categorias/título do item. */
   aceitar?: (titulo: string, categorias: string[]) => boolean;
+  /** Fonte de um território só (ex.: "Salvador/BA"). */
+  local?: string;
+  /** O órgão inteiro é de um tema (ex.: CMDCA = infância): vale quando o título não diz o tema. */
+  temaPadrao?: { tema: string; nota: number };
 };
+
+/** Feeds de órgãos e fundações trazem notícias de tudo: só entra o que fala de edital. */
+const SO_EDITAL = (t: string) => /edita|chamad|chamamento|inscri|selec/i.test(t) && !/resultado|homologa|selecionad|aprovad/i.test(t);
 
 export const PORTAIS: Portal[] = [
   {
@@ -63,6 +70,64 @@ export const PORTAIS: Portal[] = [
     dominio: /gife\.org\.br/,
     // "Confira editais com inscrições abertas..." junta vários editais num post: não vira um cartão.
     aceitar: (t) => !/^confira (os )?editais/i.test(t),
+  },
+  // ---- Secretarias e conselhos dos territórios de 2027 (verificados em 16/11/2026) ----
+  {
+    nome: "CMDCA Salvador",
+    prefixo: "cmdcassa",
+    feeds: ["https://cmdca.salvador.ba.gov.br/feed/"],
+    dominio: /cmdca\.salvador\.ba\.gov\.br/,
+    linkProprio: true,
+    local: "Salvador/BA",
+    temaPadrao: { tema: "Infância e adolescência", nota: 7 },
+    aceitar: SO_EDITAL,
+  },
+  {
+    nome: "Prefeitura de Salvador — SEMPRE (Promoção Social)",
+    prefixo: "sempre",
+    feeds: ["https://sempre.salvador.ba.gov.br/?s=chamamento&feed=rss2&orderby=date"],
+    dominio: /sempre\.salvador\.ba\.gov\.br/,
+    linkProprio: true,
+    local: "Salvador/BA",
+    aceitar: SO_EDITAL,
+  },
+  // ---- Instituições privadas ----
+  {
+    nome: "Cemig",
+    prefixo: "cemig",
+    // FIA, Fundo do Idoso e esporte em MG (via incentivo fiscal).
+    feeds: ["https://www.cemig.com.br/?s=chamada+p%C3%BAblica&feed=rss2&orderby=date"],
+    dominio: /cemig\.com\.br/,
+    linkProprio: true,
+    local: "Minas Gerais",
+    // A Cemig também lança chamadas de inovação/startups: só as sociais.
+    aceitar: (t) => SO_EDITAL(t) && /crian|adolesc|idos|fia\b|esport|social|educa/i.test(t),
+  },
+  {
+    nome: "Fundação FEAC",
+    prefixo: "feac",
+    feeds: ["https://feac.org.br/?s=edital&feed=rss2&orderby=date"],
+    dominio: /feac\.org\.br/,
+    linkProprio: true,
+    local: "Campinas/SP",
+    aceitar: SO_EDITAL,
+  },
+  {
+    nome: "Fundação Tide Setubal",
+    prefixo: "tide",
+    feeds: ["https://fundacaotidesetubal.org.br/?s=edital&feed=rss2&orderby=date"],
+    dominio: /fundacaotidesetubal\.org\.br/,
+    linkProprio: true,
+    temaPadrao: { tema: "Periferias e territórios", nota: 6 },
+    aceitar: SO_EDITAL,
+  },
+  {
+    nome: "Instituto Sabin",
+    prefixo: "sabin",
+    feeds: ["https://www.institutosabin.org.br/?s=edital&feed=rss2&orderby=date"],
+    dominio: /institutosabin\.org\.br/,
+    linkProprio: true,
+    aceitar: SO_EDITAL,
   },
 ];
 
@@ -243,8 +308,12 @@ export async function coletarPortal(portal: Portal, conhecidos: Set<string>, ago
   const candidatas: Oportunidade[] = [];
   for (const i of itens) {
     const financiador = portal.linkProprio ? portal.nome : financiadorDoTitulo(i.titulo);
+    const padrao =
+      portal.temaPadrao && !excluido(`${i.titulo} ${i.resumo}`)
+        ? { ...portal.temaPadrao, motivo: `fonte dedicada ao tema (${portal.nome}, sem IA)` }
+        : null;
     const t =
-      triarTexto(`${i.titulo} ${financiador} ${i.resumo}`) ?? paraOscEmGeral(`${i.titulo} ${i.resumo}`);
+      triarTexto(`${i.titulo} ${financiador} ${i.resumo}`) ?? padrao ?? paraOscEmGeral(`${i.titulo} ${i.resumo}`);
     if (!t) continue; // fora do perfil: nem abre a notícia
     let corpoHtml: string;
     try {
@@ -270,7 +339,7 @@ export async function coletarPortal(portal: Portal, conhecidos: Set<string>, ago
       fonte: portal.nome,
       link: fonte ?? i.url,
       tema: t.tema,
-      local: "",
+      local: portal.local ?? "",
       tipo: "Edital",
       prazo,
       inscricoesContinuas: false,
