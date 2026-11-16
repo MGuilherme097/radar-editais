@@ -139,14 +139,14 @@ export type InfoColeta = {
  */
 export async function gravarColeta(
   novas: Oportunidade[],
-  prazos: Record<string, Pick<Oportunidade, "prazo" | "inscricoesContinuas">>,
+  ajustes: Record<string, Partial<Oportunidade>>, // prazo prorrogado, tema refeito pela triagem
   info: InfoColeta,
   remover: Set<string> = new Set(),
 ): Promise<void> {
   const atuais = await lerOportunidades();
   const jaTem = new Set(atuais.map((o) => o.id)); // evita duplicar se duas buscas rodarem juntas
   const lista = [
-    ...atuais.filter((o) => !remover.has(o.id)).map((o) => (prazos[o.id] ? { ...o, ...prazos[o.id] } : o)),
+    ...atuais.filter((o) => !remover.has(o.id)).map((o) => (ajustes[o.id] ? { ...o, ...ajustes[o.id] } : o)),
     ...novas.filter((o) => !jaTem.has(o.id)),
   ];
   // Histórico: tudo que estava e o que entrou (inclusive o que sai agora). O dashboard filtra
