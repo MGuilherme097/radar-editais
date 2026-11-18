@@ -14,7 +14,7 @@ export default async function PaginaInicial() {
   ]);
   // A coleta diária apaga os encerrados; aqui eles somem já no dia seguinte ao prazo.
   // Cópias do mesmo edital (outra fonte) também somem já, sem esperar a coleta.
-  // Mesma regra do dashboard: abertos, no território (SP, BA, MG, PA, PR) e sem cópias.
+  // Mesma regra do dashboard: abertos, no território (ESTADOS_ATUACAO) e sem cópias.
   const oportunidades = noRadar(todas, acompanhamento);
 
   return (
