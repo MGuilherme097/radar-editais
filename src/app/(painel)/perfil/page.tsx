@@ -215,9 +215,9 @@ export default async function PaginaPerfil() {
           </div>
         </Secao>
 
-        {/* Território e limites */}
-        <Secao titulo="Território e limites">
-          <div className="grid gap-6 md:grid-cols-3">
+        {/* Território */}
+        <Secao titulo="Território">
+          <div className="grid gap-6 md:grid-cols-2">
             <div className="grid content-start gap-2">
               <h3 className="text-sm font-bold uppercase tracking-wide text-suave">Experiência em</h3>
               <Chips itens={P.experienciaEm} />
@@ -225,14 +225,6 @@ export default async function PaginaPerfil() {
             <div className="grid content-start gap-2">
               <h3 className="text-sm font-bold uppercase tracking-wide text-suave">Prioridade em 2027</h3>
               <Chips itens={ESTADOS_ATUACAO.map((e) => e.nome)} tom="forte" />
-            </div>
-            <div className="grid content-start gap-2">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-suave">Não fazemos</h3>
-              <ul className="grid gap-1 text-sm">
-                {[...P.naoFazemos, ...P.vetados.map((v) => `Parceria vetada: ${v}`)].map((n) => (
-                  <li key={n}>· {n}</li>
-                ))}
-              </ul>
             </div>
           </div>
         </Secao>

@@ -6,9 +6,9 @@ import { IconeBussola, IconeGrade, IconeGrafico, IconeLixeira } from "@/componen
 
 const ITENS = [
   { href: "/", rotulo: "Editais", Icone: IconeGrade, ativo: (p: string) => p === "/" || p.startsWith("/editais") },
+  { href: "/perfil", rotulo: "Perfil", Icone: IconeBussola, ativo: (p: string) => p.startsWith("/perfil") },
   { href: "/dashboard", rotulo: "Dashboard", Icone: IconeGrafico, ativo: (p: string) => p.startsWith("/dashboard") },
   { href: "/descartes", rotulo: "Descartes", Icone: IconeLixeira, ativo: (p: string) => p.startsWith("/descartes") },
-  { href: "/perfil", rotulo: "Perfil", Icone: IconeBussola, ativo: (p: string) => p.startsWith("/perfil") },
 ];
 
 export default function MenuLateral() {
