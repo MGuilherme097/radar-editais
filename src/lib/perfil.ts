@@ -164,7 +164,7 @@ export const PERFIL_INSTITUTO = {
       ],
     },
     {
-      nome: "Extensões em Educação Socioemocional (BA, MG, PA, SP e ENAP)",
+      nome: "Extensão em Educação Socioemocional (BA, MG, PA, SP e ENAP)",
       carga: "80-120h",
       publico: "professores (sem exigência de graduação na BA)",
       competencias: [
@@ -174,7 +174,7 @@ export const PERFIL_INSTITUTO = {
       ],
     },
     {
-      nome: "Extensões em Educação Financeira (PA e 60h)",
+      nome: "Extensão em Educação Financeira (PA e 60h)",
       carga: "60-120h",
       publico: "professores",
       competencias: [
@@ -203,7 +203,7 @@ export const PERFIL_INSTITUTO = {
     "trilha híbrida e personalizável; TCC como Projeto de Intervenção",
   ],
   experienciaEm: ["SC", "MG", "SP", "BA", "PA", "Tubarão (SC)"],
-  territorios2027: ["SP", "BA", "MG", "PA", "PR"],
+  territorios2027: ["SP", "BA", "MG", "PA", "PR", "GO", "PE"],
   naoFazemos: [
     "Meio ambiente e restauração ecológica (educação ambiental NA ESCOLA é oferta nossa: não entra aqui)",
     "Infraestrutura, obras e saneamento",
@@ -308,8 +308,9 @@ export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegEx
   },
   {
     motivo: "serviço socioassistencial (não é projeto)",
-    exemplos: ["acolhimento institucional", "casa-lar", "abrigos", "comunidades terapêuticas", "serviços de convivência"],
-    termos: /\b(acolhimento institucional|casas?[- ]lar|abrigos?|comunidades? terapeuticas?|servicos? de convivencia)\b/,
+    // ILPI de Recife (18/11/2026): "Serviço de Acolhimento a Pessoas Idosas em Instituição de Longa Permanência"
+    exemplos: ["acolhimento institucional", "ILPI / longa permanência", "casa-lar", "abrigos", "comunidades terapêuticas", "serviços de convivência"],
+    termos: /\b(acolhimento institucional|servicos? de acolhimento|longa permanencia|ilpis?|casas?[- ]lar|abrigos?|comunidades? terapeuticas?|servicos? de convivencia)\b/,
   },
   {
     motivo: "esporte",

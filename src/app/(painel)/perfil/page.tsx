@@ -29,18 +29,13 @@ export default async function PaginaPerfil() {
     <>
       <FaixaTitulo titulo="Perfil do Instituto" />
       <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 md:px-8">
-        {/* Abertura da minuta */}
-        <section className="grid gap-4 rounded-2xl border border-linha bg-superficie p-6 md:grid-cols-[1fr_auto] md:items-start">
+        {/* Abertura */}
+        <section className="grid gap-4 rounded-2xl border border-linha bg-superficie p-6 md:grid-cols-[1fr_auto] md:items-center">
           <div className="grid gap-2">
-            <p className="text-xs font-bold uppercase tracking-widest text-magenta">Minuta · atualizada em {P.atualizadoEm}</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-magenta">Atualizada em {P.atualizadoEm}</p>
             <h2 className="text-xl font-bold text-balance md:text-2xl">
               Quem é o Instituto Ânima e por que estes editais estão no radar
             </h2>
-            <p className="max-w-3xl text-pretty text-suave">
-              Esta página resume o repertório do Instituto (governança, missão, cursos e competências) e mostra a régua
-              que o radar usa para decidir o que aparece, com que nota e o que fica de fora. É a mesma régua da coleta
-              diária: quando o perfil muda, a página e a triagem mudam juntas.
-            </p>
           </div>
           <div className="print:hidden">
             <BotaoImprimir />
@@ -49,7 +44,7 @@ export default async function PaginaPerfil() {
 
         {/* Números */}
         <section aria-label="Resumo em números" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Numero valor="18 anos" rotulo="de programas educacionais" />
+          <Numero valor="18 anos" rotulo="de atuação" />
           <Numero valor={String(P.ofertas.length)} rotulo={`ofertas de formação (${pos.length} pós, ${extensoes.length} extensões)`} />
           <Numero valor={String(ESTADOS_ATUACAO.length)} rotulo={`estados em 2027: ${ESTADOS_ATUACAO.map((e) => e.uf).join(", ")}`} />
           <Numero valor={String(radar.length)} rotulo={`editais no radar hoje, ${analisados} lidos na fonte original`} />
@@ -167,39 +162,6 @@ export default async function PaginaPerfil() {
           </div>
         </Secao>
 
-        {/* Governança */}
-        <Secao titulo="Governança" subtitulo="Quem decide e quem executa. Útil para saber a quem levar cada edital.">
-          <div className="grid gap-3">
-            <div className="grid gap-3 md:grid-cols-2">
-              {P.governanca.conselhos.map((c) => (
-                <Caixa key={c.nome} titulo={c.nome}>
-                  {c.papel}
-                </Caixa>
-              ))}
-            </div>
-            <Caixa titulo="Diretoria Executiva" destaque>
-              {P.governanca.diretoriaExecutiva}
-            </Caixa>
-            <div className="grid gap-3 md:grid-cols-4">
-              {P.governanca.diretorias.map((d) => (
-                <div key={d.nome} className={`grid content-start gap-2 ${d.gerencias.length ? "md:col-span-4" : ""}`}>
-                  <Caixa titulo={`Diretoria de ${d.nome}`}>{d.papel}</Caixa>
-                  {d.gerencias.length > 0 && (
-                    <div className="grid gap-2 border-l-2 border-linha pl-3 md:grid-cols-4">
-                      {d.gerencias.map((g) => (
-                        <div key={g.nome} className="rounded-lg bg-chip p-3 text-sm">
-                          <p className="font-semibold">Gerência de {g.nome}</p>
-                          <p className="text-suave">{g.papel}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </Secao>
-
         {/* Repertório */}
         <Secao
           titulo="Repertório: o que o Instituto oferece"
@@ -207,7 +169,7 @@ export default async function PaginaPerfil() {
         >
           <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-suave">Pós-graduações</h3>
           <Ofertas lista={pos} />
-          <h3 className="mb-3 mt-6 text-sm font-bold uppercase tracking-wide text-suave">Extensões</h3>
+          <h3 className="mb-3 mt-6 text-sm font-bold uppercase tracking-wide text-suave">Extensão</h3>
           <Ofertas lista={extensoes} />
           <div className="mt-6 grid gap-2">
             <h3 className="text-sm font-bold uppercase tracking-wide text-suave">Metodologia comum</h3>
@@ -311,15 +273,6 @@ function Chips({ itens, tom }: { itens: readonly string[]; tom?: "forte" | "fora
         </li>
       ))}
     </ul>
-  );
-}
-
-function Caixa({ titulo, destaque, children }: { titulo: string; destaque?: boolean; children: ReactNode }) {
-  return (
-    <div className={`grid gap-1 rounded-xl p-4 ${destaque ? "bg-azul text-white" : "border border-linha"}`}>
-      <p className="font-bold">{titulo}</p>
-      <p className={`text-sm text-pretty ${destaque ? "text-white/85" : "text-suave"}`}>{children}</p>
-    </div>
   );
 }
 

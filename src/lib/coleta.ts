@@ -105,7 +105,7 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
     if (!colhidos.length) throw new Error(falhas.join(" · "));
 
     const prazos: Prazos = Object.assign({}, ...colhidos.map((c) => c.prazos));
-    // Só os estados onde o Instituto atua (SP, BA, MG, PA, PR), nacionais e os de local não identificado.
+    // Só os estados onde o Instituto atua (ESTADOS_ATUACAO), nacionais e os de local não identificado.
     const novas = colhidos
       .flatMap((c) => c.candidatas)
       .filter((o) => !foraDoTerritorio(o))
