@@ -145,8 +145,19 @@ export async function gravarColeta(
 ): Promise<void> {
   const atuais = await lerOportunidades();
   const jaTem = new Set(atuais.map((o) => o.id)); // evita duplicar se duas buscas rodarem juntas
+  // Os ajustes foram calculados sobre uma leitura anterior. Se nesse meio-tempo o edital foi analisado na fonte
+  // original, a análise vale mais que a triagem pelo título: só o prazo pode mudar (aconteceu em 16/11/2026).
+  const aplicar = (o: Oportunidade) => {
+    const a = ajustes[o.id];
+    if (!a) return o;
+    if (!o.fonteResumo) return { ...o, ...a };
+    const p: Partial<Oportunidade> = {};
+    if (a.prazo !== undefined) p.prazo = a.prazo;
+    if (a.inscricoesContinuas !== undefined) p.inscricoesContinuas = a.inscricoesContinuas;
+    return { ...o, ...p };
+  };
   const lista = [
-    ...atuais.filter((o) => !remover.has(o.id)).map((o) => (ajustes[o.id] ? { ...o, ...ajustes[o.id] } : o)),
+    ...atuais.filter((o) => !remover.has(o.id)).map(aplicar),
     ...novas.filter((o) => !jaTem.has(o.id)),
   ];
   // Histórico: tudo que estava e o que entrou (inclusive o que sai agora). O dashboard filtra
