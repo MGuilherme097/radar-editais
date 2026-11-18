@@ -8,7 +8,7 @@ export default function LayoutPainel({ children }: { children: ReactNode }) {
   return (
     <>
       {/* Altura fixa (h-14): o menu lateral gruda logo abaixo dela. */}
-      <header className="sticky top-0 z-20 h-14 border-b border-linha bg-superficie">
+      <header className="sticky top-0 z-20 h-14 border-b print:hidden border-linha bg-superficie">
         <div className="flex h-full items-center justify-between gap-4 px-4 md:px-6">
           <Link href="/" className="flex items-baseline gap-2">
             <span className="text-xl font-extrabold tracking-tight text-azul">

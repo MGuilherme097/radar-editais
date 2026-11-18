@@ -7,9 +7,45 @@
 
 /** Resumo legível (aparece na documentação e serve de base para a análise por IA, quando houver chave). */
 export const PERFIL_INSTITUTO = {
+  atualizadoEm: "18/11/2026",
+  fontes: [
+    "Texto institucional (governança, missão e atuação), enviado em 16/11/2026",
+    "PPCs de 7 pós-graduações: apresentação, objetivos, perfil do egresso, metodologia e estrutura curricular",
+    "Matrizes curriculares das ofertas 2025-2026 e das extensões 2026 (competências e habilidades)",
+    "Descartes registrados pela equipe no app",
+  ],
   quemSomos:
     "Há 18 anos viabiliza programas educacionais com metodologias autorais, para desenvolver competências gerais, " +
     "específicas por componente e socioemocionais em jovens e adultos.",
+  missao:
+    "Viabilizar programas educacionais, com metodologias autorais, por meio de parcerias com as redes públicas de " +
+    "educação básica, com os conselhos dos direitos dos idosos e com os campos de prática, públicos e privados, de " +
+    "educação superior do país. Desde 2021, pelo LIPPE, implementa formação continuada com as Secretarias de " +
+    "Educação, com ênfase em temas contemporâneos transversais: Projeto de Vida, Educação Financeira e Tecnologias Digitais.",
+  governanca: {
+    conselhos: [
+      { nome: "Conselho de Administração", papel: "Reúne-se 3 vezes ao ano: aprova o planejamento estratégico e as contas." },
+      { nome: "Conselho Fiscal", papel: "Reúne-se 2 vezes ao ano: aprova o orçamento e as demonstrações financeiras auditadas." },
+    ],
+    diretoriaExecutiva:
+      "Responde por toda a gestão do Instituto: planejamento econômico, financeiro e administrativo, programação anual " +
+      "das atividades e Relatório de Impacto Social.",
+    diretorias: [
+      {
+        nome: "Educação",
+        papel: "Concebe e executa as formações.",
+        gerencias: [
+          { nome: "Educação Continuada", papel: "Forma a equipe de formadores e opera a plataforma." },
+          { nome: "LIPPE", papel: "Laboratório de Inovação em Políticas Públicas Educacionais: elabora e implementa, com as Secretarias de Educação, políticas de formação continuada." },
+          { nome: "Conteúdo", papel: "Elabora os conteúdos dos cursos." },
+          { nome: "Avaliação", papel: "Planeja, implementa e analisa as avaliações dos programas, com o Comitê Científico." },
+        ],
+      },
+      { nome: "Pesquisa", papel: "Programas de pesquisa com as IES do Ecossistema Ânima.", gerencias: [] },
+      { nome: "Administrativa e Financeira", papel: "Infraestrutura física e tecnológica, pessoas, orçamento, finanças, jurídico e compliance.", gerencias: [] },
+      { nome: "Impacto Social", papel: "Relações institucionais, comunicação, planejamento estratégico e BI.", gerencias: [] },
+    ],
+  },
   comoAtua: [
     "Formação continuada de professores das redes públicas, junto às Secretarias de Educação (LIPPE, desde 2021), em cursos de pós-graduação personalizados.",
     "Formulação e implementação de políticas públicas educacionais: matrizes curriculares, planejamento, implementação e avaliação de programas.",
@@ -184,10 +220,14 @@ export const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "
  * Linhas de atuação, em ordem de prioridade: a primeira que casar define o tema e a nota.
  * Os termos são lidos sem acento e em minúsculas.
  */
-export const LINHAS: { tema: string; nota: number; termos: RegExp }[] = [
+export type Linha = { tema: string; nota: number; descricao: string; exemplos: string[]; termos: RegExp };
+
+export const LINHAS: Linha[] = [
   {
     tema: "Temas transversais",
     nota: 9,
+    descricao: "Os temas das ênfases e eletivas dos cursos: o coração do repertório.",
+    exemplos: ["educação financeira", "projeto de vida", "tecnologias digitais", "IA na educação", "socioemocional", "saúde mental na escola", "clima escolar", "cultura de paz", "neurociência", "metodologias ativas", "consumo consciente", "golpes financeiros"],
     // Temas das ênfases e eletivas (matrizes curriculares 2025-2026 e extensões 2026).
     termos:
       /\b(educacao financeira|financas pessoais|cidadania financeira|comportamento financeiro|consumo consciente|educacao para o consumo|(golpes|fraudes) (financeir|digita)\w*|projeto de vida|proposito de vida|tecnologias? digita\w*|educacao digital|letramento digital|cultura digital|inclusao digital|competencias? digita\w*|seguranca digital|inteligencia artificial na educacao|ia na educacao|socioemociona\w*|educacao empreendedora|neurociencia\w*|saude mental (escolar|na escola|de (estudantes|professores|educadores))|clima escolar|convivencia escolar|cultura de paz|praticas restaurativas|mediacao de conflitos|metodologias ativas|gamificacao)\b/,
@@ -195,6 +235,8 @@ export const LINHAS: { tema: string; nota: number; termos: RegExp }[] = [
   {
     tema: "Formação de professores",
     nota: 9,
+    descricao: "O público das pós e extensões e as parcerias com as redes: o núcleo da atuação desde 2021.",
+    exemplos: ["formação continuada", "professores", "coordenação pedagógica", "diretores e vice-diretores", "gestão democrática", "gestão da aprendizagem", "Secretarias de Educação", "UNDIME", "currículo e BNCC", "políticas educacionais"],
     // Inclui todo o público das pós: coordenação, direção, vice-direção e gestores das Secretarias.
     termos:
       /\b(formacao (continuada|docente|em servico|de (professores|educadores|gestores|docentes|diretores|coordenadores))|professor\w*|docentes?|educadores|coordena\w* pedagogic\w*|diretor(es|as)? escola\w*|vice-?dire\w*|gestores escolares|gestao escolar|gestao democratica|lideranca (educacional|escolar|pedagogica)|gestao da aprendizagem|gestores? (municipa\w* )?(da|de) educacao|tecnicos das secretarias|undime|consed|secretarias? (estadua\w* |municipa\w* )?de educacao|politicas? (publicas? )?educaciona\w*|redes? (publicas? |municipa\w* |estadua\w* )?de ensino|matriz(es)? curricular\w*|curriculo|bncc|bnc-?(formacao|diretor)|projeto politico-?pedagogico)\b/,
@@ -202,6 +244,8 @@ export const LINHAS: { tema: string; nota: number; termos: RegExp }[] = [
   {
     tema: "Educação básica",
     nota: 8,
+    descricao: "Escola pública e aprendizagem dos estudantes, alcançados por meio dos professores.",
+    exemplos: ["escolas", "alfabetização", "recomposição das aprendizagens", "ensino fundamental e médio", "educação especial e inclusiva", "protagonismo juvenil", "avaliação educacional", "material didático"],
     termos:
       /\b(educacao basica|escolas?|escolar\w*|alfabetiza\w*|recomposicao (das )?aprendizage\w*|ensino (fundamental|medio)|educacao infantil|eja|educacao (especial|inclusiva)|pedagogic\w*|letramento|aprendizagem|estudantes|alunos|protagonismo (juvenil|estudantil)|recursos educaciona\w*|materia(l|is) didatic\w*|avaliacao (educacional|em larga escala|externa))\b/,
   },
@@ -210,17 +254,29 @@ export const LINHAS: { tema: string; nota: number; termos: RegExp }[] = [
     // continuam fora (ver FORA_DO_PERFIL).
     tema: "Educação ambiental",
     nota: 7,
+    descricao: "Oferta nova (pós EDUAMB e extensão no Pará em construção). Só na escola: restauração e obras seguem fora.",
+    exemplos: ["educação ambiental", "escolas sustentáveis", "COM-VIDA", "educação climática"],
     termos: /\b(educacao ambiental|escolas? sustentave\w*|com-?vida|educacao climatica)\b/,
   },
-  { tema: "Pessoa idosa", nota: 7, termos: /\b(idos[oa]s?|envelhec\w*|longevidade|cmdpi|conselho do idoso|fundo do idoso)\b|\b60 ?\+/ },
+  {
+    tema: "Pessoa idosa",
+    nota: 7,
+    descricao: "Parcerias com os conselhos dos direitos da pessoa idosa (educação financeira e inclusão digital para idosos).",
+    exemplos: ["idosos", "envelhecimento", "longevidade", "conselho e fundo do idoso", "60+"],
+    termos: /\b(idos[oa]s?|envelhec\w*|longevidade|cmdpi|conselho do idoso|fundo do idoso)\b|\b60 ?\+/,
+  },
   {
     tema: "Infância e adolescência",
     nota: 7,
+    descricao: "Fundos e conselhos da criança (FIA, CMDCA): cabem quando o projeto é educativo. Atenção ao registro no conselho local.",
+    exemplos: ["crianças e adolescentes", "juventude", "primeira infância", "FIA", "CMDCA", "CEDCA"],
     termos: /\b(crianca\w*|adolescen\w*|infancia|infantojuvenil|juventude|jovens?|juven\w*|fia|cmdca|cedca|primeira infancia)\b/,
   },
   {
     tema: "Educação",
     nota: 6,
+    descricao: "Educação em sentido amplo: entra, mas abaixo das linhas específicas.",
+    exemplos: ["educação", "formação", "capacitação", "qualificação profissional", "leitura", "ensino superior"],
     termos: /\b(educa\w*|formacao|capacitacao|qualificacao profissional|aprendiz\w*|leitura|ensino superior)\b/,
   },
 ];
@@ -235,9 +291,10 @@ export const CONTEXTO = /\b(periferi\w*|favelas?|comunidades?|comunitari\w*|terr
  * Fora do perfil pelo próprio título, mesmo que cite educação ou venha de financiador "tema livre".
  * Cada grupo cresce com os descartes da equipe (tela Descartes). A ordem não importa.
  */
-export const FORA_DO_PERFIL: { motivo: string; termos: RegExp }[] = [
+export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegExp }[] = [
   {
     motivo: "meio ambiente",
+    exemplos: ["restauração ecológica", "bacias e recursos hídricos", "reflorestamento", "brigadas e incêndios", "biodiversidade", "agroecologia"],
     // descartes: FUNBIO restauração (11/11), Rio Doce (11/11), brigadas Fundo Casa (16/11), Fundo Regenerativo (16/11).
     // "Educação ambiental" saiu daqui em 18/11/2026: é oferta do Instituto (pós EDUAMB, extensão no PA).
     termos:
@@ -245,20 +302,24 @@ export const FORA_DO_PERFIL: { motivo: string; termos: RegExp }[] = [
   },
   {
     motivo: "infraestrutura",
+    exemplos: ["água potável", "saneamento", "pavimentação", "obras e reformas"],
     // descarte: Reece Foundation, água potável e saneamento (11/11)
     termos: /\b(agua potavel|saneamento|abastecimento de agua|pavimentacao|obras de (engenharia|infraestrutura|construcao)|construcao de|reforma de)\b/,
   },
   {
     motivo: "serviço socioassistencial (não é projeto)",
+    exemplos: ["acolhimento institucional", "casa-lar", "abrigos", "comunidades terapêuticas", "serviços de convivência"],
     termos: /\b(acolhimento institucional|casas?[- ]lar|abrigos?|comunidades? terapeuticas?|servicos? de convivencia)\b/,
   },
   {
     motivo: "esporte",
+    exemplos: ["esporte", "atletas", "alto rendimento", "paradesporto"],
     // descarte: Patrocínio Esportivo, esporte de rendimento (16/11)
     termos: /\b(esportes?|esportiv\w*|desportiv\w*|paradesport\w*|atletas?|alto rendimento)\b/,
   },
   {
     motivo: "cultura e artes como fim",
+    exemplos: ["editais culturais (Aldir Blanc, PNAB, Paulo Gustavo)", "audiovisual e cinema", "música, dança, teatro, circo", "festivais", "prêmio a artistas", "patrimônio histórico"],
     // descartes: premiação de artistas Santa Branca (16/11). Cultura digital, escolar, de paz, organizacional e
     // financeira são temas dos nossos cursos: não caem aqui.
     termos:
@@ -266,25 +327,32 @@ export const FORA_DO_PERFIL: { motivo: string; termos: RegExp }[] = [
   },
   {
     motivo: "para pessoa física",
+    exemplos: ["credenciamento de oficineiros e instrutores", "bolsas individuais", "mestrado e doutorado", "residência", "intercâmbio"],
     // credenciamento de oficineiros, bolsas individuais, prêmio a indivíduos (National Geographic)
     termos:
       /\b(oficineiros?|credenciamento de (professores|instrutores|tutores|pareceristas|profissionais|pessoas)|pessoas? fisicas?|individuos|bolsas? de (extensao|iniciacao|pos|mestrado|doutorado|pesquisa|estudo)|professor visitante|iniciacao cientifica|mestrado|doutorado|pos-?doutorado|residencia (medica|multiprofissional)|intercambio|universitarios|pos-graduandos|recem-formados)\b/,
   },
   {
     motivo: "pesquisa acadêmica, inovação e empresas",
+    exemplos: ["startups", "FAPESP/PIPE", "transferência de tecnologia", "eventos científicos"],
     termos: /\b(startups?|fapesp|pipe|bioterio\w*|extensao (tecnologica|universitaria)|transferencia de tecnologia|inovacao tecnologica|hub de inovacao|eventos? cientific\w*)\b/,
   },
   {
     motivo: "não é edital",
+    exemplos: ["projeto de lei", "registro de entidades", "lei municipal"],
     // descartes: Projeto de Lei do Fundo Municipal (16/11), "registro de entidades"
     termos: /\b(projeto de lei|registro de entidades|lei municipal n)\b/,
   },
   {
     motivo: "parceiro vetado",
+    exemplos: ["CUFA (decisão institucional)", "Rouanet nas Favelas"],
     // descarte: Rouanet nas Favelas 2, parceria com a CUFA (16/11)
     termos: /\b(cufa|central unica das favelas|rouanet nas favelas)\b/,
   },
 ];
+
+/** Versão legível de TEMA_LIVRE, para a tela Perfil. */
+export const TEMA_LIVRE_EXEMPLOS = ["Petrobras", "BNDES", "Itaú", "Vale", "Cemig", "EDP", "Bradesco", "Santander", "Natura", "Gerdau", "Votorantim", "Neoenergia", "Energisa", "Copel", "Sabesp", "MAPFRE", "Criança Esperança", "projetos incentivados (PRONAS/PRONON)"];
 
 /** Financiadores que aceitam projeto de qualquer tema: entram com nota baixa, se nada os excluir. */
 export const TEMA_LIVRE =

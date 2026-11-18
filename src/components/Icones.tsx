@@ -42,3 +42,11 @@ export const IconeGrafico = ({ className }: Props) => (
     <path d="M4 20h16M7 16v-5M12 16V7M17 16v-8" />
   </svg>
 );
+
+/** Bússola: o perfil que orienta a prospecção. */
+export const IconeBussola = ({ className }: Props) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m15.5 8.5-2 5-5 2 2-5 5-2z" />
+  </svg>
+);
