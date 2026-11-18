@@ -2,7 +2,8 @@
 // É a régua da triagem: o que entra, com que nota, e o que cai pelo título mesmo.
 // Sem imports: roda no servidor, no cliente e direto no Node (scripts de teste).
 //
-// Fonte: texto institucional enviado pela equipe em 16/11/2026, mais os descartes registrados no app.
+// Fontes: texto institucional enviado pela equipe em 16/11/2026; PPCs e matrizes curriculares das ofertas
+// (pós-graduações 2025-2026 e extensões 2026), enviados em 18/11/2026; descartes registrados no app.
 
 /** Resumo legível (aparece na documentação e serve de base para a análise por IA, quando houver chave). */
 export const PERFIL_INSTITUTO = {
@@ -16,12 +17,159 @@ export const PERFIL_INSTITUTO = {
     "Parcerias com os conselhos dos direitos da pessoa idosa.",
     "Campos de prática da educação superior e programas de pesquisa com as IES do Ecossistema Ânima.",
   ],
-  temasFortes: ["Projeto de Vida", "Educação Financeira", "Tecnologias Digitais", "Competências socioemocionais"],
-  publicos: ["Professores e gestores das redes públicas", "Estudantes da educação básica (jovens)", "Adultos", "Pessoas idosas"],
+  temasFortes: [
+    "Projeto de Vida",
+    "Educação Financeira",
+    "Tecnologias Digitais e Inteligência Artificial na educação",
+    "Competências socioemocionais, saúde mental e clima escolar",
+    "Gestão escolar democrática e gestão da aprendizagem",
+    "Educação ambiental na escola (oferta nova, extensão no PA em construção)",
+  ],
+  publicos: [
+    "Professores das redes públicas",
+    "Coordenadores pedagógicos, diretores e vice-diretores escolares",
+    "Gestores e técnicos das Secretarias Municipais de Educação",
+    "Estudantes da educação básica (jovens), por meio dos professores",
+    "Adultos",
+    "Pessoas idosas",
+  ],
+  /**
+   * O que o Instituto oferece de fato (PPCs e matrizes curriculares, 18/11/2026). Todas as ofertas são formação
+   * continuada de profissionais da educação básica pública, em parceria com a rede, EaD híbrida (aulas síncronas
+   * + trilha assíncrona), com TCC em formato de Projeto de Intervenção na própria escola ou rede.
+   */
+  ofertas: [
+    {
+      nome: "Pós em Educação Contemporânea com ênfase em Coordenação Pedagógica",
+      carga: "360-380h",
+      publico: "coordenadores pedagógicos, gestores e professores (versão própria para a Bahia)",
+      competencias: [
+        "liderar a formação docente em serviço junto à direção",
+        "gestão democrática e clima escolar",
+        "tomada de decisão informada por evidências e dados educacionais",
+        "neurociência aplicada, planejamento reverso, mediação de conflitos e gestão de crise",
+        "educação inclusiva e adaptação curricular",
+      ],
+    },
+    {
+      nome: "Pós em Educação Contemporânea com ênfase em Vice-Direção Pedagógica",
+      carga: "380h",
+      publico: "vice-diretores pedagógicos",
+      competencias: [
+        "governança escolar, gestão de pessoas e cultura organizacional",
+        "formação docente e intervenções orientadas por dados",
+        "clima escolar, saúde mental, permanência dos estudantes",
+        "implementação do currículo do território e do Projeto Político-Pedagógico",
+      ],
+    },
+    {
+      nome: "Especialização em Gestão Escolar Democrática na Educação Básica",
+      carga: "360h",
+      publico: "diretores e vice-diretores escolares (customizada para a rede estadual da Bahia, base BNC-Diretor)",
+      competencias: [
+        "liderança educacional e gestão democrática",
+        "gestão da aprendizagem: currículo e avaliação com uso de dados",
+        "gestão de pessoas, patrimônio, planejamento administrativo e financeiro da escola",
+        "clima escolar, neurociência e comunicação não-violenta",
+      ],
+    },
+    {
+      nome: "Pós em Gestão da Aprendizagem para Gestores Municipais",
+      carga: "360h",
+      publico: "gestores das Secretarias Municipais de Educação (com SEC-BA/IAT e UNDIME-BA)",
+      competencias: [
+        "formulação e implementação de políticas públicas educacionais",
+        "gestão da aprendizagem informada por evidências; didática, currículo e avaliação",
+        "acompanhamento e monitoramento pedagógico da rede",
+        "alfabetização, recomposição das aprendizagens, educação especial inclusiva",
+        "clima escolar, neurociência e saúde mental",
+      ],
+    },
+    {
+      nome: "Pós em Educação Contemporânea com ênfase em Educação Socioemocional",
+      carga: "380h",
+      publico: "professores e educadores",
+      competencias: [
+        "competências socioemocionais integradas ao currículo",
+        "autoconhecimento, autorregulação, tomada de decisão responsável",
+        "saúde mental, diversidade e propósito de vida",
+        "mediação de conflitos, práticas restaurativas, gestão democrática",
+      ],
+    },
+    {
+      nome: "Pós em Educação Contemporânea com ênfase em Inovação e Competências Socioemocionais",
+      carga: "380h",
+      publico: "professores da rede estadual da Bahia",
+      competencias: [
+        "práticas pedagógicas inovadoras baseadas em evidências",
+        "Inteligência Artificial na prática docente",
+        "metodologias ativas e práticas gamificadas",
+        "consumo na era digital, segurança financeira e proteção digital",
+      ],
+    },
+    {
+      nome: "Pós em Educação Contemporânea com ênfase em Educação Financeira",
+      carga: "380h",
+      publico: "professores",
+      competencias: [
+        "educação financeira em contexto de escassez, autogestão e resiliência",
+        "comportamento financeiro: do impulso à decisão consciente",
+        "planejamento financeiro e cidadania financeira",
+        "aprendizagem baseada em projetos, práticas transversais e gamificação em educação financeira",
+      ],
+    },
+    {
+      nome: "Pós em Educação Contemporânea (núcleo comum) e com ênfase em Educação Ambiental",
+      carga: "380h",
+      publico: "professores",
+      competencias: [
+        "educação ambiental crítica, ODS e território",
+        "neurociência, agilidade emocional, IA na educação, comportamento financeiro",
+      ],
+    },
+    {
+      nome: "Extensões em Educação Socioemocional (BA, MG, PA, SP e ENAP)",
+      carga: "80-120h",
+      publico: "professores (sem exigência de graduação na BA)",
+      competencias: [
+        "cognição, emoção e ensino-aprendizagem",
+        "aprendizagem centrada no estudante, clima escolar e propósito de vida",
+        "aprendizagem socioemocional",
+      ],
+    },
+    {
+      nome: "Extensões em Educação Financeira (PA e 60h)",
+      carga: "60-120h",
+      publico: "professores",
+      competencias: [
+        "orçamento, consumo consciente, crédito e endividamento",
+        "prevenção de riscos, golpes, fraudes, apostas e segurança digital",
+        "hábitos financeiros e escassez",
+      ],
+    },
+    {
+      nome: "Extensão em Educação Ambiental - Pará (em construção)",
+      carga: "3 cursos",
+      publico: "professores da rede paraense",
+      competencias: [
+        "educação ambiental no currículo, BNCC, PNE, ODS e COP30",
+        "protagonismo infantojuvenil, escolas sustentáveis, COM-VIDA",
+        "consumo sustentável, bioeconomia amazônica e educação financeira",
+      ],
+    },
+  ],
+  /** Eixos metodológicos comuns a todos os cursos (seção 4 dos PPCs). */
+  metodologia: [
+    "metodologias ativas",
+    "neurociência aplicada à educação",
+    "competências socioemocionais e educação para o século XXI (4 dimensões de Charles Fadel)",
+    "metodologia DELTA, decisões baseadas em evidências",
+    "trilha híbrida e personalizável; TCC como Projeto de Intervenção",
+  ],
   experienciaEm: ["SC", "MG", "SP", "BA", "PA", "Tubarão (SC)"],
   territorios2027: ["SP", "BA", "MG", "PA", "PR"],
   naoFazemos: [
-    "Meio ambiente e restauração ecológica",
+    "Meio ambiente e restauração ecológica (educação ambiental NA ESCOLA é oferta nossa: não entra aqui)",
     "Infraestrutura, obras e saneamento",
     "Esporte",
     "Cultura e artes como fim (audiovisual, música, teatro, premiação de artistas)",
@@ -40,20 +188,29 @@ export const LINHAS: { tema: string; nota: number; termos: RegExp }[] = [
   {
     tema: "Temas transversais",
     nota: 9,
+    // Temas das ênfases e eletivas (matrizes curriculares 2025-2026 e extensões 2026).
     termos:
-      /\b(educacao financeira|financas pessoais|projeto de vida|tecnologias? digita\w*|educacao digital|letramento digital|cultura digital|inclusao digital|competencias? digita\w*|socioemociona\w*|educacao empreendedora)\b/,
+      /\b(educacao financeira|financas pessoais|cidadania financeira|comportamento financeiro|consumo consciente|educacao para o consumo|(golpes|fraudes) (financeir|digita)\w*|projeto de vida|proposito de vida|tecnologias? digita\w*|educacao digital|letramento digital|cultura digital|inclusao digital|competencias? digita\w*|seguranca digital|inteligencia artificial na educacao|ia na educacao|socioemociona\w*|educacao empreendedora|neurociencia\w*|saude mental (escolar|na escola|de (estudantes|professores|educadores))|clima escolar|convivencia escolar|cultura de paz|praticas restaurativas|mediacao de conflitos|metodologias ativas|gamificacao)\b/,
   },
   {
     tema: "Formação de professores",
     nota: 9,
+    // Inclui todo o público das pós: coordenação, direção, vice-direção e gestores das Secretarias.
     termos:
-      /\b(formacao (continuada|docente|de (professores|educadores|gestores|docentes))|professor\w*|docentes?|educadores|gestores escolares|gestao escolar|secretarias? (estadua\w* |municipa\w* )?de educacao|politicas? (publicas? )?educaciona\w*|redes? (publicas? )?de ensino|matriz(es)? curricular\w*|curriculo|bncc)\b/,
+      /\b(formacao (continuada|docente|em servico|de (professores|educadores|gestores|docentes|diretores|coordenadores))|professor\w*|docentes?|educadores|coordena\w* pedagogic\w*|diretor(es|as)? escola\w*|vice-?dire\w*|gestores escolares|gestao escolar|gestao democratica|lideranca (educacional|escolar|pedagogica)|gestao da aprendizagem|gestores? (municipa\w* )?(da|de) educacao|tecnicos das secretarias|undime|consed|secretarias? (estadua\w* |municipa\w* )?de educacao|politicas? (publicas? )?educaciona\w*|redes? (publicas? |municipa\w* |estadua\w* )?de ensino|matriz(es)? curricular\w*|curriculo|bncc|bnc-?(formacao|diretor)|projeto politico-?pedagogico)\b/,
   },
   {
     tema: "Educação básica",
     nota: 8,
     termos:
-      /\b(educacao basica|escolas?|escolar\w*|alfabetiza\w*|ensino (fundamental|medio)|educacao infantil|eja|pedagogic\w*|letramento|aprendizagem|estudantes|alunos|recursos educaciona\w*|materia(l|is) didatic\w*|avaliacao educacional)\b/,
+      /\b(educacao basica|escolas?|escolar\w*|alfabetiza\w*|recomposicao (das )?aprendizage\w*|ensino (fundamental|medio)|educacao infantil|eja|educacao (especial|inclusiva)|pedagogic\w*|letramento|aprendizagem|estudantes|alunos|protagonismo (juvenil|estudantil)|recursos educaciona\w*|materia(l|is) didatic\w*|avaliacao (educacional|em larga escala|externa))\b/,
+  },
+  {
+    // Oferta nova (pós EDUAMB e extensão no Pará em construção). Só a educação ambiental; restauração, bacias etc.
+    // continuam fora (ver FORA_DO_PERFIL).
+    tema: "Educação ambiental",
+    nota: 7,
+    termos: /\b(educacao ambiental|escolas? sustentave\w*|com-?vida|educacao climatica)\b/,
   },
   { tema: "Pessoa idosa", nota: 7, termos: /\b(idos[oa]s?|envelhec\w*|longevidade|cmdpi|conselho do idoso|fundo do idoso)\b|\b60 ?\+/ },
   {
@@ -81,9 +238,10 @@ export const CONTEXTO = /\b(periferi\w*|favelas?|comunidades?|comunitari\w*|terr
 export const FORA_DO_PERFIL: { motivo: string; termos: RegExp }[] = [
   {
     motivo: "meio ambiente",
-    // descartes: FUNBIO restauração (11/11), Rio Doce (11/11), brigadas Fundo Casa (16/11), Fundo Regenerativo (16/11)
+    // descartes: FUNBIO restauração (11/11), Rio Doce (11/11), brigadas Fundo Casa (16/11), Fundo Regenerativo (16/11).
+    // "Educação ambiental" saiu daqui em 18/11/2026: é oferta do Instituto (pós EDUAMB, extensão no PA).
     termos:
-      /\b(restauracao (ecologica|florestal|ambiental)|bacias? (do rio|hidrografic\w*)|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|nascentes|areas? degradad\w*|brigadas?|incendios?( florestais)?|manejo (integrado )?do fogo|regenerativ\w*|ecossistemas?|solucoes sustentaveis|cadeias? produtivas?|eficiencia energetica|agroecolog\w*|unidades? de conservacao|educacao ambiental|oceanic\w*)\b/,
+      /\b(restauracao (ecologica|florestal|ambiental)|bacias? (do rio|hidrografic\w*)|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|nascentes|areas? degradad\w*|brigadas?|incendios?( florestais)?|manejo (integrado )?do fogo|regenerativ\w*|ecossistemas?|solucoes sustentaveis|cadeias? produtivas?|eficiencia energetica|agroecolog\w*|unidades? de conservacao|oceanic\w*)\b/,
   },
   {
     motivo: "infraestrutura",
@@ -101,9 +259,10 @@ export const FORA_DO_PERFIL: { motivo: string; termos: RegExp }[] = [
   },
   {
     motivo: "cultura e artes como fim",
-    // descartes: premiação de artistas Santa Branca (16/11). "Cultura digital" é tema nosso: não cai aqui.
+    // descartes: premiação de artistas Santa Branca (16/11). Cultura digital, escolar, de paz, organizacional e
+    // financeira são temas dos nossos cursos: não caem aqui.
     termos:
-      /\b(cultura(l|is|s)?(?! digital)|aldir blanc|pnab|paulo gustavo|audiovisua\w*|curtas?-?metragens?|longas?-?metragens?|cinema|filmes?|musica\w*|musicais|danca|teatro|circo|espetacul\w*|festiva\w*|artistas?|arte-?educador\w*|artes (cenicas|visuais)|patrimonio (cultural|historico)|carnaval|fotografi\w*)\b/,
+      /\b(cultura(l|is|s)?(?! (digital|escolar|de paz|organizacional|financeira|institucional|maker))|aldir blanc|pnab|paulo gustavo|audiovisua\w*|curtas?-?metragens?|longas?-?metragens?|cinema|filmes?|musica\w*|musicais|danca|teatro|circo|espetacul\w*|festiva\w*|artistas?|arte-?educador\w*|artes (cenicas|visuais)|patrimonio (cultural|historico)|carnaval|fotografi\w*)\b/,
   },
   {
     motivo: "para pessoa física",
