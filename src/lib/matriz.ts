@@ -70,7 +70,10 @@ export const MODALIDADES = {
     dica: "Só autoriza captar (FIA, fundo do idoso, leis de incentivo): o dinheiro depende de achar doadores.",
   },
   premio: { nome: "Prêmio", dica: "Reconhece solução já em operação; costuma pedir tração e resultados." },
-  "via-ies": { nome: "Via IES", dica: "Só universidade ou instituição de pesquisa propõe: entra por uma IES do Ecossistema Ânima." },
+  "via-ies": {
+    nome: "Via IES",
+    dica: "Só universidade ou instituição de pesquisa propõe: entra por uma IES do Ecossistema Ânima. O ACT impede articular o Ecossistema com escola pública.",
+  },
   outro: { nome: "Outra", dica: "Modalidade não identificada." },
 } as const;
 
@@ -108,6 +111,16 @@ export function modalidadeDe(o: Oportunidade, a?: Acompanhamento): Modalidade {
 /** Modalidades em que a regra costuma exigir registro no conselho do município (7 de 20 lidos até 18/11/2026). */
 export const exigeConselhoLocal = (m: Modalidade) => m === "fundo-conselho" || m === "chancela";
 
+/**
+ * ACT (19/11/2026): o Ecossistema Ânima não pode ser articulado com as escolas públicas das localidades.
+ * Chamada via IES que fala em escola ou rede pública: a IES do Ecossistema teria de fazer exatamente isso.
+ */
+export function barradoPeloACT(o: Oportunidade, modalidade: Modalidade): boolean {
+  if (modalidade !== "via-ies") return false;
+  const t = sem([o.titulo, o.objetivo, o.quemPode, ...(o.pontosAtencao ?? [])].join(" "));
+  return /escolas? (publicas?|estaduais|municipais)|redes? (publicas?|estaduais|municipais) de ensino|educacao basica publica|ensino medio public/.test(t);
+}
+
 /** Sugestões automáticas (antes de a equipe preencher). Só o que dá para estimar sem ler o edital. */
 export function sugestoes(o: Oportunidade, modalidade: Modalidade, hoje = new Date()): Notas {
   const s: Notas = { ...(o.matrizSugerida ?? {}) };
@@ -136,6 +149,8 @@ export function sugestoes(o: Oportunidade, modalidade: Modalidade, hoje = new Da
     if (exigeConselhoLocal(modalidade)) s.elegibilidade = 1;
     else if (modalidade === "via-ies") s.elegibilidade = 3;
   }
+  // Restrição institucional vale mais que a leitura: o ACT barra, então a sugestão é inelegível.
+  if (barradoPeloACT(o, modalidade)) s.elegibilidade = 0;
   return s;
 }
 
