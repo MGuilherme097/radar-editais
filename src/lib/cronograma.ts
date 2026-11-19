@@ -84,9 +84,10 @@ export const MODELOS: Record<Modalidade, Modelo[]> = {
     ...FINAL,
   ],
   "via-ies": [
+    { nome: "Confirmar que a proposta não articula o Ecossistema com escola pública (vedado pelo ACT)", tipo: "eliminatoria", esforco: "leve", diasAntes: 16 },
     { nome: "Definir a IES do Ecossistema Ânima que propõe", tipo: "eliminatoria", esforco: "media", diasAntes: 14 },
     { nome: "Ofício ou indicação do representante institucional da IES", tipo: "eliminatoria", esforco: "leve", diasAntes: 11 },
-    { nome: "Fechar parcerias (escolas, Secretarias) e cartas de anuência", tipo: "eliminatoria", esforco: "pesada", diasAntes: 9 },
+    { nome: "Fechar parcerias exigidas (sem escola pública via Ecossistema) e cartas de anuência", tipo: "eliminatoria", esforco: "pesada", diasAntes: 9 },
     { nome: "Escrever a proposta nos critérios de maior peso", tipo: "nota", esforco: "pesada", diasAntes: 4 },
     { nome: "Anexos e formulários do órgão, no formato exigido", tipo: "eliminatoria", esforco: "media", diasAntes: 3 },
     ...FINAL.map((m) => (m.nome === "Submeter" ? { ...m, nome: "Submeter pela IES" } : m)),

@@ -1,4 +1,4 @@
-import { avaliacao, CLASSES, exigeConselhoLocal, FAIXAS, MODALIDADES, modalidadeDe, type Classe } from "@/lib/matriz";
+import { avaliacao, barradoPeloACT, CLASSES, exigeConselhoLocal, FAIXAS, MODALIDADES, modalidadeDe, type Classe } from "@/lib/matriz";
 import type { Acompanhamento, Oportunidade } from "@/types/oportunidade";
 
 export const COR_CLASSE: Record<Classe, string> = {
@@ -46,6 +46,14 @@ export default function SeloAderencia({ o, acomp }: { o: Oportunidade; acomp?: A
         {MODALIDADES[m].nome}
         {confirmada ? "" : "?"}
       </span>
+      {barradoPeloACT(o, m) && (
+        <span
+          title="O ACT impede articular o Ecossistema Ânima com as escolas públicas das localidades"
+          className="rounded-full bg-urgente-claro px-2 py-0.5 text-urgente"
+        >
+          Barrado pelo ACT: IES com escola pública
+        </span>
+      )}
       {exigeConselhoLocal(m) && (
         <span
           title="Em 7 de 20 editais lidos, fundos e chancelas exigiam registro no conselho do município e execução lá"

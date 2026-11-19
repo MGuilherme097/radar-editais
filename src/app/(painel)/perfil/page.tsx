@@ -128,6 +128,18 @@ export default async function PaginaPerfil() {
             grupo &ldquo;cultura e artes&rdquo;. Do mesmo jeito, educação ambiental na escola entra; restauração ecológica,
             bacias e obras saem pelo grupo &ldquo;meio ambiente&rdquo;.
           </p>
+          <div className="mt-3 grid gap-1 rounded-xl border-l-4 border-urgente bg-urgente-claro p-4 text-sm">
+            <strong>Restrições de parceria (não dependem do título)</strong>
+            <ul className="list-disc space-y-1 pl-5">
+              {P.restricoes.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            <span className="text-xs">
+              Na matriz, a chamada via IES que cita escola pública já sugere elegibilidade 0 e ganha o alerta &ldquo;Barrado
+              pelo ACT&rdquo;.
+            </span>
+          </div>
           <p className="mt-2 text-sm text-suave">
             As listas acima nascem dos editais que a equipe descartou.{" "}
             <Link href="/descartes" className="font-semibold text-azul hover:underline">

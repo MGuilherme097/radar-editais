@@ -212,6 +212,13 @@ export const PERFIL_INSTITUTO = {
     "Editais para pessoa física (credenciamento de oficineiros, bolsas individuais, prêmios a indivíduos)",
   ],
   vetados: ["CUFA (decisão institucional)"],
+  /**
+   * Restrições de parceria. ACT (19/11/2026): o Ecossistema Ânima não pode ser articulado com as escolas públicas
+   * das localidades. Por isso caiu o InspirAÇÃO (CNPq/Petrobras), que exigia IES proponente + escolas parceiras.
+   */
+  restricoes: [
+    "ACT: o Ecossistema Ânima (IES) não pode ser articulado com escolas públicas das localidades. Chamada em que a IES propõe e precisa de escola pública parceira fica de fora.",
+  ],
 } as const;
 
 export const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
