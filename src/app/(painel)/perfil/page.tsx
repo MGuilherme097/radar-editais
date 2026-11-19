@@ -74,7 +74,7 @@ export default async function PaginaPerfil() {
         {/* Régua */}
         <Secao
           titulo="A régua: linhas de atuação e notas"
-          subtitulo="O radar procura estes termos no título, no financiador e no resumo. A primeira linha que casar vale."
+          subtitulo="Cada linha é um tema em que o Instituto atua e a nota que o edital ganha ao cair nela. O radar compara com o título, o financiador e o resumo do edital; se servir em mais de uma linha, vale a que aparece primeiro."
         >
           <div className="grid gap-3">
             {LINHAS.map((l) => (
@@ -122,11 +122,16 @@ export default async function PaginaPerfil() {
               </article>
             ))}
           </div>
-          <p className="mt-3 text-sm text-suave">
-            Cultura digital, escolar, de paz e organizacional são temas dos cursos e não caem aqui. Educação ambiental na
-            escola também entra; restauração, bacias e obras, não.{" "}
+          <p className="mt-3 rounded-xl bg-azul-claro p-4 text-sm">
+            <strong>Exceções: estes continuam no radar.</strong>{" "}Cultura digital, cultura escolar, cultura de paz, cultura
+            organizacional e cultura financeira são temas dos cursos do Instituto, não editais de arte, então não saem pelo
+            grupo &ldquo;cultura e artes&rdquo;. Do mesmo jeito, educação ambiental na escola entra; restauração ecológica,
+            bacias e obras saem pelo grupo &ldquo;meio ambiente&rdquo;.
+          </p>
+          <p className="mt-2 text-sm text-suave">
+            As listas acima nascem dos editais que a equipe descartou.{" "}
             <Link href="/descartes" className="font-semibold text-azul hover:underline">
-              Ver os descartes da equipe
+              Ver o que já foi descartado e por quê
             </Link>
           </p>
         </Secao>
