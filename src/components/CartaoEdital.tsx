@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Etiquetas from "@/components/Etiquetas";
+import SeloAderencia from "@/components/SeloAderencia";
 import SeloPrazo, { TextoFaltam } from "@/components/SeloPrazo";
 import StatusControle from "@/components/StatusControle";
 import { recemColetado, textoValor } from "@/lib/radar";
@@ -25,7 +26,7 @@ export default function CartaoEdital({ o, acomp, onSalvo }: Props) {
         descartada ? "opacity-60" : ""
       }`}
     >
-      {!acomp && recemColetado(o) && (
+      {status === "Nova" && recemColetado(o) && (
         <span className="absolute top-3 right-3 rounded-full bg-magenta px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
           Novo
         </span>
@@ -48,6 +49,7 @@ export default function CartaoEdital({ o, acomp, onSalvo }: Props) {
           </Link>
         </h2>
         <Etiquetas o={o} />
+        <SeloAderencia o={o} acomp={acomp} />
         <p className="mt-auto pt-1 text-sm">
           <span className="font-semibold text-suave">Valor: </span>
           {valor ?? <span className="italic text-suave">a confirmar no edital</span>}

@@ -66,7 +66,7 @@ export default async function PaginaPerfil() {
               A primeira linha que casar define o tema e a nota (de 9 a 6). Financiador de tema livre entra com 4.
             </Passo>
             <Passo n={5} titulo="Equipe e fonte original">
-              A leitura do edital na fonte ajusta a nota. Os descartes da equipe viram regra nova.
+              A leitura do edital na fonte ajusta a nota, e a matriz de aderência (7 critérios, 0 a 100) decide a prioridade. Os descartes da equipe viram regra nova.
             </Passo>
           </ol>
         </Secao>

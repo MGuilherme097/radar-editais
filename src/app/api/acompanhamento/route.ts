@@ -77,6 +77,8 @@ export async function PATCH(req: Request) {
     });
   }
 
+  // A matriz de aderência é da equipe e independe do status: passa adiante em toda troca.
+  const matriz = atual?.matriz ? { matriz: atual.matriz } : {};
   const linha: MapaAcompanhamento = {
     [id]:
       status === "Descartada"
@@ -85,11 +87,17 @@ export async function PATCH(req: Request) {
             em,
             motivoDescarte: motivo,
             statusAnterior: estavaDescartada ? atual.statusAnterior : (atual?.status ?? "Nova"),
+            ...matriz,
           }
         : status === "Aprovada"
           ? // Sem valor no pedido (ex.: troca de status pelo cartão), mantém o que já estava.
-            { status, em, ...((valor ?? atual?.valorCaptado) != null ? { valorCaptado: valor ?? atual?.valorCaptado } : {}) }
-          : { status, em },
+            {
+              status,
+              em,
+              ...((valor ?? atual?.valorCaptado) != null ? { valorCaptado: valor ?? atual?.valorCaptado } : {}),
+              ...matriz,
+            }
+          : { status, em, ...matriz },
   };
   return NextResponse.json(await mesclarAcompanhamento(linha));
 }
