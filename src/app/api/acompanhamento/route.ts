@@ -77,8 +77,8 @@ export async function PATCH(req: Request) {
     });
   }
 
-  // A matriz de aderência é da equipe e independe do status: passa adiante em toda troca.
-  const matriz = atual?.matriz ? { matriz: atual.matriz } : {};
+  // Matriz de aderência e cronograma são da equipe e independem do status: passam adiante em toda troca.
+  const matriz = { ...(atual?.matriz ? { matriz: atual.matriz } : {}), ...(atual?.etapas ? { etapas: atual.etapas } : {}) };
   const linha: MapaAcompanhamento = {
     [id]:
       status === "Descartada"

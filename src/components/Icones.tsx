@@ -43,6 +43,14 @@ export const IconeGrafico = ({ className }: Props) => (
   </svg>
 );
 
+/** Calendário: cronograma das propostas. */
+export const IconeCalendario = ({ className }: Props) => (
+  <svg {...base} className={className}>
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h6" />
+  </svg>
+);
+
 /** Bússola: o perfil que orienta a prospecção. */
 export const IconeBussola = ({ className }: Props) => (
   <svg {...base} className={className}>

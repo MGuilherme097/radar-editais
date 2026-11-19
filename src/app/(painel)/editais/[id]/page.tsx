@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import BotaoOnePage from "@/components/BotaoOnePage";
 import Etiquetas from "@/components/Etiquetas";
+import EtapasProposta from "@/components/EtapasProposta";
 import MatrizAderencia from "@/components/MatrizAderencia";
 import SeloAderencia from "@/components/SeloAderencia";
 import FaixaTitulo from "@/components/FaixaTitulo";
@@ -136,6 +137,17 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
                 </p>
               </div>
               <MatrizAderencia o={o} inicial={acompanhamento[o.id]} />
+            </section>
+
+            <section id="cronograma" className={`${caixa} grid gap-4`}>
+              <div className="grid gap-1">
+                <h2 className="text-lg font-bold text-azul">Cronograma da proposta</h2>
+                <p className="text-sm text-suave">
+                  Etapas até a submissão, com data, tipo e esforço. Todas as propostas com cronograma aparecem juntas na
+                  tela Cronograma, para ver quando as frentes disputam a equipe.
+                </p>
+              </div>
+              <EtapasProposta o={o} inicial={acompanhamento[o.id]} />
             </section>
           </div>
 
