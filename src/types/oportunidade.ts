@@ -1,4 +1,5 @@
 // Formato vindo da coleta do bot (mesmo do banco do artifact "Radar de Editais Ânima").
+import type { Etapa } from "../lib/cronograma";
 import type { Modalidade, Notas } from "../lib/matriz";
 
 export type Oportunidade = {
@@ -44,7 +45,7 @@ export const STATUS = [
   "Nova",
   "Em análise",
   "Em aprovação interna",
-  "Vamos submeter",
+  "Em elaboração",
   "Submetida",
   "Aprovada",
   "Não aprovada",
@@ -65,6 +66,8 @@ export type Acompanhamento = {
   statusAnterior?: Status;
   /** Matriz de aderência preenchida pela equipe (fica aqui para a coleta nunca sobrescrever). */
   matriz?: { notas: Notas; modalidade?: Modalidade; em: string };
+  /** Cronograma da proposta (etapas com data, tipo e esforço). Também é da equipe: a troca de status não apaga. */
+  etapas?: Etapa[];
 };
 
 /** Edital guardado no histórico do radar (fica mesmo depois de encerrar), para o dashboard. */

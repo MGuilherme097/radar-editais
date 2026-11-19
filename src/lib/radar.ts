@@ -2,7 +2,7 @@
 import type { MapaAcompanhamento, Oportunidade, Status } from "@/types/oportunidade";
 
 /** Propostas que o Instituto já decidiu construir: ficam numa seção própria no topo. */
-export const EM_ANDAMENTO: Status[] = ["Em aprovação interna", "Vamos submeter", "Submetida", "Aprovada"];
+export const EM_ANDAMENTO: Status[] = ["Em aprovação interna", "Em elaboração", "Submetida", "Aprovada"];
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
