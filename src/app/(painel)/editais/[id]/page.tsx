@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import BotaoOnePage from "@/components/BotaoOnePage";
 import Etiquetas from "@/components/Etiquetas";
+import MatrizAderencia from "@/components/MatrizAderencia";
+import SeloAderencia from "@/components/SeloAderencia";
 import FaixaTitulo from "@/components/FaixaTitulo";
 import { IconeAlerta, IconeExterno } from "@/components/Icones";
 import { TextoFaltam } from "@/components/SeloPrazo";
@@ -60,6 +62,7 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
             </div>
             <div className="grid min-w-0 flex-1 basis-72 gap-2 pt-2">
               <Etiquetas o={o} />
+              <SeloAderencia o={o} acomp={acompanhamento[o.id]} />
               <p className="text-xl font-light leading-snug text-tinta text-balance md:text-2xl">{o.titulo}</p>
             </div>
             <div className="grid justify-items-end gap-2">
@@ -123,6 +126,17 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
               {o.excecaoPorte && <Secao titulo="Exceção de porte">{o.excecaoPorte}</Secao>}
               <Secao titulo="Próximo passo">{proximoPasso(o)}</Secao>
             </section>
+
+            <section id="matriz" className={`${caixa} grid gap-4`}>
+              <div className="grid gap-1">
+                <h2 className="text-lg font-bold text-azul">Matriz de aderência</h2>
+                <p className="text-sm text-suave">
+                  Notas de 0 a 5 em 7 critérios, com os pesos do guia de captação adaptados ao Instituto. As sugestões
+                  vêm do título, do prazo e da leitura na fonte; quem decide é a equipe.
+                </p>
+              </div>
+              <MatrizAderencia o={o} inicial={acompanhamento[o.id]} />
+            </section>
           </div>
 
           <aside className="grid gap-5">
@@ -152,7 +166,7 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
                 <dd>{dataBr(o.coletadoEm)}</dd>
                 {o.nota != null && (
                   <>
-                    <dt className="font-semibold text-suave">Nota</dt>
+                    <dt className="font-semibold text-suave">{o.fonteResumo ? "Nota da leitura" : "Nota do título"}</dt>
                     <dd>{o.nota}/10</dd>
                   </>
                 )}

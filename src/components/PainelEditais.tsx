@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import CartaoEdital from "@/components/CartaoEdital";
 import { ESTADOS_ATUACAO } from "@/lib/estadosAtuacao";
+import { chavePrioridade } from "@/lib/matriz";
 import {
   DIAS_MINIMOS,
   EM_ANDAMENTO,
@@ -25,12 +26,17 @@ const campo = "rounded-lg border border-linha bg-superficie px-2.5 py-1.5 text-s
 export default function PainelEditais({ oportunidades, acompanhamentoInicial }: Props) {
   const [acomp, setAcomp] = useState(acompanhamentoInicial);
   const [f, setF] = useState<Filtros>(FILTROS_INICIAIS);
+  const [ordem, setOrdem] = useState<"prazo" | "prioridade">("prazo");
 
   const temas = useMemo(
     () => [...new Set(oportunidades.map((o) => o.tema).filter(Boolean))].sort(),
     [oportunidades],
   );
-  const visiveis = useMemo(() => filtrar(oportunidades, acomp, f).sort(ordenar), [oportunidades, acomp, f]);
+  const visiveis = useMemo(() => {
+    const lista = filtrar(oportunidades, acomp, f).sort(ordenar);
+    // Prioridade: matriz da equipe, leitura na fonte e título numa escala só (lib/matriz.ts); empate fica pelo prazo.
+    return ordem === "prazo" ? lista : lista.sort((a, b) => chavePrioridade(b, acomp[b.id]) - chavePrioridade(a, acomp[a.id]));
+  }, [oportunidades, acomp, f, ordem]);
   const andamento = visiveis.filter((o) => EM_ANDAMENTO.includes(statusDe(acomp, o.id)));
   const resto = visiveis.filter((o) => !EM_ANDAMENTO.includes(statusDe(acomp, o.id)));
   const demais = resto.filter((o) => !prazoCurto(o));
@@ -95,6 +101,13 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
             {STATUS.map((s) => (
               <option key={s}>{s}</option>
             ))}
+          </select>
+        </label>
+        <label className="grid gap-1 text-xs font-semibold text-suave">
+          Ordenar por
+          <select value={ordem} onChange={(e) => setOrdem(e.target.value as "prazo" | "prioridade")} className={campo}>
+            <option value="prazo">Prazo mais próximo</option>
+            <option value="prioridade">Prioridade (aderência)</option>
           </select>
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm text-tinta">

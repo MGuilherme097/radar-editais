@@ -1,4 +1,6 @@
 // Formato vindo da coleta do bot (mesmo do banco do artifact "Radar de Editais Ânima").
+import type { Modalidade, Notas } from "../lib/matriz";
+
 export type Oportunidade = {
   id: string;
   titulo: string;
@@ -30,6 +32,10 @@ export type Oportunidade = {
   origem?: string;
   /** Prazo conferido no edital oficial: a coleta não troca pelo da plataforma (o Prosas às vezes erra). */
   prazoConfirmado?: boolean;
+  /** Modalidade conferida na leitura do edital (senão, a provável pelo título: lib/matriz.ts). */
+  modalidade?: Modalidade;
+  /** Notas da matriz sugeridas pela leitura na fonte; a equipe confirma na página do edital. */
+  matrizSugerida?: Notas;
   /** Estados identificados no edital (calculado ao exibir; vazio = nacional ou não identificado). */
   ufs?: string[];
 };
@@ -57,6 +63,8 @@ export type Acompanhamento = {
   valorCaptado?: number;
   /** Status de antes do descarte, para o "Desfazer descarte" devolver. */
   statusAnterior?: Status;
+  /** Matriz de aderência preenchida pela equipe (fica aqui para a coleta nunca sobrescrever). */
+  matriz?: { notas: Notas; modalidade?: Modalidade; em: string };
 };
 
 /** Edital guardado no histórico do radar (fica mesmo depois de encerrar), para o dashboard. */
