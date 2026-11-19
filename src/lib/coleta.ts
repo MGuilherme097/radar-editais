@@ -31,7 +31,7 @@ async function doProsas(porId: Map<string, Oportunidade>, em: string): Promise<C
     const existente = porId.get(id);
     if (existente) {
       // Prorrogações: o prazo do Prosas vale mais que o guardado.
-      if (e.prazo && e.prazo !== existente.prazo) prazos[id] = { prazo: e.prazo, inscricoesContinuas: false };
+      if (e.prazo && e.prazo !== existente.prazo && !existente.prazoConfirmado) prazos[id] = { prazo: e.prazo, inscricoesContinuas: false };
       continue;
     }
     // O Prosas às vezes ainda lista edital com prazo vencido: entraria e sairia no dia seguinte.

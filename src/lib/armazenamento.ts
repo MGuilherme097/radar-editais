@@ -152,7 +152,7 @@ export async function gravarColeta(
     if (!a) return o;
     if (!o.fonteResumo) return { ...o, ...a };
     const p: Partial<Oportunidade> = {};
-    if (a.prazo !== undefined) p.prazo = a.prazo;
+    if (a.prazo !== undefined && !o.prazoConfirmado) p.prazo = a.prazo;
     if (a.inscricoesContinuas !== undefined) p.inscricoesContinuas = a.inscricoesContinuas;
     return { ...o, ...p };
   };

@@ -28,6 +28,8 @@ export type Oportunidade = {
   excecaoPorte: string | null;
   /** "equipe" quando foi cadastrada à mão, não pelo bot. */
   origem?: string;
+  /** Prazo conferido no edital oficial: a coleta não troca pelo da plataforma (o Prosas às vezes erra). */
+  prazoConfirmado?: boolean;
   /** Estados identificados no edital (calculado ao exibir; vazio = nacional ou não identificado). */
   ufs?: string[];
 };
