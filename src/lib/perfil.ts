@@ -305,7 +305,7 @@ export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegEx
     // descartes: FUNBIO restauração (11/11), Rio Doce (11/11), brigadas Fundo Casa (16/11), Fundo Regenerativo (16/11).
     // "Educação ambiental" saiu daqui em 18/11/2026: é oferta do Instituto (pós EDUAMB, extensão no PA).
     termos:
-      /\b(restauracao (ecologica|florestal|ambiental)|bacias? (do rio|hidrografic\w*)|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|nascentes|areas? degradad\w*|brigadas?|incendios?( florestais)?|manejo (integrado )?do fogo|regenerativ\w*|ecossistemas?|solucoes sustentaveis|cadeias? produtivas?|eficiencia energetica|agroecolog\w*|unidades? de conservacao|oceanic\w*)\b/,
+      /\b(restauracao (ecologica|florestal|ambiental)|bacias? (do rio|hidrografic\w*)|recursos hidricos|reflorest\w*|recomposicao florestal|biodiversidade|nascentes|areas? degradad\w*|brigadas?|incendios?( florestais)?|manejo (integrado )?do fogo|regenerativ\w*|ecossistemas?|solucoes sustentaveis|cadeias? produtivas?|eficiencia energetica|agroecolog\w*|unidades? de conservacao|oceanic\w*|rio doce)\b/,
   },
   {
     motivo: "infraestrutura",
@@ -316,8 +316,33 @@ export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegEx
   {
     motivo: "serviço socioassistencial (não é projeto)",
     // ILPI de Recife (18/11/2026): "Serviço de Acolhimento a Pessoas Idosas em Instituição de Longa Permanência"
-    exemplos: ["acolhimento institucional", "ILPI / longa permanência", "casa-lar", "abrigos", "comunidades terapêuticas", "serviços de convivência"],
-    termos: /\b(acolhimento institucional|servicos? de acolhimento|longa permanencia|ilpis?|casas?[- ]lar|abrigos?|comunidades? terapeuticas?|servicos? de convivencia)\b/,
+    // 23/11/2026: Centro-Dia de proteção social especial (Indaiatuba) e "atendimento a pessoas idosas" com o fundo
+    // do idoso (Mariópolis): execução de serviço local, não projeto educativo.
+    exemplos: ["acolhimento institucional", "ILPI / longa permanência", "casa-lar", "abrigos", "comunidades terapêuticas", "serviços de convivência", "Centro-Dia e proteção social especial", "atendimento direto a idosos"],
+    termos:
+      /\b(acolhimento institucional|servicos? de acolhimento|longa permanencia|ilpis?|casas?[- ]lar|abrigos?|comunidades? terapeuticas?|servicos? de convivencia|servicos? socioassistencia\w*|protecao social (especial|basica)|centros?[- ]dia|scfv|atendimento (a|as|de) (pessoas? )?(idos[oa]s|com deficiencia))\b/,
+  },
+  {
+    motivo: "saúde e atendimento clínico",
+    exemplos: ["saúde ocular", "diagnóstico e tratamento", "consultas e exames", "hospitais", "odontologia"],
+    // 23/11/2026: triagem e tratamento em saúde ocular "na Rede Municipal de Ensino" (Águas Belas/PE) entrou com
+    // nota 10. "Saúde mental na escola" é tema dos cursos (linha Temas transversais) e não cai aqui.
+    termos:
+      /\b(saude (ocular|bucal|auditiva)|oftalmolog\w*|optometr\w*|oculos|(triagem|diagnostico) e tratamento|tratamento (medico|clinico|de saude|odontologico)|atendimentos? (medico|clinico|hospitalar|odontologico|ambulatorial)|consultas? (medicas?|especializadas?)|exames? (medicos?|de imagem|laboratoria\w*)|hospita(l|is|lar)|cirurgi\w*|odontolog\w*|fisioterap\w*|unidades? basicas? de saude)\b/,
+  },
+  {
+    motivo: "compra pública e fornecimento (não é projeto)",
+    exemplos: ["PAA e PNAE", "agricultores familiares fornecedores", "aquisição de gêneros alimentícios", "licitação e registro de preços"],
+    // 23/11/2026: PAA de Paulista/PE (seleção de agricultores familiares fornecedores) entrou como "juventude".
+    termos:
+      /\b(paa|pnae|agricultor(es|as)? familiar\w*|agricultura familiar|generos alimenticios|aquisicao de (alimentos|generos|equipamentos|materiais)|fornecedor(es|as)?|registro de precos|pregao|licitacao)\b/,
+  },
+  {
+    motivo: "penas pecuniárias da comarca (cadastro local no Judiciário)",
+    exemplos: ["vara criminal", "execuções penais", "prestação pecuniária"],
+    // 23/11/2026: cadastramento de entidades da 2ª Vara Criminal e de Execuções Penais. Mecanismo real, mas por
+    // comarca, com cadastro e execução locais (como os fundos de conselho).
+    termos: /\b(varas? (criminal|criminais|de execucoes?)|execucoes? penais|sistemas? prisiona\w*|penas? pecuniarias?|prestac(ao|oes) pecuniarias?|transacao penal)\b/,
   },
   {
     motivo: "esporte",
@@ -331,7 +356,7 @@ export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegEx
     // descartes: premiação de artistas Santa Branca (16/11). Cultura digital, escolar, de paz, organizacional e
     // financeira são temas dos nossos cursos: não caem aqui.
     termos:
-      /\b(cultura(l|is|s)?(?! (digital|escolar|de paz|organizacional|financeira|institucional|maker))|aldir blanc|pnab|paulo gustavo|audiovisua\w*|curtas?-?metragens?|longas?-?metragens?|cinema|filmes?|musica\w*|musicais|danca|teatro|circo|espetacul\w*|festiva\w*|artistas?|arte-?educador\w*|artes (cenicas|visuais)|patrimonio (cultural|historico)|carnaval|fotografi\w*)\b/,
+      /\b(cultura(l|is|s)?(?! (digital|escolar|de paz|organizacional|financeira|institucional|maker))|aldir blanc|pnab|paulo gustavo|audiovisua\w*|curtas?-?metragens?|longas?-?metragens?|cinema|filmes?|musica\w*|musicais|danca|teatro|circo|espetacul\w*|festiva\w*|artistas?|arte-?educador\w*|artes (cenicas|visuais)|patrimonio (cultural|historico)|carnaval|fotografi\w*|edital de ocupacao|formacao livre em artes)\b/,
   },
   {
     motivo: "para pessoa física",
@@ -343,13 +368,21 @@ export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegEx
   {
     motivo: "pesquisa acadêmica, inovação e empresas",
     exemplos: ["startups", "FAPESP/PIPE", "transferência de tecnologia", "eventos científicos"],
-    termos: /\b(startups?|fapesp|pipe|bioterio\w*|extensao (tecnologica|universitaria)|transferencia de tecnologia|inovacao tecnologica|hub de inovacao|eventos? cientific\w*)\b/,
+    termos: /\b(startups?|fapesp|pipe|bioterio\w*|extensao (tecnologica|universitaria)|transferencia de tecnologia|inovacao tecnologica|hub de inovacao|eventos? cientific\w*|projetos cooperativos de pesquisa)\b/,
+  },
+  {
+    motivo: "exclusivo de outra rede",
+    exemplos: ["APAEs e federações das APAEs"],
+    // 23/11/2026: Fundo de Projetos FEAPAES-SP (Vale Cap), só para APAEs filiadas (leitura na fonte, 18/11).
+    termos: /\b(apaes?|feapaes\w*|federacao das apaes)\b/,
   },
   {
     motivo: "não é edital",
-    exemplos: ["projeto de lei", "registro de entidades", "lei municipal"],
-    // descartes: Projeto de Lei do Fundo Municipal (16/11), "registro de entidades"
-    termos: /\b(projeto de lei|registro de entidades|lei municipal n)\b/,
+    exemplos: ["projeto de lei", "registro de entidades", "lei municipal", "eleição de conselho", "conferências"],
+    // descartes: Projeto de Lei do Fundo Municipal (16/11), "registro de entidades". 23/11/2026: eleição dos
+    // representantes da sociedade civil no conselho do idoso.
+    termos:
+      /\b(projeto de lei|registro de entidades|lei municipal n|eleic(ao|oes)|processo eleitoral|composicao do conselho|conferencias? (municipa\w*|estadua\w*|nacional))\b/,
   },
   {
     motivo: "parceiro vetado",
