@@ -6,6 +6,15 @@ export const EM_ANDAMENTO: Status[] = ["Em aprovação interna", "Em elaboraçã
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
+/**
+ * Edital lido de verdade na fonte original (ficha da equipe ou do Claude), não só coletado de um portal.
+ * As notícias e o Transferegov também preenchem fonteResumo ("Página do edital no site…"), mas isso é só
+ * a origem do link: não protege a nota nem tira o edital da triagem (bug achado em 23/11/2026).
+ */
+export function lidoNaFonte(o: Pick<Oportunidade, "fonteResumo" | "origem" | "matrizSugerida">): boolean {
+  return o.origem === "equipe" || o.matrizSugerida != null || /^lido na fonte/i.test(o.fonteResumo ?? "");
+}
+
 export function statusDe(acomp: MapaAcompanhamento, id: string): Status {
   return acomp[id]?.status ?? "Nova";
 }

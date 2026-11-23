@@ -11,6 +11,7 @@
 //   radar:historico       hash    id -> JSON resumido de todo edital que passou pelo radar (desde 16/11/2026)
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { lidoNaFonte } from "@/lib/radar";
 import type { Acompanhamento, Descarte, MapaAcompanhamento, Oportunidade, Resumo } from "@/types/oportunidade";
 
 const PASTA = join(process.cwd(), "data");
@@ -150,7 +151,7 @@ export async function gravarColeta(
   const aplicar = (o: Oportunidade) => {
     const a = ajustes[o.id];
     if (!a) return o;
-    if (!o.fonteResumo) return { ...o, ...a };
+    if (!lidoNaFonte(o)) return { ...o, ...a };
     const p: Partial<Oportunidade> = {};
     if (a.prazo !== undefined && !o.prazoConfirmado) p.prazo = a.prazo;
     if (a.inscricoesContinuas !== undefined) p.inscricoesContinuas = a.inscricoesContinuas;

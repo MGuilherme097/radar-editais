@@ -5,6 +5,7 @@
 // - território pesa menos: muitas chamadas são nacionais e as de fora dos 7 estados já saem na coleta.
 // Roda no navegador e no servidor (sem acesso a disco).
 import { ESTADOS_ATUACAO } from "./estadosAtuacao.ts";
+import { lidoNaFonte } from "./radar.ts";
 import type { Acompanhamento, Oportunidade } from "../types/oportunidade";
 
 export const CRITERIOS = [
@@ -125,7 +126,7 @@ export function barradoPeloACT(o: Oportunidade, modalidade: Modalidade): boolean
 export function sugestoes(o: Oportunidade, modalidade: Modalidade, hoje = new Date()): Notas {
   const s: Notas = { ...(o.matrizSugerida ?? {}) };
   if (s.tematica == null && o.nota != null)
-    s.tematica = o.fonteResumo ? Math.round(o.nota / 2) : o.nota >= 8 ? 4 : o.nota >= 6 ? 3 : o.nota >= 4 ? 2 : 1;
+    s.tematica = lidoNaFonte(o) ? Math.round(o.nota / 2) : o.nota >= 8 ? 4 : o.nota >= 6 ? 3 : o.nota >= 4 ? 2 : 1;
   if (s.territorial == null) {
     const ufs = o.ufs ?? [];
     const nossos = ESTADOS_ATUACAO.map((e) => e.uf as string);
@@ -207,7 +208,7 @@ export function avaliacao(o: Oportunidade, a?: Acompanhamento): Avaliacao {
     const r = pontuar(notas);
     if (r.classe) return { tipo: "matriz", resultado: r };
   }
-  if (o.fonteResumo && o.nota != null) return { tipo: "fonte", nota: o.nota };
+  if (lidoNaFonte(o) && o.nota != null) return { tipo: "fonte", nota: o.nota };
   const f = faixaPeloTitulo(o, modalidadeDe(o, a));
   return f ? { tipo: "titulo", faixa: f } : { tipo: "nenhuma" };
 }

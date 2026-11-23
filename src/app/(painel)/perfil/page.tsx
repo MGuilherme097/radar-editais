@@ -6,6 +6,7 @@ import FaixaTitulo from "@/components/FaixaTitulo";
 import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
 import { ESTADOS_ATUACAO } from "@/lib/estadosAtuacao";
 import { noRadar } from "@/lib/painelDados";
+import { lidoNaFonte } from "@/lib/radar";
 import { FORA_DO_PERFIL, LINHAS, PERFIL_INSTITUTO as P, TEMA_LIVRE_EXEMPLOS } from "@/lib/perfil";
 
 /**
@@ -18,7 +19,7 @@ export default async function PaginaPerfil() {
   const radar = noRadar(todas, acompanhamento);
   const porTema = new Map<string, number>();
   for (const o of radar) porTema.set(o.tema, (porTema.get(o.tema) ?? 0) + 1);
-  const analisados = radar.filter((o) => o.fonteResumo).length;
+  const analisados = radar.filter(lidoNaFonte).length;
   const temasDaRegua = new Set([...LINHAS.map((l) => l.tema), "Outros"]);
   const temasAntigos = [...porTema].filter(([t]) => !temasDaRegua.has(t));
   const maior = Math.max(1, ...porTema.values());
