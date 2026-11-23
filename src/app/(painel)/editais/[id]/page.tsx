@@ -13,7 +13,7 @@ import { TextoFaltam } from "@/components/SeloPrazo";
 import StatusDetalhe from "@/components/StatusDetalhe";
 import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
 import { localizarNavegador } from "@/lib/navegadorPdf";
-import { dataBr, iniciais, proximoPasso, textoValor } from "@/lib/radar";
+import { dataBr, iniciais, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
 import { comLugar } from "@/lib/territorio";
 
 const caixa = "rounded-2xl border border-linha bg-superficie p-6";
@@ -178,7 +178,7 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
                 <dd>{dataBr(o.coletadoEm)}</dd>
                 {o.nota != null && (
                   <>
-                    <dt className="font-semibold text-suave">{o.fonteResumo ? "Nota da leitura" : "Nota do título"}</dt>
+                    <dt className="font-semibold text-suave">{lidoNaFonte(o) ? "Nota da leitura" : "Nota do título"}</dt>
                     <dd>{o.nota}/10</dd>
                   </>
                 )}
