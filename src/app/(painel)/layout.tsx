@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import MenuLateral from "@/components/MenuLateral";
+import SinoNotificacoes from "@/components/SinoNotificacoes";
 import { senhaConfigurada } from "@/lib/sessao";
 
 /** Casca do painel: barra de topo + menu lateral. */
@@ -17,6 +18,7 @@ export default function LayoutPainel({ children }: { children: ReactNode }) {
             <span className="text-sm font-semibold text-tinta max-sm:hidden">Radar de Editais</span>
           </Link>
           <div className="flex items-center gap-4">
+            <SinoNotificacoes />
             <span className="text-xs font-bold uppercase tracking-widest text-magenta">Instituto Ânima</span>
             {senhaConfigurada() && (
               <form method="post" action="/api/sair">
