@@ -8,7 +8,21 @@ import type { CSSProperties, ReactNode } from "react";
 import { IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
 import {
+  barradoPeloACT,
+  CLASSES,
+  CRITERIOS,
+  exigeConselhoLocal,
+  MODALIDADES,
+  modalidadeDe,
+  pontuar,
+  sugestoes,
+  type Notas,
+} from "@/lib/matriz";
+import type { Acompanhamento, Oportunidade } from "@/types/oportunidade";
+import {
+  COR_CLASSE_FOLHA,
   corDoTema,
+  CRITERIO_CURTO,
   dominio,
   fatos,
   fonteLegivel,
@@ -40,6 +54,81 @@ function Fato({ forte, texto }: { forte: string; texto: string }) {
 
 function Vazio({ children }: { children: ReactNode }) {
   return <p className="m-0 italic text-[#6b7186]">{children}</p>;
+}
+
+/**
+ * Notas da matriz de aderência, sempre dizendo de onde vêm: da equipe (página do edital) ou sugestões
+ * automáticas (leitura na fonte, prazo, território, modalidade) que ainda precisam ser confirmadas.
+ */
+function Aderencia({ o, acomp }: { o: Oportunidade; acomp?: Acompanhamento }) {
+  const modalidade = modalidadeDe(o, acomp);
+  const matriz = acomp?.matriz;
+  const daEquipe = matriz && Object.keys(matriz.notas).length > 0;
+  const notas: Notas = daEquipe ? matriz.notas : sugestoes(o, modalidade);
+  const r = pontuar(notas);
+  const origem = daEquipe
+    ? `matriz preenchida pela equipe em ${dataBr(matriz.em)}`
+    : "sugestão automática do radar, ainda não confirmada pela equipe";
+  const alertas = [
+    barradoPeloACT(o, modalidade) && "Barrado pelo ACT: chamada via IES com escola pública.",
+    exigeConselhoLocal(modalidade) && "Provável exigência de registro no conselho local.",
+  ].filter((a): a is string => Boolean(a));
+  const cor = r.classe ? COR_CLASSE_FOLHA[r.classe] : null;
+  const faltam = CRITERIOS.filter((c) => notas[c.id] == null).map((c) => CRITERIO_CURTO[c.id].toLowerCase());
+
+  return (
+    <section className="mt-5">
+      <h2 className="secao">Aderência ao Instituto</h2>
+      <div className="grid grid-cols-[40mm_1fr] gap-6">
+        <div>
+          <p
+            className={`sans m-0 text-[20pt] font-bold leading-tight ${r.completa || r.classe ? "text-[var(--acento)]" : "text-[#8a8fa3]"}`}
+          >
+            {r.pontos}
+            <span className="text-[10pt] font-semibold text-[#6b7186]">/100{r.classe || r.completa ? "" : " parcial"}</span>
+          </p>
+          {r.classe && cor ? (
+            <p
+              className="sans mt-0.5 mb-0 inline-block rounded px-2 py-0.5 text-[8.5pt] font-bold"
+              style={{ background: cor.fundo, color: cor.texto }}
+            >
+              {CLASSES[r.classe].nome}
+            </p>
+          ) : (
+            <p className="m-0 text-[8.5pt] leading-snug text-[#6b7186]">Sem nota: {faltam.join(", ")}.</p>
+          )}
+        </div>
+        <div className="self-start">
+          <div className="grid grid-cols-7 gap-2 border-t border-[#c9ccd6] pt-1.5">
+            {CRITERIOS.map((c) => {
+              const n = notas[c.id];
+              return (
+                <div key={c.id} className="sans" title={`${c.nome} · peso ${c.peso}`}>
+                  <p className="m-0 truncate text-[7.5pt] leading-tight text-[#6b7186]">{CRITERIO_CURTO[c.id]}</p>
+                  <p className={`m-0 text-[12pt] font-bold leading-tight ${n == null ? "text-[#b5b9c6]" : "text-[#1f2433]"}`}>
+                    {n == null ? "–" : n}
+                    <span className="text-[7.5pt] font-semibold text-[#9a9fb0]">/5</span>
+                  </p>
+                  <div className="mt-0.5 h-[1.2mm] bg-[#e6e8ef]">
+                    <div className="h-full bg-[var(--acento)]" style={{ width: `${((n ?? 0) / 5) * 100}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 mb-0 text-[8.5pt] leading-snug text-[#6b7186]">
+            {r.classe && <span className="text-[#1f2433]">{CLASSES[r.classe].encaminhamento} </span>}
+            {alertas.map((a) => (
+              <b key={a} className="text-[#b9381c]">
+                {a}{" "}
+              </b>
+            ))}
+            {MODALIDADES[modalidade].nome} · {origem}.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 type Props = {
@@ -110,7 +199,7 @@ export default async function OnePage({ params, searchParams }: Props) {
         </header>
 
         {/* Valor */}
-        <section className="mt-7">
+        <section className="mt-6">
           <h2 className="secao">Quanto dá para pedir</h2>
           <div className="grid grid-cols-[52mm_1fr] gap-8">
             <div>
@@ -142,10 +231,10 @@ export default async function OnePage({ params, searchParams }: Props) {
         </section>
 
         {/* Sobre */}
-        <section className="mt-6">
+        <section className="mt-5">
           <h2 className="secao">Sobre a oportunidade</h2>
           {o.objetivo ? (
-            <p className="m-0 line-clamp-[8] text-justify">{o.objetivo}</p>
+            <p className="m-0 line-clamp-[6] text-justify">{o.objetivo}</p>
           ) : (
             <div className="border-l-[1.2mm] border-[var(--acento)] bg-[var(--acento-claro)] px-4 py-3">
               <p className="m-0">
@@ -157,12 +246,12 @@ export default async function OnePage({ params, searchParams }: Props) {
         </section>
 
         {/* Duas colunas */}
-        <section className="mt-6 grid grid-cols-2 gap-8">
+        <section className="mt-5 grid grid-cols-2 gap-8">
           <div>
             <h3 className="subsecao">Quem pode se inscrever</h3>
-            {o.quemPode ? <p className="m-0 line-clamp-[9]">{o.quemPode}</p> : <Vazio>A confirmar no edital.</Vazio>}
+            {o.quemPode ? <p className="m-0 line-clamp-[7]">{o.quemPode}</p> : <Vazio>A confirmar no edital.</Vazio>}
             {o.contrapartida && (
-              <p className="mt-2 mb-0 line-clamp-5">
+              <p className="mt-2 mb-0 line-clamp-4">
                 <b className="text-[var(--acento)]">Contrapartida:</b> {o.contrapartida}
               </p>
             )}
@@ -171,7 +260,7 @@ export default async function OnePage({ params, searchParams }: Props) {
             <h3 className="subsecao">Pontos de atenção</h3>
             {o.pontosAtencao.length ? (
               <ul className="m-0 grid list-disc gap-1 pl-4 marker:text-[var(--acento)]">
-                {o.pontosAtencao.slice(0, 5).map((p) => (
+                {o.pontosAtencao.slice(0, 4).map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
@@ -188,8 +277,11 @@ export default async function OnePage({ params, searchParams }: Props) {
           </div>
         </section>
 
+        {/* Aderência */}
+        <Aderencia o={o} acomp={acomp[o.id]} />
+
         {/* Próximo passo + destaque */}
-        <section className="mt-6 grid grid-cols-[1fr_66mm] gap-8 border-t border-[#c9ccd6] pt-5">
+        <section className="mt-5 grid grid-cols-[1fr_66mm] gap-8 border-t border-[#c9ccd6] pt-4">
           <div>
             <h2 className="secao">Próximo passo</h2>
             <p className="m-0">{proximoPasso(o)}</p>
