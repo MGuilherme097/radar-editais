@@ -87,7 +87,9 @@ export default function SinoNotificacoes() {
       </button>
 
       {aberto && (
-        <div className="absolute right-0 top-11 z-30 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-linha bg-superficie shadow-lg">
+        // No celular o sino não fica colado na borda direita (tem o nome e o "sair" ao lado),
+        // então a caixa ancorada nele vazava pela esquerda: ali ela fica presa à tela, não ao sino.
+        <div className="absolute right-0 top-11 z-30 w-[22rem] overflow-hidden max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto rounded-xl border border-linha bg-superficie shadow-lg">
           <div className="border-b border-linha px-4 py-3">
             <p className="text-sm font-bold text-tinta">Propostas novas</p>
             <p className="text-xs text-suave">Encontradas pelo radar nos últimos 7 dias</p>
