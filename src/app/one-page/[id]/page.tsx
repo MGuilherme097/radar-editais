@@ -17,7 +17,7 @@ import {
   sobretitulo,
   valorCompacto,
 } from "@/lib/onePage";
-import { dataBr, diasAte, proximoPasso, statusDe } from "@/lib/radar";
+import { dataBr, diasAte, lidoNaFonte, proximoPasso, statusDe } from "@/lib/radar";
 import "../one-page.css";
 
 const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-plex-sans" });
@@ -126,7 +126,10 @@ export default async function OnePage({ params, searchParams }: Props) {
               ) : (
                 <>
                   <p className="sans m-0 text-[18pt] font-bold leading-tight text-[#8a8fa3]">A confirmar</p>
-                  <p className="m-0 text-[9.5pt] text-[#5d6377]">O valor não veio na listagem. Confira no edital.</p>
+                  <p className="m-0 text-[9.5pt] text-[#5d6377]">
+                    {/* Edital já lido na fonte: confirmamos que não há valor publicado, não adianta mandar conferir. */}
+                    {lidoNaFonte(o) ? "O edital não informa o valor." : "O valor não veio na listagem. Confira no edital."}
+                  </p>
                 </>
               )}
             </div>
