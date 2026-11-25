@@ -7,9 +7,12 @@ import {
   FINANCIADORES,
   SITUACOES,
   TIPOS,
+  diasParaTerminar,
   financiadorDe,
   ordenar,
   renovacaoProxima,
+  situacaoDe,
+  vigente,
   totalDivulgado,
   type Financiador,
   type Parceria,
@@ -35,11 +38,15 @@ export default async function PaginaFinanciadores() {
     if (f) editaisDe.set(f.id, [...(editaisDe.get(f.id) ?? []), o]);
   }
 
-  const atuais = FINANCIADORES.filter((f) => f.situacao === "atual");
+  const atuais = FINANCIADORES.filter((f) => situacaoDe(f) === "atual");
+  const retomar = FINANCIADORES.filter((f) => situacaoDe(f) === "anterior" && f.tipo !== "contratante");
   const comValor = FINANCIADORES.flatMap((f) => f.parcerias).filter((p) => p.valor != null).length;
   const totalParcerias = FINANCIADORES.reduce((s, f) => s + f.parcerias.length, 0);
   const total = FINANCIADORES.reduce((s, f) => s + totalDivulgado(f), 0);
-  const renovar = FINANCIADORES.flatMap((f) => f.parcerias.filter((p) => renovacaoProxima(p)).map((p) => ({ f, p })));
+  // Mais urgente primeiro.
+  const renovar = FINANCIADORES.flatMap((f) => f.parcerias.filter((p) => renovacaoProxima(p)).map((p) => ({ f, p }))).sort(
+    (a, b) => (diasParaTerminar(a.p) ?? 0) - (diasParaTerminar(b.p) ?? 0),
+  );
   const tipos = (Object.keys(TIPOS) as TipoFinanciador[]).filter((t) => FINANCIADORES.some((f) => f.tipo === t));
 
   return (
@@ -59,30 +66,38 @@ export default async function PaginaFinanciadores() {
         <section aria-label="Resumo em números" className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Numero
             valor={String(FINANCIADORES.length)}
-            rotulo={`organizações, ${atuais.length} com parceria vigente confirmada`}
+            rotulo={`organizações: ${atuais.length} financiam hoje, ${retomar.length} já financiaram (relação a retomar)`}
           />
           <Numero valor={String(totalParcerias)} rotulo={`parcerias, ${comValor} com valor em fonte aberta`} />
           <Numero
             valor={total ? `R$ ${(total / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi` : "—"}
             rotulo="em valores divulgados (fontes abertas)"
           />
-          <Numero valor={String(renovar.length)} rotulo="parcerias para preparar a renovação" />
+          <Numero valor={String(renovar.length)} rotulo="parcerias vigentes terminando em até 18 meses" />
         </section>
 
-        {renovar.length > 0 && (
-          <section className="flex items-start gap-3 rounded-2xl border border-breve bg-breve-claro p-4 text-sm text-tinta">
-            <IconeAlerta className="mt-0.5 size-5 shrink-0 text-breve" />
-            <p className="text-pretty">
-              {renovar.map(({ f, p }, i) => (
-                <span key={f.id + p.programa}>
-                  {i > 0 && " "}
-                  <strong>{p.programa}</strong> ({f.nome}) vai até {p.ate}: a conversa de renovação precisa começar antes do
-                  último ano, com os resultados em mãos.
-                </span>
-              ))}
-            </p>
-          </section>
-        )}
+        {renovar.map(({ f, p }) => {
+          const dias = diasParaTerminar(p) ?? 0;
+          const urgente = dias <= 60;
+          const quando =
+            dias <= 1 ? "amanhã" : dias <= 60 ? `daqui a ${dias} dias` : `em cerca de ${Math.round(dias / 30.4)} meses`;
+          return (
+            <section
+              key={f.id + p.programa}
+              className={`flex items-start gap-3 rounded-2xl border p-4 text-sm text-tinta ${
+                urgente ? "border-urgente bg-urgente-claro" : "border-breve bg-breve-claro"
+              }`}
+            >
+              <IconeAlerta className={`mt-0.5 size-5 shrink-0 ${urgente ? "text-urgente" : "text-breve"}`} />
+              <p className="text-pretty">
+                <strong>{p.programa}</strong> ({f.nome}) termina em {dataBr(p.termino!)}, {quando}.{" "}
+                {urgente
+                  ? "Confirmar agora se há prorrogação, aditivo ou renovação em andamento."
+                  : "Preparar a renovação com os resultados em mãos, antes do último ano."}
+              </p>
+            </section>
+          );
+        })}
 
         {tipos.map((t) => (
           <section key={t} className="grid gap-4">
@@ -102,8 +117,8 @@ export default async function PaginaFinanciadores() {
           <h2 className="text-lg font-bold text-azul">{SITUACOES.prospeccao.nome}</h2>
           <p className="text-sm text-suave text-pretty">
             Nenhum ainda. Próximo passo: incluir os financiadores que a equipe está prospectando, com a mesma ficha e a mesma
-            regra de fontes abertas. Quem aparece como &ldquo;situação a confirmar&rdquo; também é candidato a retomar a
-            conversa.
+            regra de fontes abertas. Quem aparece como &ldquo;Já financiou&rdquo; é o primeiro candidato a retomar a
+            conversa: já conhece o trabalho e a prestação de contas do Instituto.
           </p>
         </section>
       </main>
@@ -113,6 +128,10 @@ export default async function PaginaFinanciadores() {
 
 function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunidade[] }) {
   const total = totalDivulgado(f);
+  const situacao = situacaoDe(f);
+  const recentes = [...f.parcerias].sort((a, b) =>
+    (b.termino ?? b.inicio ?? "").localeCompare(a.termino ?? a.inicio ?? ""),
+  );
   return (
     <article id={f.id} className="grid scroll-mt-20 content-start gap-4 rounded-2xl border border-linha bg-superficie p-6">
       <header className="flex items-start gap-4">
@@ -126,23 +145,23 @@ function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunida
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-bold text-tinta">{f.nome}</h3>
             <span
-              title={SITUACOES[f.situacao].dica}
+              title={SITUACOES[situacao].dica}
               className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                f.situacao === "atual"
+                situacao === "atual"
                   ? "bg-ok-claro text-ok"
-                  : f.situacao === "confirmar"
+                  : situacao === "confirmar"
                     ? "bg-breve-claro text-breve"
                     : "bg-chip text-suave"
               }`}
             >
-              {SITUACOES[f.situacao].nome}
+              {SITUACOES[situacao].nome}
             </span>
           </div>
           <p className="text-sm text-suave text-pretty">{f.organizacoes}</p>
         </div>
       </header>
 
-      {f.parcerias.map((p) => (
+      {recentes.map((p) => (
         <BlocoParceria key={p.programa} p={p} />
       ))}
 
@@ -174,13 +193,27 @@ function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunida
 }
 
 function BlocoParceria({ p }: { p: Parceria }) {
-  const periodo =
-    p.desde == null ? "período a confirmar" : p.ate ? `${p.desde} a ${p.ate}` : `desde ${p.desde}`;
+  const ano = (d?: string) => d?.slice(0, 4);
+  const periodo = !p.inicio
+    ? "período a confirmar"
+    : !p.termino
+      ? ano(p.inicio)
+      : ano(p.inicio) === ano(p.termino)
+        ? ano(p.inicio)
+        : `${ano(p.inicio)} a ${ano(p.termino)}`;
+  const emVigor = vigente(p);
   return (
     <section className="grid gap-3 rounded-xl bg-fundo p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="font-bold text-magenta">{p.programa}</h4>
-        <span className="text-xs font-semibold text-suave">{periodo}</span>
+        <span className="flex items-center gap-2 text-xs font-semibold text-suave">
+          {periodo}
+          {p.termino && (
+            <span className={`rounded-full px-2 py-0.5 ${emVigor ? "bg-ok-claro text-ok" : "bg-chip text-suave"}`}>
+              {emVigor ? "vigente" : "encerrada"}
+            </span>
+          )}
+        </span>
       </div>
       <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
         <dt className="font-semibold text-suave">Tema</dt>
@@ -191,13 +224,20 @@ function BlocoParceria({ p }: { p: Parceria }) {
             <dd className="text-pretty">{p.descricao}</dd>
           </>
         )}
+        {p.inicio && (
+          <>
+            <dt className="font-semibold text-suave">Vigência</dt>
+            <dd>
+              {dataBr(p.inicio)} a {p.termino ? dataBr(p.termino) : <span className="italic text-suave">sem término no contrato</span>}
+            </dd>
+          </>
+        )}
         <dt className="font-semibold text-suave">Valor</dt>
         <dd>
           {p.valor != null ? (
             <>
               {reaisCentavos(p.valor)}
               {p.assinatura && <span className="text-suave"> · assinado em {dataBr(p.assinatura)}</span>}
-              {p.vigencia && <span className="text-suave"> · vigência de {p.vigencia}</span>}
             </>
           ) : (
             <span className="italic text-suave">Não divulgado em fonte aberta</span>

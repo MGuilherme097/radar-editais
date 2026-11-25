@@ -12,7 +12,7 @@ import { IconeAlerta, IconeExterno } from "@/components/Icones";
 import { TextoFaltam } from "@/components/SeloPrazo";
 import StatusDetalhe from "@/components/StatusDetalhe";
 import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
-import { SITUACOES, financiadorDe } from "@/lib/financiadores";
+import { SITUACOES, financiadorDe, situacaoDe } from "@/lib/financiadores";
 import { localizarNavegador } from "@/lib/navegadorPdf";
 import { dataBr, iniciais, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
 import { comLugar } from "@/lib/territorio";
@@ -160,7 +160,7 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
               {o.tipo && <p className="text-sm text-suave">{o.tipo}</p>}
               {ficha && (
                 <p className="rounded-lg bg-ok-claro p-3 text-sm text-tinta text-pretty">
-                  <strong className="text-ok">Já tem relação com o Instituto</strong> ({SITUACOES[ficha.situacao].nome.toLowerCase()}):{" "}
+                  <strong className="text-ok">Já tem relação com o Instituto</strong> ({SITUACOES[situacaoDe(ficha)].nome.toLowerCase()}):{" "}
                   {ficha.parcerias.map((p) => p.programa).join("; ")}. Conta a favor no critério Relacionamento da matriz.{" "}
                   <Link href={`/financiadores#${ficha.id}`} className="font-semibold text-azul hover:underline">
                     Ver ficha
