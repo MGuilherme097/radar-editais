@@ -129,7 +129,7 @@ export const FINANCIADORES: Financiador[] = [
         descricao:
           "Programa multicanal de formação em habilidades essenciais para a vida, com ênfase em educação financeira, para fortalecer uma rede de referência de apoio à tomada de decisões.",
         inicio: "2024-12-01",
-        termino: "2026-12-01",
+        termino: "2026-12-20", // errata da equipe (25/11/2026): a lista de contratos dizia 01/12/2026
         valor: 15179872.05,
         assinatura: "2024-12-23",
         estados: [],
