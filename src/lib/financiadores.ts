@@ -2,8 +2,9 @@
 // Regras combinadas com a equipe:
 // - VALORES só de FONTES ABERTAS (sites oficiais, portais de transparência, notícias, relatório publicado),
 //   citadas em cada número; os valores dos contratos internos NÃO entram;
-// - a lista de contratos enviada pela equipe (25/11/2026) entra só como descrição e como prova da relação;
+// - a lista de contratos da equipe (25/11/2026) entra como descrição, prova da relação e datas de vigência;
 // - só a organização: nenhum nome de pessoa, nem contato.
+// A situação é calculada pela vigência: parceria com término no futuro = "Financia hoje".
 // Roda no navegador e no servidor (sem acesso a disco).
 import { semAcento } from "./perfil.ts";
 
@@ -28,9 +29,9 @@ export const TIPOS = {
 export type TipoFinanciador = keyof typeof TIPOS;
 
 export const SITUACOES = {
-  atual: { nome: "Financia hoje", dica: "Parceria vigente." },
-  confirmar: { nome: "Situação a confirmar", dica: "Há contrato, mas a vigência não está em fonte aberta." },
-  anterior: { nome: "Já financiou", dica: "Parcerias encerradas: caminho de renovação." },
+  atual: { nome: "Financia hoje", dica: "Ao menos uma parceria vigente." },
+  confirmar: { nome: "Situação a confirmar", dica: "Há contrato, mas a vigência não foi informada." },
+  anterior: { nome: "Já financiou", dica: "Parcerias encerradas: relação a retomar." },
   prospeccao: { nome: "Em prospecção", dica: "Ainda sem parceria." },
 } as const;
 export type Situacao = keyof typeof SITUACOES;
@@ -43,15 +44,13 @@ export type Parceria = {
   tema: string;
   /** Resumo do objeto (do contrato ou da fonte aberta). */
   descricao?: string;
-  /** Ano de início (null quando não há fonte). */
-  desde: number | null;
-  /** Ano de término divulgado (null quando não foi divulgado). */
-  ate: number | null;
+  /** Início e término da vigência (AAAA-MM-DD), quando conhecidos. */
+  inicio?: string;
+  termino?: string;
   /** Valor em R$ publicado em fonte aberta (null = não divulgado). */
   valor: number | null;
-  /** Data de assinatura (AAAA-MM-DD), quando divulgada. */
+  /** Data de assinatura (AAAA-MM-DD), quando divulgada em fonte aberta. */
   assinatura?: string;
-  vigencia?: string;
   /** Estados citados nas fontes (vazio = não detalhado). */
   estados: string[];
   territorio?: string;
@@ -65,6 +64,7 @@ export type Financiador = {
   /** Nome completo das organizações envolvidas. */
   organizacoes: string;
   tipo: TipoFinanciador;
+  /** Situação quando nenhuma parceria está vigente (a vigente sempre vira "atual"). */
   situacao: Situacao;
   /** Palavras que identificam o financiador no campo "financiador" dos editais do radar (sem acento, minúsculas). */
   apelidos: string[];
@@ -74,7 +74,10 @@ export type Financiador = {
 };
 
 const RELATORIO = "Ânima Educação, Relatório de Sustentabilidade 2025, capítulo Instituto Ânima";
-const CONTRATOS: Fonte = { titulo: "Lista de contratos do Instituto (enviada pela equipe em 25/11/2026)", interna: true };
+const CONTRATOS: Fonte = {
+  titulo: "Lista de contratos do Instituto, com datas de vigência (enviada pela equipe em 25/11/2026)",
+  interna: true,
+};
 const PBH = "https://prefeitura.pbh.gov.br/portaldasparcerias/parceria/";
 const SMDHC = "https://prefeitura.sp.gov.br/web/direitos_humanos/w/acesso_a_informacao/";
 const UAPI = "Pessoa idosa (Universidade Aberta à Pessoa Idosa)";
@@ -85,16 +88,16 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Zurich",
     organizacoes: "Z Zurich Foundation e Zurich Seguros (Zurich Brasil)",
     tipo: "empresa",
-    situacao: "atual",
+    situacao: "anterior",
     apelidos: ["zurich"],
     parcerias: [
       {
-        programa: "Papo de Cabeça",
+        programa: "Papo de Cabeça (contrato 1.3, LAB)",
         tema: "Competências socioemocionais, saúde mental e projeto de vida",
         descricao:
-          "Promoção da saúde mental no Brasil pelo desenvolvimento de educadores, alunos e de todo o sistema educacional (contrato Z Zurich Foundation 1.3, LAB).",
-        desde: 2022,
-        ate: 2027,
+          "Promoção da saúde mental no Brasil pelo desenvolvimento de educadores, alunos e de todo o sistema educacional. O programa existe desde 2022; este contrato é a renovação até 2027.",
+        inicio: "2025-04-01",
+        termino: "2027-12-31",
         valor: null,
         estados: ["SP", "MG", "PA", "BA"],
         territorio: "Estados citados para o alcance de 2025",
@@ -116,7 +119,7 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Caixa",
     organizacoes: "Caixa Econômica Federal, pelo Fundo Socioambiental CAIXA (FSA)",
     tipo: "banco-publico",
-    situacao: "atual",
+    situacao: "anterior",
     apelidos: ["caixa economica", "fundo socioambiental caixa", "caixa"],
     naoConfundir: ["caixa seguradora", "caixa seguridade", "caixa vida", "caixa residencial", "caixa consorcio"],
     parcerias: [
@@ -125,8 +128,8 @@ export const FINANCIADORES: Financiador[] = [
         tema: "Educação financeira",
         descricao:
           "Programa multicanal de formação em habilidades essenciais para a vida, com ênfase em educação financeira, para fortalecer uma rede de referência de apoio à tomada de decisões.",
-        desde: 2024,
-        ate: null,
+        inicio: "2024-12-01",
+        termino: "2026-12-01",
         valor: 15179872.05,
         assinatura: "2024-12-23",
         estados: [],
@@ -153,26 +156,26 @@ export const FINANCIADORES: Financiador[] = [
     nome: "B3 Social",
     organizacoes: "B3 Social, braço de investimento social da B3",
     tipo: "empresa",
-    situacao: "confirmar",
+    situacao: "anterior",
     apelidos: ["b3 social", "b3"],
     parcerias: [
-      {
-        programa: "Programa de Educação Financeira (LIPPE)",
-        tema: "Educação financeira",
-        descricao: "Doação para o Programa de Educação Financeira do LIPPE, apresentado previamente à B3.",
-        desde: 2023,
-        ate: null,
-        valor: null,
-        estados: [],
-        fontes: [CONTRATOS],
-      },
       {
         programa: "LAB Educação Financeira",
         tema: "Educação financeira",
         descricao:
           "Impactar atitude e comportamento de jovens do ensino médio e do fundamental em relação à cidadania financeira.",
-        desde: null,
-        ate: null,
+        inicio: "2022-01-17",
+        termino: "2025-06-01",
+        valor: null,
+        estados: [],
+        fontes: [CONTRATOS],
+      },
+      {
+        programa: "Programa de Educação Financeira (LIPPE)",
+        tema: "Educação financeira",
+        descricao: "Doação para o Programa de Educação Financeira do LIPPE, apresentado previamente à B3.",
+        inicio: "2023-01-02",
+        termino: "2024-02-28",
         valor: null,
         estados: [],
         fontes: [CONTRATOS],
@@ -184,7 +187,7 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Santander",
     organizacoes: "Banco Santander (Brasil)",
     tipo: "empresa",
-    situacao: "confirmar",
+    situacao: "anterior",
     apelidos: ["santander"],
     parcerias: [
       {
@@ -192,8 +195,8 @@ export const FINANCIADORES: Financiador[] = [
         tema: "Educação financeira",
         descricao:
           "Apoio acadêmico para o desenvolvimento de professores do ensino médio público em educação financeira.",
-        desde: null,
-        ate: null,
+        inicio: "2024-02-26",
+        termino: "2024-12-31",
         valor: null,
         estados: [],
         fontes: [CONTRATOS],
@@ -205,15 +208,15 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Fundação Telefônica Vivo",
     organizacoes: "Fundação Telefônica Vivo",
     tipo: "empresa",
-    situacao: "confirmar",
+    situacao: "anterior",
     apelidos: ["fundacao telefonica", "telefonica vivo"],
     parcerias: [
       {
         programa: "Formação Docente: Ciência de Dados",
         tema: "Tecnologias digitais",
         descricao: "Acordo de colaboração para a formação docente do itinerário de Ciência de Dados, com doação em parcelas.",
-        desde: null,
-        ate: null,
+        inicio: "2023-01-27",
+        termino: "2023-06-30",
         valor: null,
         estados: [],
         fontes: [CONTRATOS],
@@ -221,8 +224,8 @@ export const FINANCIADORES: Financiador[] = [
       {
         programa: "Formação Docente: Ensino de Dados e Empregabilidade",
         tema: "Tecnologias digitais",
-        desde: null,
-        ate: null,
+        inicio: "2021-11-24",
+        termino: "2023-02-28",
         valor: null,
         estados: [],
         fontes: [CONTRATOS],
@@ -234,15 +237,14 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Instituto XP",
     organizacoes: "XP Investimentos (Instituto XP)",
     tipo: "empresa",
-    situacao: "confirmar",
+    situacao: "anterior",
     apelidos: ["instituto xp", "xp investimentos", "xp inc"],
     parcerias: [
       {
         programa: "Doação ao LAB",
         tema: "Educação financeira",
-        descricao: "Doação irrevogável ao Instituto para o laboratório (LAB).",
-        desde: null,
-        ate: null,
+        descricao: "Doação irrevogável ao Instituto para o laboratório (LAB), sem data de término no contrato.",
+        inicio: "2021-06-24",
         valor: null,
         estados: [],
         fontes: [CONTRATOS],
@@ -254,15 +256,15 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Prefeitura de Belo Horizonte",
     organizacoes: "Fundo Municipal do Idoso (FMI/FUMID) e Fundo Municipal dos Direitos da Criança e do Adolescente (FMDCA)",
     tipo: "fundo-municipal",
-    situacao: "confirmar",
+    situacao: "anterior",
     apelidos: ["belo horizonte", "pbh"],
     parcerias: [
       {
-        programa: "UAPI: Rede de Apoio ao Envelhecimento Ativo",
+        programa: "UAPI Ano III: Rede de Apoio ao Envelhecimento Ativo",
         tema: UAPI,
         descricao: "Termo de fomento FUMID 2023-0001.",
-        desde: 2023,
-        ate: null,
+        inicio: "2023-01-16",
+        termino: "2024-05-16",
         valor: 1314412.73,
         assinatura: "2023-01-16",
         estados: ["MG"],
@@ -273,8 +275,8 @@ export const FINANCIADORES: Financiador[] = [
         programa: "Viver Ciências",
         tema: "Criança e adolescente",
         descricao: "Termo de fomento FMDCA 2022-0039.",
-        desde: 2022,
-        ate: null,
+        inicio: "2022-08-01",
+        termino: "2023-09-01",
         valor: 280862.55,
         assinatura: "2022-11-18",
         estados: ["MG"],
@@ -282,35 +284,34 @@ export const FINANCIADORES: Financiador[] = [
         fontes: [{ titulo: "PBH, Portal das Parcerias: FMDCA 2022-0039", url: `${PBH}70495/ij/01202210130039` }, CONTRATOS],
       },
       {
-        programa: "A Terceira Idade Faz, Conhece, Aprende e Joga (Ano II)",
+        programa: "UAPI Ano II: A Terceira Idade Faz, Conhece, Aprende e Joga",
         tema: UAPI,
-        descricao: "Termo de fomento FUMID 2020-0011, com termo aditivo em 17/04/2024.",
-        desde: 2020,
-        ate: null,
+        descricao: "Termo de fomento FUMID 2020-0011.",
+        inicio: "2021-12-07",
+        termino: "2023-04-14",
         valor: 2133160.76,
         assinatura: "2020-12-09",
         estados: ["MG"],
         territorio: "Belo Horizonte",
-        fontes: [{ titulo: "PBH, Portal das Parcerias: FUMID 2020-0011", url: `${PBH}60054/ij/01202010180011` }],
+        fontes: [{ titulo: "PBH, Portal das Parcerias: FUMID 2020-0011", url: `${PBH}60054/ij/01202010180011` }, CONTRATOS],
       },
       {
         programa: "Rede de Apoio ao Envelhecimento Ativo",
         tema: UAPI,
-        descricao: "Termo de fomento FUMID 2020-0001.",
-        desde: 2020,
-        ate: null,
+        descricao: "Termo de fomento FUMID 2020-0001, com aditivo de readequação do orçamento e do cronograma.",
+        inicio: "2020-03-09",
+        termino: "2022-07-07",
         valor: 1217600,
         assinatura: "2020-03-09",
         estados: ["MG"],
         territorio: "Belo Horizonte",
-        fontes: [{ titulo: "PBH, Portal das Parcerias: FUMID 2020-0001", url: `${PBH}40868/ij/01202010180001` }],
+        fontes: [{ titulo: "PBH, Portal das Parcerias: FUMID 2020-0001", url: `${PBH}40868/ij/01202010180001` }, CONTRATOS],
       },
       {
-        programa: "A Terceira Idade Faz, Conhece, Aprende e Joga",
+        programa: "UAPI Ano I: A Terceira Idade Faz, Conhece, Aprende e Joga",
         tema: UAPI,
         descricao: "Termo de fomento FMI 2017-0020.",
-        desde: 2017,
-        ate: null,
+        inicio: "2017-08-30",
         valor: 1238350.3,
         assinatura: "2017-08-30",
         estados: ["MG"],
@@ -330,12 +331,11 @@ export const FINANCIADORES: Financiador[] = [
       {
         programa: "UAPI: Núcleo de Trabalhabilidade Sênior",
         tema: UAPI,
-        descricao: "Promover a trabalhabilidade de pessoas idosas. Termo TFM/032/2023/SMDHC/FMID.",
-        desde: 2023,
-        ate: 2024,
+        descricao: "Promover a trabalhabilidade de pessoas idosas. Termo TFM/032/2023/SMDHC/FMID (18 meses).",
+        inicio: "2023-06-01",
+        termino: "2024-12-31",
         valor: 3937058,
         assinatura: "2023-05-18",
-        vigencia: "18 meses",
         estados: ["SP"],
         territorio: "São Paulo (capital)",
         fontes: [{ titulo: "SMDHC: Parcerias FMID 2023", url: `${SMDHC}363386` }, CONTRATOS],
@@ -343,12 +343,11 @@ export const FINANCIADORES: Financiador[] = [
       {
         programa: "UAPI: Núcleo de Promoção do Acesso a Direitos",
         tema: UAPI,
-        descricao: "Campanhas educativas sobre os direitos da pessoa idosa. Termo TFM/033/2023/SMDHC/FMID.",
-        desde: 2023,
-        ate: 2024,
+        descricao: "Campanhas educativas sobre os direitos da pessoa idosa. Termo TFM/033/2023/SMDHC/FMID (12 meses).",
+        inicio: "2023-06-01",
+        termino: "2024-06-30",
         valor: 515811.71,
         assinatura: "2023-05-04",
-        vigencia: "12 meses",
         estados: ["SP"],
         territorio: "São Paulo (capital)",
         fontes: [{ titulo: "SMDHC: Parcerias FMID 2023", url: `${SMDHC}363386` }, CONTRATOS],
@@ -356,12 +355,11 @@ export const FINANCIADORES: Financiador[] = [
       {
         programa: "UAPI: Escola da Maturidade",
         tema: UAPI,
-        descricao: "Envelhecimento ativo e saudável por atividades educativas. Termo TFM/054/2021/SMDHC/FMID.",
-        desde: 2021,
-        ate: 2023,
+        descricao: "Envelhecimento ativo e saudável por atividades educativas. Termo TFM/054/2021/SMDHC/FMID (24 meses).",
+        inicio: "2021-12-15",
+        termino: "2023-12-15",
         valor: 3269102.32,
         assinatura: "2021-12-14",
-        vigencia: "24 meses (até 15/12/2023)",
         estados: ["SP"],
         territorio: "São Paulo (capital)",
         fontes: [{ titulo: "SMDHC: Parcerias FMID 2021", url: `${SMDHC}338934` }, CONTRATOS],
@@ -373,15 +371,15 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Prefeitura de Divinópolis",
     organizacoes: "Município de Divinópolis (MG)",
     tipo: "fundo-municipal",
-    situacao: "confirmar",
+    situacao: "anterior",
     apelidos: ["divinopolis"],
     parcerias: [
       {
-        programa: "UAPI: A Terceira Idade Faz, Conhece, Aprende e Joga (Ano II)",
+        programa: "UAPI Ano II: A Terceira Idade Faz, Conhece, Aprende e Joga",
         tema: UAPI,
         descricao: "Termo de fomento: proposta educacional intergeracional, com cursos para a terceira idade.",
-        desde: null,
-        ate: null,
+        inicio: "2022-08-01",
+        termino: "2024-12-03",
         valor: null,
         estados: ["MG"],
         territorio: "Divinópolis",
@@ -394,15 +392,15 @@ export const FINANCIADORES: Financiador[] = [
     nome: "Biopark",
     organizacoes: "Associação de Ensino, Pesquisa e Extensão Biopark (sucessora da Donaduzzi Soluções Educacionais)",
     tipo: "contratante",
-    situacao: "confirmar",
+    situacao: "anterior",
     apelidos: ["biopark", "donaduzzi"],
     parcerias: [
       {
         programa: "Pós-graduação lato sensu híbrida",
         tema: "Prestação de serviço educacional",
         descricao: "Prestação de serviço durante o curso de pós-graduação; aditivo pela troca de razão social.",
-        desde: null,
-        ate: null,
+        inicio: "2021-01-28",
+        termino: "2022-07-27",
         valor: null,
         estados: ["PR"],
         territorio: "Toledo (PR)",
@@ -411,6 +409,28 @@ export const FINANCIADORES: Financiador[] = [
     ],
   },
 ];
+
+const hojeIso = (hoje: Date) => hoje.toISOString().slice(0, 10);
+
+/** Parceria em vigência: começou e o término (se houver) ainda não passou. Sem término = não conta como vigente. */
+export const vigente = (p: Parceria, hoje = new Date()) =>
+  p.termino != null && p.termino >= hojeIso(hoje) && (p.inicio == null || p.inicio <= hojeIso(hoje));
+
+/** Situação do financiador: vira "atual" sozinha enquanto houver parceria vigente. */
+export const situacaoDe = (f: Financiador, hoje = new Date()): Situacao =>
+  f.parcerias.some((p) => vigente(p, hoje)) ? "atual" : f.situacao;
+
+/** Dias até o término (negativo = já terminou; null = sem término). */
+export function diasParaTerminar(p: Parceria, hoje = new Date()): number | null {
+  if (!p.termino) return null;
+  return Math.ceil((Date.parse(`${p.termino}T00:00:00Z`) - Date.parse(`${hojeIso(hoje)}T00:00:00Z`)) / 86400000);
+}
+
+/** Vigente e terminando em até 18 meses: hora de preparar a renovação com os resultados em mãos. */
+export function renovacaoProxima(p: Parceria, hoje = new Date()): boolean {
+  const d = diasParaTerminar(p, hoje);
+  return vigente(p, hoje) && d != null && d <= 548;
+}
 
 const palavra = (texto: string, apelido: string) =>
   new RegExp(`(^|[^a-z0-9])${apelido.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(texto);
@@ -426,14 +446,15 @@ export function financiadorDe(nomeNoEdital: string | null | undefined): Financia
   );
 }
 
-/** Parceria que termina neste ano ou no próximo: hora de preparar a renovação. */
-export function renovacaoProxima(p: Parceria, hoje = new Date()): boolean {
-  return p.ate != null && p.ate - hoje.getFullYear() <= 1 && p.ate >= hoje.getFullYear();
-}
-
 export const totalDivulgado = (f: Financiador) => f.parcerias.reduce((s, p) => s + (p.valor ?? 0), 0);
 
-/** Ordem dentro de cada tipo: quem financia hoje primeiro, depois maior valor divulgado. */
+/** Ano mais recente de término (ou de início) entre as parcerias: para ordenar quem financiou por último. */
+const ultimoAno = (f: Financiador) =>
+  Math.max(...f.parcerias.map((p) => Number((p.termino ?? p.inicio ?? "0").slice(0, 4))));
+
+/** Ordem dentro de cada tipo: quem financia hoje primeiro, depois a relação mais recente, depois maior valor. */
 const ORDEM_SITUACAO: Situacao[] = ["atual", "confirmar", "anterior", "prospeccao"];
 export const ordenar = (a: Financiador, b: Financiador) =>
-  ORDEM_SITUACAO.indexOf(a.situacao) - ORDEM_SITUACAO.indexOf(b.situacao) || totalDivulgado(b) - totalDivulgado(a);
+  ORDEM_SITUACAO.indexOf(situacaoDe(a)) - ORDEM_SITUACAO.indexOf(situacaoDe(b)) ||
+  ultimoAno(b) - ultimoAno(a) ||
+  totalDivulgado(b) - totalDivulgado(a);
