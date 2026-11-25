@@ -59,6 +59,13 @@ export const IconeBussola = ({ className }: Props) => (
   </svg>
 );
 
+/** Prédio: financiadores (organizações, nunca pessoas). */
+export const IconePredio = ({ className }: Props) => (
+  <svg {...base} className={className}>
+    <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 8h3M8 12h3M8 16h3" />
+  </svg>
+);
+
 /** Sino: notificações de propostas novas. */
 export const IconeSino = ({ className }: Props) => (
   <svg {...base} className={className}>

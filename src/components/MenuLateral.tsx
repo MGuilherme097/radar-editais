@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconeBussola, IconeCalendario, IconeGrade, IconeGrafico, IconeLixeira } from "@/components/Icones";
+import { IconeBussola, IconeCalendario, IconeGrade, IconeGrafico, IconeLixeira, IconePredio } from "@/components/Icones";
 
 const ITENS = [
   { href: "/", rotulo: "Editais", Icone: IconeGrade, ativo: (p: string) => p === "/" || p.startsWith("/editais") },
   { href: "/cronograma", rotulo: "Cronograma", Icone: IconeCalendario, ativo: (p: string) => p.startsWith("/cronograma") },
   { href: "/perfil", rotulo: "Perfil", Icone: IconeBussola, ativo: (p: string) => p.startsWith("/perfil") },
+  { href: "/financiadores", rotulo: "Financiadores", Icone: IconePredio, ativo: (p: string) => p.startsWith("/financiadores") },
   { href: "/dashboard", rotulo: "Dashboard", Icone: IconeGrafico, ativo: (p: string) => p.startsWith("/dashboard") },
   { href: "/descartes", rotulo: "Descartes", Icone: IconeLixeira, ativo: (p: string) => p.startsWith("/descartes") },
 ];
@@ -27,12 +28,14 @@ export default function MenuLateral() {
             key={href}
             href={href}
             aria-current={marcado ? "page" : undefined}
-            className={`flex min-w-0 flex-col items-center gap-1 px-3 py-2 text-[11px] max-md:flex-1 max-md:px-1 font-medium transition-colors md:mx-2 md:rounded-lg ${
+            className={`flex min-w-0 flex-col items-center gap-1 px-3 py-2 text-[11px] max-md:flex-1 max-md:px-1 font-medium transition-colors md:mx-1 md:rounded-lg ${
               marcado ? "text-azul md:bg-azul-claro" : "text-suave hover:text-azul"
             }`}
           >
             <Icone className="size-6" />
-            {rotulo}
+            <span className="max-w-full truncate max-md:text-[10px]" title={rotulo}>
+              {rotulo}
+            </span>
           </Link>
         );
       })}

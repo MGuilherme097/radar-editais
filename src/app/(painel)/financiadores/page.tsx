@@ -1,0 +1,228 @@
+import Link from "next/link";
+import { connection } from "next/server";
+import FaixaTitulo from "@/components/FaixaTitulo";
+import { IconeAlerta, IconeExterno } from "@/components/Icones";
+import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
+import {
+  FINANCIADORES,
+  SITUACOES,
+  TIPOS,
+  financiadorDe,
+  renovacaoProxima,
+  totalDivulgado,
+  type Financiador,
+  type Parceria,
+  type TipoFinanciador,
+} from "@/lib/financiadores";
+import { noRadar } from "@/lib/painelDados";
+import { dataBr, iniciais } from "@/lib/radar";
+import type { Oportunidade } from "@/types/oportunidade";
+
+const reaisCentavos = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/**
+ * Financiadores do Instituto: um card por organização, separados por tipo.
+ * Tudo vem de src/lib/financiadores.ts (só fontes abertas, sem nomes de pessoas).
+ */
+export default async function PaginaFinanciadores() {
+  await connection();
+  const [todas, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
+  const radar = noRadar(todas, acompanhamento);
+  const editaisDe = new Map<string, Oportunidade[]>();
+  for (const o of radar) {
+    const f = financiadorDe(o.financiador);
+    if (f) editaisDe.set(f.id, [...(editaisDe.get(f.id) ?? []), o]);
+  }
+
+  const atuais = FINANCIADORES.filter((f) => f.situacao === "atual");
+  const total = FINANCIADORES.reduce((s, f) => s + totalDivulgado(f), 0);
+  const renovar = FINANCIADORES.flatMap((f) => f.parcerias.filter((p) => renovacaoProxima(p)).map((p) => ({ f, p })));
+  const tipos = (Object.keys(TIPOS) as TipoFinanciador[]).filter((t) => FINANCIADORES.some((f) => f.tipo === t));
+
+  return (
+    <>
+      <FaixaTitulo titulo="Financiadores" />
+      <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 md:px-8">
+        <section className="grid gap-2 rounded-2xl border border-linha bg-superficie p-6">
+          <p className="text-xs font-bold uppercase tracking-widest text-magenta">Relações institucionais</p>
+          <h2 className="text-xl font-bold text-balance md:text-2xl">Quem financia o Instituto hoje</h2>
+          <p className="text-sm text-suave text-pretty">
+            Começamos pelos financiadores atuais. Os dados vêm só de fontes abertas, citadas em cada card, e cada ficha
+            registra a organização, nunca pessoas. Os financiadores em prospecção entram depois, na mesma tela.
+          </p>
+        </section>
+
+        <section aria-label="Resumo em números" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Numero valor={String(atuais.length)} rotulo="financiadores com parceria vigente" />
+          <Numero valor={String(FINANCIADORES.reduce((s, f) => s + f.parcerias.length, 0))} rotulo="programas financiados" />
+          <Numero
+            valor={total ? `R$ ${(total / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi` : "—"}
+            rotulo="em valores divulgados (fontes abertas)"
+          />
+          <Numero valor={String(renovar.length)} rotulo="parcerias para preparar a renovação" />
+        </section>
+
+        {renovar.length > 0 && (
+          <section className="flex items-start gap-3 rounded-2xl border border-breve bg-breve-claro p-4 text-sm text-tinta">
+            <IconeAlerta className="mt-0.5 size-5 shrink-0 text-breve" />
+            <p className="text-pretty">
+              {renovar.map(({ f, p }, i) => (
+                <span key={f.id + p.programa}>
+                  {i > 0 && " "}
+                  <strong>{p.programa}</strong> ({f.nome}) vai até {p.ate}: a conversa de renovação precisa começar antes do
+                  último ano, com os resultados em mãos.
+                </span>
+              ))}
+            </p>
+          </section>
+        )}
+
+        {tipos.map((t) => (
+          <section key={t} className="grid gap-4">
+            <header className="grid gap-1 border-b border-linha pb-2">
+              <h2 className="text-lg font-bold text-azul">{TIPOS[t].nome}</h2>
+              <p className="text-sm text-suave">{TIPOS[t].dica}</p>
+            </header>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {FINANCIADORES.filter((f) => f.tipo === t).map((f) => (
+                <CartaoFinanciador key={f.id} f={f} editais={editaisDe.get(f.id) ?? []} />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <section className="grid gap-1 rounded-2xl border border-dashed border-linha p-6">
+          <h2 className="text-lg font-bold text-azul">{SITUACOES.prospeccao.nome}</h2>
+          <p className="text-sm text-suave text-pretty">
+            Nenhum ainda. Próximo passo: incluir os financiadores que a equipe está prospectando, com a mesma ficha e a mesma
+            regra de fontes abertas.
+          </p>
+        </section>
+      </main>
+    </>
+  );
+}
+
+function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunidade[] }) {
+  const total = totalDivulgado(f);
+  return (
+    <article id={f.id} className="grid scroll-mt-20 content-start gap-4 rounded-2xl border border-linha bg-superficie p-6">
+      <header className="flex items-start gap-4">
+        <span
+          aria-hidden
+          className="grid size-14 shrink-0 place-items-center rounded-xl bg-azul text-xl font-extrabold text-white"
+        >
+          {iniciais(f.nome)}
+        </span>
+        <div className="grid min-w-0 gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-bold text-tinta">{f.nome}</h3>
+            <span
+              title={SITUACOES[f.situacao].dica}
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                f.situacao === "atual" ? "bg-ok-claro text-ok" : "bg-chip text-suave"
+              }`}
+            >
+              {SITUACOES[f.situacao].nome}
+            </span>
+          </div>
+          <p className="text-sm text-suave text-pretty">{f.organizacoes}</p>
+        </div>
+      </header>
+
+      {f.parcerias.map((p) => (
+        <BlocoParceria key={p.programa} p={p} />
+      ))}
+
+      <footer className="grid gap-2 border-t border-linha pt-3 text-sm">
+        {f.parcerias.length > 1 && total > 0 && (
+          <p>
+            <span className="font-semibold text-suave">Total divulgado: </span>
+            {reaisCentavos(total)}
+          </p>
+        )}
+        <p className="font-semibold text-suave">Editais deste financiador no radar</p>
+        {editais.length ? (
+          <ul className="grid gap-1">
+            {editais.map((o) => (
+              <li key={o.id}>
+                <Link href={`/editais/${encodeURIComponent(o.id)}`} className="text-azul hover:underline">
+                  {o.titulo}
+                </Link>
+                {o.prazo && <span className="text-suave"> · até {dataBr(o.prazo)}</span>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-suave">Nenhum aberto hoje. O radar avisa aqui quando aparecer.</p>
+        )}
+      </footer>
+    </article>
+  );
+}
+
+function BlocoParceria({ p }: { p: Parceria }) {
+  const periodo = p.ate ? `${p.desde} a ${p.ate}` : `desde ${p.desde}`;
+  return (
+    <section className="grid gap-3 rounded-xl bg-fundo p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h4 className="font-bold text-magenta">{p.programa}</h4>
+        <span className="text-xs font-semibold text-suave">{periodo}</span>
+      </div>
+      <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
+        <dt className="font-semibold text-suave">Tema</dt>
+        <dd>{p.tema}</dd>
+        <dt className="font-semibold text-suave">Valor</dt>
+        <dd>
+          {p.valor != null ? (
+            <>
+              {reaisCentavos(p.valor)}
+              {p.assinatura && <span className="text-suave"> · assinado em {dataBr(p.assinatura)}</span>}
+            </>
+          ) : (
+            <span className="italic text-suave">Não divulgado em fonte aberta</span>
+          )}
+        </dd>
+        <dt className="font-semibold text-suave">Território</dt>
+        <dd>
+          {p.estados.length > 0 && <span className="font-semibold">{p.estados.join(", ")}</span>}
+          {p.estados.length > 0 && p.territorio && " · "}
+          {p.territorio && <span className="text-suave">{p.territorio}</span>}
+        </dd>
+        <dt className="font-semibold text-suave">Alcance</dt>
+        <dd className="text-pretty">{p.alcance}</dd>
+      </dl>
+      <div className="grid gap-1 text-xs">
+        <span className="font-semibold text-suave">Fontes</span>
+        <ul className="grid gap-1">
+          {p.fontes.map((fo) => (
+            <li key={fo.titulo}>
+              {fo.url ? (
+                <a
+                  href={fo.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-start gap-1 text-azul hover:underline"
+                >
+                  {fo.titulo}
+                  <IconeExterno className="mt-0.5 size-3 shrink-0" />
+                </a>
+              ) : (
+                <span className="text-suave">{fo.titulo}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
+  return (
+    <div className="grid gap-1 rounded-2xl border border-linha bg-superficie p-4">
+      <span className="text-2xl font-extrabold tabular-nums text-azul">{valor}</span>
+      <span className="text-xs text-suave text-pretty">{rotulo}</span>
+    </div>
+  );
+}
