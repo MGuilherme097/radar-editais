@@ -12,6 +12,7 @@ import { IconeAlerta, IconeExterno } from "@/components/Icones";
 import { TextoFaltam } from "@/components/SeloPrazo";
 import StatusDetalhe from "@/components/StatusDetalhe";
 import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
+import { SITUACOES, financiadorDe } from "@/lib/financiadores";
 import { localizarNavegador } from "@/lib/navegadorPdf";
 import { dataBr, iniciais, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
 import { comLugar } from "@/lib/territorio";
@@ -38,6 +39,7 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
   const o = comLugar(achada); // preenche o Local quando a fonte não traz
 
   const valor = textoValor(o);
+  const ficha = financiadorDe(o.financiador);
   const semResumo = !o.objetivo && !o.quemPode;
 
   return (
@@ -156,6 +158,15 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
               <h2 className="text-lg font-bold text-azul">Financiador</h2>
               <p className="text-sm font-semibold text-magenta">{o.financiador || "Não informado"}</p>
               {o.tipo && <p className="text-sm text-suave">{o.tipo}</p>}
+              {ficha && (
+                <p className="rounded-lg bg-ok-claro p-3 text-sm text-tinta text-pretty">
+                  <strong className="text-ok">{SITUACOES[ficha.situacao].nome}</strong> o Instituto:{" "}
+                  {ficha.parcerias.map((p) => p.programa).join(", ")}. Conta a favor no critério Relacionamento da matriz.{" "}
+                  <Link href={`/financiadores#${ficha.id}`} className="font-semibold text-azul hover:underline">
+                    Ver ficha
+                  </Link>
+                </p>
+              )}
             </section>
 
             <section className={`${caixa} grid gap-3`}>
