@@ -8,6 +8,7 @@ import {
   SITUACOES,
   TIPOS,
   financiadorDe,
+  ordenar,
   renovacaoProxima,
   totalDivulgado,
   type Financiador,
@@ -35,6 +36,8 @@ export default async function PaginaFinanciadores() {
   }
 
   const atuais = FINANCIADORES.filter((f) => f.situacao === "atual");
+  const comValor = FINANCIADORES.flatMap((f) => f.parcerias).filter((p) => p.valor != null).length;
+  const totalParcerias = FINANCIADORES.reduce((s, f) => s + f.parcerias.length, 0);
   const total = FINANCIADORES.reduce((s, f) => s + totalDivulgado(f), 0);
   const renovar = FINANCIADORES.flatMap((f) => f.parcerias.filter((p) => renovacaoProxima(p)).map((p) => ({ f, p })));
   const tipos = (Object.keys(TIPOS) as TipoFinanciador[]).filter((t) => FINANCIADORES.some((f) => f.tipo === t));
@@ -45,16 +48,20 @@ export default async function PaginaFinanciadores() {
       <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 md:px-8">
         <section className="grid gap-2 rounded-2xl border border-linha bg-superficie p-6">
           <p className="text-xs font-bold uppercase tracking-widest text-magenta">Relações institucionais</p>
-          <h2 className="text-xl font-bold text-balance md:text-2xl">Quem financia o Instituto hoje</h2>
+          <h2 className="text-xl font-bold text-balance md:text-2xl">Quem financia e já financiou o Instituto</h2>
           <p className="text-sm text-suave text-pretty">
-            Começamos pelos financiadores atuais. Os dados vêm só de fontes abertas, citadas em cada card, e cada ficha
-            registra a organização, nunca pessoas. Os financiadores em prospecção entram depois, na mesma tela.
+            Valores só de fontes abertas (portais de transparência, sites oficiais, relatório publicado), citadas em cada
+            card. A lista de contratos da equipe confirma a relação e descreve o objeto, mas seus valores não entram. Cada
+            ficha registra a organização, nunca pessoas.
           </p>
         </section>
 
         <section aria-label="Resumo em números" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Numero valor={String(atuais.length)} rotulo="financiadores com parceria vigente" />
-          <Numero valor={String(FINANCIADORES.reduce((s, f) => s + f.parcerias.length, 0))} rotulo="programas financiados" />
+          <Numero
+            valor={String(FINANCIADORES.length)}
+            rotulo={`organizações, ${atuais.length} com parceria vigente confirmada`}
+          />
+          <Numero valor={String(totalParcerias)} rotulo={`parcerias, ${comValor} com valor em fonte aberta`} />
           <Numero
             valor={total ? `R$ ${(total / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi` : "—"}
             rotulo="em valores divulgados (fontes abertas)"
@@ -84,7 +91,7 @@ export default async function PaginaFinanciadores() {
               <p className="text-sm text-suave">{TIPOS[t].dica}</p>
             </header>
             <div className="grid gap-4 lg:grid-cols-2">
-              {FINANCIADORES.filter((f) => f.tipo === t).map((f) => (
+              {FINANCIADORES.filter((f) => f.tipo === t).sort(ordenar).map((f) => (
                 <CartaoFinanciador key={f.id} f={f} editais={editaisDe.get(f.id) ?? []} />
               ))}
             </div>
@@ -95,7 +102,8 @@ export default async function PaginaFinanciadores() {
           <h2 className="text-lg font-bold text-azul">{SITUACOES.prospeccao.nome}</h2>
           <p className="text-sm text-suave text-pretty">
             Nenhum ainda. Próximo passo: incluir os financiadores que a equipe está prospectando, com a mesma ficha e a mesma
-            regra de fontes abertas.
+            regra de fontes abertas. Quem aparece como &ldquo;situação a confirmar&rdquo; também é candidato a retomar a
+            conversa.
           </p>
         </section>
       </main>
@@ -120,7 +128,11 @@ function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunida
             <span
               title={SITUACOES[f.situacao].dica}
               className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                f.situacao === "atual" ? "bg-ok-claro text-ok" : "bg-chip text-suave"
+                f.situacao === "atual"
+                  ? "bg-ok-claro text-ok"
+                  : f.situacao === "confirmar"
+                    ? "bg-breve-claro text-breve"
+                    : "bg-chip text-suave"
               }`}
             >
               {SITUACOES[f.situacao].nome}
@@ -162,7 +174,8 @@ function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunida
 }
 
 function BlocoParceria({ p }: { p: Parceria }) {
-  const periodo = p.ate ? `${p.desde} a ${p.ate}` : `desde ${p.desde}`;
+  const periodo =
+    p.desde == null ? "período a confirmar" : p.ate ? `${p.desde} a ${p.ate}` : `desde ${p.desde}`;
   return (
     <section className="grid gap-3 rounded-xl bg-fundo p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -172,25 +185,40 @@ function BlocoParceria({ p }: { p: Parceria }) {
       <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
         <dt className="font-semibold text-suave">Tema</dt>
         <dd>{p.tema}</dd>
+        {p.descricao && (
+          <>
+            <dt className="font-semibold text-suave">Objeto</dt>
+            <dd className="text-pretty">{p.descricao}</dd>
+          </>
+        )}
         <dt className="font-semibold text-suave">Valor</dt>
         <dd>
           {p.valor != null ? (
             <>
               {reaisCentavos(p.valor)}
               {p.assinatura && <span className="text-suave"> · assinado em {dataBr(p.assinatura)}</span>}
+              {p.vigencia && <span className="text-suave"> · vigência de {p.vigencia}</span>}
             </>
           ) : (
             <span className="italic text-suave">Não divulgado em fonte aberta</span>
           )}
         </dd>
-        <dt className="font-semibold text-suave">Território</dt>
-        <dd>
-          {p.estados.length > 0 && <span className="font-semibold">{p.estados.join(", ")}</span>}
-          {p.estados.length > 0 && p.territorio && " · "}
-          {p.territorio && <span className="text-suave">{p.territorio}</span>}
-        </dd>
-        <dt className="font-semibold text-suave">Alcance</dt>
-        <dd className="text-pretty">{p.alcance}</dd>
+        {(p.estados.length > 0 || p.territorio) && (
+          <>
+            <dt className="font-semibold text-suave">Território</dt>
+            <dd>
+              {p.estados.length > 0 && <span className="font-semibold">{p.estados.join(", ")}</span>}
+              {p.estados.length > 0 && p.territorio && " · "}
+              {p.territorio && <span className="text-suave">{p.territorio}</span>}
+            </dd>
+          </>
+        )}
+        {p.alcance && (
+          <>
+            <dt className="font-semibold text-suave">Alcance</dt>
+            <dd className="text-pretty">{p.alcance}</dd>
+          </>
+        )}
       </dl>
       <div className="grid gap-1 text-xs">
         <span className="font-semibold text-suave">Fontes</span>
@@ -208,7 +236,10 @@ function BlocoParceria({ p }: { p: Parceria }) {
                   <IconeExterno className="mt-0.5 size-3 shrink-0" />
                 </a>
               ) : (
-                <span className="text-suave">{fo.titulo}</span>
+                <span className="text-suave">
+                  {fo.titulo}
+                  {fo.interna && <span className="italic"> · documento interno, não é fonte aberta</span>}
+                </span>
               )}
             </li>
           ))}

@@ -160,8 +160,8 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
               {o.tipo && <p className="text-sm text-suave">{o.tipo}</p>}
               {ficha && (
                 <p className="rounded-lg bg-ok-claro p-3 text-sm text-tinta text-pretty">
-                  <strong className="text-ok">{SITUACOES[ficha.situacao].nome}</strong> o Instituto:{" "}
-                  {ficha.parcerias.map((p) => p.programa).join(", ")}. Conta a favor no critério Relacionamento da matriz.{" "}
+                  <strong className="text-ok">Já tem relação com o Instituto</strong> ({SITUACOES[ficha.situacao].nome.toLowerCase()}):{" "}
+                  {ficha.parcerias.map((p) => p.programa).join("; ")}. Conta a favor no critério Relacionamento da matriz.{" "}
                   <Link href={`/financiadores#${ficha.id}`} className="font-semibold text-azul hover:underline">
                     Ver ficha
                   </Link>

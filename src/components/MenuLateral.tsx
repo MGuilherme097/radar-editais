@@ -19,7 +19,7 @@ export default function MenuLateral() {
     <nav
       aria-label="Menu principal"
       // Fixo na rolagem: no computador, coluna grudada abaixo do topo; no celular, faixa grudada abaixo do topo.
-      className="sticky top-14 z-10 flex print:hidden shrink-0 gap-1 border-linha bg-superficie max-md:border-b max-md:px-1 md:h-[calc(100dvh-3.5rem)] md:w-20 md:flex-col md:self-start md:border-r md:py-4"
+      className="sticky top-14 z-10 flex print:hidden shrink-0 gap-1 border-linha bg-superficie max-md:border-b max-md:px-1 md:h-[calc(100dvh-3.5rem)] md:w-24 md:flex-col md:self-start md:border-r md:py-4"
     >
       {ITENS.map(({ href, rotulo, Icone, ativo }) => {
         const marcado = ativo(caminho);
@@ -28,7 +28,7 @@ export default function MenuLateral() {
             key={href}
             href={href}
             aria-current={marcado ? "page" : undefined}
-            className={`flex min-w-0 flex-col items-center gap-1 px-3 py-2 text-[11px] max-md:flex-1 max-md:px-1 font-medium transition-colors md:mx-1 md:rounded-lg ${
+            className={`flex min-w-0 flex-col items-center gap-1 px-1 py-2 text-[11px] max-md:flex-1 max-md:px-1 font-medium transition-colors md:mx-1 md:rounded-lg ${
               marcado ? "text-azul md:bg-azul-claro" : "text-suave hover:text-azul"
             }`}
           >
