@@ -75,3 +75,22 @@ export function dominio(link: string): string {
     return link;
   }
 }
+
+/** Nomes curtos dos critérios da matriz, para caberem lado a lado na folha. */
+export const CRITERIO_CURTO: Record<string, string> = {
+  tematica: "Tema",
+  elegibilidade: "Elegibilidade",
+  financeira: "Financeiro",
+  territorial: "Território",
+  despesas: "Despesas",
+  prazo: "Prazo",
+  relacionamento: "Relação",
+};
+
+/** Cores de impressão das classes da matriz (as do app são classes do Tailwind do tema). */
+export const COR_CLASSE_FOLHA: Record<string, { fundo: string; texto: string }> = {
+  alta: { fundo: "#e3f3e8", texto: "#1e6b3a" },
+  potencial: { fundo: "#fdf1dc", texto: "#8a5a00" },
+  baixa: { fundo: "#eceef3", texto: "#5d6377" },
+  inelegivel: { fundo: "#fbe5e1", texto: "#b9381c" },
+};
