@@ -220,7 +220,11 @@ function Cartao({
         {PUBLICOS[r.publico]}
         {r.fundo && <> · destrava {r.fundo.nome}</>}
       </span>
-      {p.total > 0 ? (
+      {r.etapa === "ativo" ? (
+        <span className="text-xs font-semibold text-ok">
+          {r.ativoAte ? `Válido até ${dataBr(r.ativoAte)}` : "Registro vigente"}
+        </span>
+      ) : p.total > 0 ? (
         <div className="grid gap-1">
           <div className="h-2 overflow-hidden rounded-full bg-chip" aria-hidden>
             <div className={`h-full rounded-full ${pct === 100 ? "bg-ok" : "bg-azul"}`} style={{ width: `${pct}%` }} />
@@ -235,7 +239,7 @@ function Cartao({
       {espera.length > 0 && (
         <span className="text-xs font-semibold text-magenta">Aguarda {espera.map((x) => x.sigla).join(" e ")}</span>
       )}
-      {p.pendentes.length > 0 && (
+      {r.etapa !== "ativo" && p.pendentes.length > 0 && (
         <ul className="grid gap-0.5 text-xs text-suave">
           {p.pendentes.slice(0, 2).map((i) => (
             <li key={i.nome} className="truncate">
@@ -486,9 +490,14 @@ function Detalhe({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="grid content-start gap-2">
           <h3 className="font-bold text-azul">
-            Checklist de registro{" "}
+            {r.etapa === "ativo" ? "Checklist da renovação" : "Checklist de registro"}{" "}
             <span className="font-normal text-suave">
-              · {p.total ? `temos ${p.temos} de ${p.total}` : "sem documento próprio: depende dos registros ao lado"}
+              ·{" "}
+              {r.etapa === "ativo"
+                ? `registro vigente${r.ativoAte ? ` até ${dataBr(r.ativoAte)}` : ""}`
+                : p.total
+                  ? `temos ${p.temos} de ${p.total}`
+                  : "sem documento próprio: depende dos registros ao lado"}
             </span>
           </h3>
           <ul className="grid gap-1.5">
