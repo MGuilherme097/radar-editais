@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconeBussola, IconeCalendario, IconeGrade, IconeGrafico, IconeLixeira, IconePredio } from "@/components/Icones";
+import { IconeBussola, IconeCalendario, IconeGrade, IconeGrafico, IconeLixeira, IconePasta, IconePredio } from "@/components/Icones";
 
 const ITENS = [
   { href: "/", rotulo: "Editais", Icone: IconeGrade, ativo: (p: string) => p === "/" || p.startsWith("/editais") },
   { href: "/cronograma", rotulo: "Cronograma", Icone: IconeCalendario, ativo: (p: string) => p.startsWith("/cronograma") },
   { href: "/perfil", rotulo: "Perfil", Icone: IconeBussola, ativo: (p: string) => p.startsWith("/perfil") },
   { href: "/financiadores", rotulo: "Financiadores", Icone: IconePredio, ativo: (p: string) => p.startsWith("/financiadores") },
+  { href: "/repositorio", rotulo: "Repositório", Icone: IconePasta, ativo: (p: string) => p.startsWith("/repositorio") },
   { href: "/dashboard", rotulo: "Dashboard", Icone: IconeGrafico, ativo: (p: string) => p.startsWith("/dashboard") },
   { href: "/descartes", rotulo: "Descartes", Icone: IconeLixeira, ativo: (p: string) => p.startsWith("/descartes") },
 ];
