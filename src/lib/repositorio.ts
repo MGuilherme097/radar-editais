@@ -344,6 +344,8 @@ export type Registro = {
   /** O que o órgão faz com a OSC. */
   papel: string;
   etapa: Etapa;
+  /** Quando ativo: data até a qual o registro vale (AAAA-MM-DD). */
+  ativoAte?: string;
   canal?: string;
   validade?: string;
   exige: Exigencia[];
@@ -472,11 +474,13 @@ export const REGISTROS: Registro[] = [
     publico: "transversal",
     tipo: "cadastro",
     papel: "Cadastro municipal exigido na celebração do FUMCAD e do FMID (Portaria SMG 34/2017, alt. SEGES 45/2022).",
-    etapa: "nao-iniciado",
+    etapa: "ativo",
+    ativoAte: "2028-01-10",
     canal: "cents@prefeitura.sp.gov.br",
-    validade: "5 anos. Renovar a partir de 30 dias antes.",
+    validade:
+      "5 anos. CRC (Organizações Parceiras do Terceiro Setor) da filial SP 0003-90, expedido em 11/01/2023 e válido até 10/01/2028. Renovar a partir de 30 dias antes.",
     exige: [{ doc: "estatuto" }, { doc: "ata-fundacao" }, { doc: "ata-eleicao" }, { doc: "contabil" }, { doc: "cnpj" }],
-    proprios: [{ nome: "Requerimento de cadastro", situacao: "falta" }],
+    proprios: [{ nome: "Requerimento de renovação", situacao: "falta", nota: "Só na renovação (a partir de dez/2027)." }],
     dependeDe: [],
     confianca: "V",
   },
@@ -971,7 +975,12 @@ export function usosDe(docId: string): { registro: Registro; fase: "registro" | 
 
 /** Documentos que travam registros, do que trava mais para o que trava menos. */
 export function gargalos(hoje = new Date()) {
-  return DOCUMENTOS.map((d) => ({ doc: d, estado: estadoDoc(d, hoje), usos: usosDe(d.id) }))
+  // Registros já ativos só voltam a pedir os documentos na renovação: não contam como trava.
+  return DOCUMENTOS.map((d) => ({
+    doc: d,
+    estado: estadoDoc(d, hoje),
+    usos: usosDe(d.id).filter((u) => u.registro.etapa !== "ativo"),
+  }))
     .filter((g) => !disponivel(g.estado) || g.estado === "ressalva" || g.estado === "vence")
     .filter((g) => g.usos.length > 0)
     .sort((a, b) => b.usos.length - a.usos.length);
