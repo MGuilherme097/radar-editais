@@ -8,6 +8,7 @@ import {
   type InfoColeta,
 } from "@/lib/armazenamento";
 import { coletarBH, FONTE_BH } from "@/lib/coletaBH";
+import { coletarDOU, FONTE_DOU } from "@/lib/coletaDOU";
 import { coletarPortal, PORTAIS } from "@/lib/coletaNoticias";
 import { excluido, listarAbertosProsas, paraOportunidade, triar, triarTexto } from "@/lib/coletaProsas";
 import { coletarTransferegov, FONTE_TRANSFEREGOV } from "@/lib/coletaTransferegov";
@@ -52,13 +53,19 @@ async function doBH(porId: Map<string, Oportunidade>, em: string): Promise<Colhi
   return { fonte: FONTE_BH, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
 }
 
+async function doDOU(porId: Map<string, Oportunidade>, em: string): Promise<Colhido> {
+  const r = await coletarDOU(new Set(porId.keys()), em);
+  return { fonte: FONTE_DOU, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
+}
+
 type Fonte = { nome: string; rodar: (porId: Map<string, Oportunidade>, em: string) => Promise<Colhido> };
 
-/** Todas as fontes, verificadas em 11/11/2026 e 16/11/2026 (acesso público e permitido). */
+/** Todas as fontes, verificadas em 11/11/2026 e 16/11/2026 (acesso público e permitido); o DOU, em 30/11/2026. */
 const FONTES: Fonte[] = [
   { nome: "Prosas", rodar: doProsas },
   { nome: FONTE_TRANSFEREGOV, rodar: doTransferegov },
   { nome: FONTE_BH, rodar: doBH },
+  { nome: FONTE_DOU, rodar: doDOU },
   ...PORTAIS.map((p) => ({
     nome: p.nome,
     rodar: async (porId: Map<string, Oportunidade>, em: string): Promise<Colhido> => {
@@ -68,29 +75,8 @@ const FONTES: Fonte[] = [
   })),
 ];
 
-/**
- * O INLABS (DOU) está fora do ar desde 11/11/2026. Na manutenção ele responde 200 com a página
- * "Manutenção Programada": por isso olha o conteúdo, não só o código HTTP.
- */
-async function checarInlabs(): Promise<NonNullable<InfoColeta["inlabs"]>> {
-  try {
-    const r = await fetch("https://inlabs.in.gov.br/", {
-      headers: { "user-agent": "RadarEditais/1.0 (Instituto Anima; uso interno, 1x ao dia)" },
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-    const html = await r.text();
-    if (!r.ok) return { noAr: false, detalhe: `respondeu HTTP ${r.status}` };
-    if (/manuten[cç][aã]o/i.test(html)) return { noAr: false, detalhe: "em manutenção programada" };
-    return { noAr: true, detalhe: "no ar: já dá para fazer o cadastro" };
-  } catch (e) {
-    return { noAr: false, detalhe: `sem resposta (${e instanceof Error ? e.message : String(e)})` };
-  }
-}
-
 export async function executarColeta({ simular = false } = {}): Promise<ResultadoColeta> {
   const em = new Date().toISOString();
-  const inlabs = checarInlabs();
   try {
     const [atuais, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
@@ -152,13 +138,12 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
       novos: entram.length,
       removidos: remover.size,
       ...(falhas.length ? { falhas } : {}),
-      inlabs: await inlabs,
     };
     if (!simular) await gravarColeta(entram, ajustes, info, remover);
     return { ...info, titulosNovos: entram.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };
   } catch (e) {
     const info: InfoColeta = {
-      em, abertos: 0, aprovados: 0, novos: 0, erro: e instanceof Error ? e.message : String(e), inlabs: await inlabs,
+      em, abertos: 0, aprovados: 0, novos: 0, erro: e instanceof Error ? e.message : String(e),
     };
     if (!simular) await registrarFalhaColeta(info).catch(() => undefined);
     return { ...info, titulosNovos: [], prazosAtualizados: 0 };

@@ -3,15 +3,14 @@ import { connection } from "next/server";
 import FaixaTitulo from "@/components/FaixaTitulo";
 import { IconeGrade, IconeGrafico } from "@/components/Icones";
 import { carregarDashboard } from "@/lib/painelDados";
-import { dataBr, reais } from "@/lib/radar";
+import { reais } from "@/lib/radar";
 
 const numero = (n: number) => n.toLocaleString("pt-BR");
 
 /** Escolha entre as duas telas do Dashboard. */
 export default async function PaginaDashboard() {
   await connection(); // lê os dados a cada acesso, não no build
-  const { radar, gestao, coleta } = await carregarDashboard();
-  const inlabs = coleta?.inlabs;
+  const { radar, gestao } = await carregarDashboard();
 
   const botoes = [
     {
@@ -49,19 +48,6 @@ export default async function PaginaDashboard() {
             </Link>
           ))}
         </div>
-
-        {inlabs && (
-          <p
-            role="status"
-            className={`rounded-xl border px-4 py-2.5 text-sm ${
-              inlabs.noAr ? "border-ok bg-ok-claro text-ok" : "border-linha bg-superficie text-suave"
-            }`}
-          >
-            <b>INLABS (Diário Oficial da União):</b> {inlabs.detalhe}
-            {coleta && ` · checado em ${dataBr(coleta.em)}`}
-            {inlabs.noAr && " · cadastro em inlabs.in.gov.br, com e-mail institucional."}
-          </p>
-        )}
       </main>
     </>
   );
