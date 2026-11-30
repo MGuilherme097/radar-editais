@@ -1,15 +1,27 @@
 import { NextResponse } from "next/server";
 import { COOKIE_SESSAO, DURACAO_SESSAO, senhaConfere, senhaConfigurada, tokenDaSessao } from "@/lib/sessao";
 
-/** Só aceita voltar para caminhos do próprio site. */
-function destinoSeguro(de: string) {
-  return de.startsWith("/") && !de.startsWith("//") && !de.startsWith("/\\") && !de.startsWith("/entrar") ? de : "/";
+/**
+ * Só aceita voltar para caminhos do próprio site.
+ * Interpreta o endereço como o navegador faria (o parser de URL descarta tab e quebra de linha,
+ * então "/\t/site-falso.com" vira "//site-falso.com") e confere se o domínio continua sendo o nosso.
+ */
+function destinoSeguro(de: string, base: string) {
+  if (!de.startsWith("/") || /[\u0000-\u001F\u007F\\]/.test(de)) return "/";
+  try {
+    const origem = new URL(base).origin;
+    const url = new URL(de, origem);
+    if (url.origin !== origem || url.pathname.startsWith("/entrar")) return "/";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/";
+  }
 }
 
 export async function POST(req: Request) {
   const form = await req.formData();
   const senha = String(form.get("senha") ?? "");
-  const destino = destinoSeguro(String(form.get("de") ?? "/"));
+  const destino = destinoSeguro(String(form.get("de") ?? "/"), req.url);
 
   if (!senhaConfigurada()) return NextResponse.redirect(new URL(destino, req.url), 303);
 
