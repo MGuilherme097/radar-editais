@@ -21,8 +21,10 @@ const EDICOES = 3;
 const DIAS = 7;
 
 const E_CHAMAMENTO = /chamamento p[uú]blico|chamada p[uú]blica|edital de sele[cç][aã]o/i;
+// "\bcitação" (citação judicial): sem o \b, "licitação" também batia e derrubava avisos de abertura.
+// "Extrato do edital" é o resumo de um edital aberto; os outros extratos (termo, dispensa) ficam de fora.
 const NAO_E_ABERTURA =
-  /resultado|homologa|extrato|inexigib|dispensa|retifica|revoga|anula|suspens|julgamento|credenciamento|convoca[cç][aã]o|impugna|recurso|cancelamento|agricultura familiar|pnae|cita[cç][aã]o/i;
+  /resultado|homologa|extrato(?! d[oe] edital)|inexigib|dispensa|retifica|revoga|anula|suspens|julgamento|credenciamento|convoca[cç][aã]o|impugna|recurso|cancelamento|agricultura familiar|pnae|\bcita[cç][aã]o/i;
 const PARA_OSC =
   /organiza[cç](?:[aã]o|[oõ]es) da sociedade civil|\bOSCs?\b|13\.019|MROSC|termo de (?:fomento|colabora[cç][aã]o)|entidades? (?:privadas? )?sem fins lucrativos/i;
 
