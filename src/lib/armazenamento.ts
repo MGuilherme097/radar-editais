@@ -130,8 +130,6 @@ export type InfoColeta = {
   /** Fontes que falharam numa busca que, no geral, deu certo. */
   falhas?: string[];
   erro?: string;
-  /** Checagem diária do INLABS (DOU), fora do ar desde 11/11/2026: avisa quando voltar. */
-  inlabs?: { noAr: boolean; detalhe: string };
 };
 
 /**
