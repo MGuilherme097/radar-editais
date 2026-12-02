@@ -171,8 +171,36 @@ export function duplicadas(lista: Oportunidade[], acomp: MapaAcompanhamento): Se
   return sair;
 }
 
+// ---------- Fonte (de onde o edital veio), agrupada para o filtro ----------
+
+/** Grupos de fonte, na ordem em que aparecem no filtro. */
+export const GRUPOS_FONTE = [
+  "DOU",
+  "DOE (diário estadual)",
+  "DOM e prefeituras",
+  "Transferegov",
+  "Prosas",
+  "Portais e financiadores",
+  "Cadastro da equipe",
+] as const;
+export type GrupoFonte = (typeof GRUPOS_FONTE)[number];
+
+export function grupoFonte(o: Pick<Oportunidade, "id" | "fonte" | "origem">): GrupoFonte {
+  const f = o.fonte ?? "";
+  if (o.origem === "equipe") return "Cadastro da equipe";
+  if (o.id.startsWith("dou-") || /Diário Oficial da União/i.test(f)) return "DOU";
+  if (o.id.startsWith("doesp-") || /Diário Oficial do Estado|\bDOE\b/i.test(f)) return "DOE (diário estadual)";
+  if (/^(dom|pbh|cmdcassa|sempre)-/.test(o.id) || /Diário Oficial (do Município|da Cidade)|\bDOM\b|Prefeitura|CMDCA/i.test(f))
+    return "DOM e prefeituras";
+  if (o.id.startsWith("tgov-") || /transferegov/i.test(f)) return "Transferegov";
+  if (o.id.startsWith("prosas-") || /prosas/i.test(f)) return "Prosas";
+  return "Portais e financiadores";
+}
+
 export type Filtros = {
   busca: string;
+  /** Grupo de fonte (GRUPOS_FONTE); vazio = todas. */
+  fonte: "" | GrupoFonte;
   tema: string;
   /** "20" = de 20 a 29 dias (logo cruza os 20); "30" = de 30 a 39 dias (logo cruza os 30). */
   prazo: "" | "20" | "30" | "continuo";
@@ -184,6 +212,7 @@ export type Filtros = {
 
 export const FILTROS_INICIAIS: Filtros = {
   busca: "",
+  fonte: "",
   tema: "",
   prazo: "",
   estado: "",
@@ -198,6 +227,7 @@ export function filtrar(lista: Oportunidade[], acomp: MapaAcompanhamento, f: Fil
     if (!f.mostrarDescartadas && st === "Descartada" && f.status !== "Descartada") return false;
     if (f.status && st !== f.status) return false;
     if (f.tema && o.tema !== f.tema) return false;
+    if (f.fonte && grupoFonte(o) !== f.fonte) return false;
     const ufs = o.ufs ?? [];
     if (f.estado === "nacional" ? ufs.length > 0 : f.estado && !ufs.includes(f.estado)) return false;
     const dias = diasAte(o.prazo);
@@ -206,7 +236,7 @@ export function filtrar(lista: Oportunidade[], acomp: MapaAcompanhamento, f: Fil
       const de = Number(f.prazo);
       if (dias == null || dias < de || dias >= de + 10) return false;
     }
-    if (busca && ![o.titulo, o.financiador, o.local, o.objetivo].join(" ").toLowerCase().includes(busca))
+    if (busca && ![o.titulo, o.financiador, o.local, o.objetivo, o.fonte].join(" ").toLowerCase().includes(busca))
       return false;
     return true;
   });
