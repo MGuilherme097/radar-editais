@@ -55,7 +55,7 @@ export default async function PaginaPerfil() {
         <Secao titulo="Por que um edital aparece no radar" subtitulo="O caminho de cada edital, da fonte até a tela Editais.">
           <ol className="grid gap-3 md:grid-cols-5">
             <Passo n={1} titulo="Fonte">
-              Prosas, Transferegov, Diário Oficial da União, BH e portais de financiadores, lidos uma vez por dia.
+              Prosas, Transferegov, Diários Oficiais da União e do Estado de SP, BH e portais de financiadores, lidos uma vez por dia.
             </Passo>
             <Passo n={2} titulo="Território">
               Fica se for nacional, sem local definido ou de {ESTADOS_ATUACAO.map((e) => e.uf).join(", ")}.
