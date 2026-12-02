@@ -100,10 +100,10 @@ export const prazoCurto = (o: Oportunidade) => {
 
 /** Ids das notícias de portais (prefixos de PORTAIS em lib/coletaNoticias.ts: manter iguais). */
 const ID_NOTICIA = /^(obs3|abcr|filan|itau|gife|cmdcassa|sempre|cemig|feac|tide|sabin|pbh)-/;
-/** Ids de fontes estruturadas oficiais (Transferegov e Diário Oficial da União). */
-const ID_OFICIAL = /^(tgov|dou)-/;
+/** Ids de fontes estruturadas oficiais (Transferegov e Diários Oficiais da União e de SP). */
+const ID_OFICIAL = /^(tgov|dou|doesp)-/;
 
-/** Notícia (ou aviso do DOU) sem prazo identificado sai depois disso (quase sempre já encerrou). */
+/** Notícia (ou aviso de diário oficial) sem prazo identificado sai depois disso (quase sempre já encerrou). */
 const DIAS_NOTICIA_SEM_PRAZO = 45;
 
 /** Encerrado sai do radar; só fica o que a equipe submeteu (aguardando resultado) ou aprovou. */
@@ -112,7 +112,7 @@ export function saiDoRadar(o: Oportunidade, status: Status) {
   if (urgencia(o) === "encerrado") return true;
   // Notícia sem prazo e sem ninguém acompanhando: sai depois de 45 dias.
   const dias = diasAte(o.publicado);
-  return (ID_NOTICIA.test(o.id) || o.id.startsWith("dou-")) && !o.prazo && status === "Nova" && dias != null && dias < -DIAS_NOTICIA_SEM_PRAZO;
+  return (ID_NOTICIA.test(o.id) || /^(dou|doesp)-/.test(o.id)) && !o.prazo && status === "Nova" && dias != null && dias < -DIAS_NOTICIA_SEM_PRAZO;
 }
 
 // ---------- Duplicatas (o mesmo edital vindo de fontes diferentes) ----------
