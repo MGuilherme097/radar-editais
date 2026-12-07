@@ -9,7 +9,7 @@
 // Roda no navegador e no servidor (sem acesso a disco).
 
 /** Data em que esta base foi conferida pela última vez. */
-export const ATUALIZADO_EM = "2026-11-26";
+export const ATUALIZADO_EM = "2026-12-07";
 
 // ---------------------------------------------------------------- documentos
 
@@ -405,6 +405,37 @@ function conselhoBA(
   };
 }
 
+/** Conselho fora da BA sem regra de inscrição localizada: etapa de consulta, checklist a receber do conselho. */
+function conselhoSemRegra(
+  id: string,
+  sigla: string,
+  nome: string,
+  uf: string,
+  municipio: string,
+  canal: string,
+  fundo: Fundo,
+  papel: string,
+  publico: "crianca" | "idoso" = "idoso",
+): Registro {
+  return {
+    id,
+    sigla,
+    nome,
+    uf,
+    municipio,
+    publico,
+    tipo: "conselho",
+    papel,
+    etapa: "consulta",
+    canal,
+    exige: [],
+    proprios: [{ nome: "Ofício de consulta prévia (pedir a norma e a lista de documentos)", situacao: "falta" }],
+    dependeDe: [],
+    fundo,
+    confianca: "NC",
+  };
+}
+
 export const REGISTROS: Registro[] = [
   // ---------------- São Paulo (capital)
   {
@@ -483,6 +514,258 @@ export const REGISTROS: Registro[] = [
     proprios: [{ nome: "Requerimento de renovação", situacao: "falta", nota: "Só na renovação (a partir de dez/2027)." }],
     dependeDe: [],
     confianca: "V",
+  },
+  // ---------------- Baixada Santista (pesquisa de 07/12/2026)
+  {
+    id: "cmdca-stos",
+    sigla: "CMDCA Santos",
+    nome: "Conselho Municipal dos Direitos da Criança e do Adolescente de Santos",
+    uf: "SP",
+    municipio: "Santos",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Registra a entidade e inscreve cada programa executado em Santos; OSC de fora é obrigada a se registrar (RN 290/2016, arts. 3º, 8º e 10).",
+    etapa: "nao-iniciado",
+    canal: "cmdca@santos.sp.gov.br ou protocolo na Rua XV de Novembro, 183, Centro (8h30 às 16h30) · (13) 3271-2377 · plenária na 1ª quinta do mês, 8h45",
+    validade: "Até 4 anos para a entidade; programas reavaliados a cada 2. Plenário em até 60 dias, com visita técnica. Renovar 90 dias antes.",
+    exige: [
+      { doc: "estatuto" },
+      { doc: "ata-eleicao" },
+      { doc: "relacao-diretoria" },
+      { doc: "cnpj" },
+      { doc: "antecedentes", condicional: "De toda a diretoria (estadual e federal)" },
+      { doc: "contabil" },
+      { doc: "regimento", condicional: "Só se o pedido for por filial (unidade mantida)" },
+    ],
+    proprios: [
+      { nome: "Requerimento (Anexo I)", situacao: "falta" },
+      { nome: "Inscrição de programa (Anexo II), um por programa", situacao: "falta" },
+      { nome: "Plano de trabalho", situacao: "falta" },
+      { nome: "Declaração do valor anual investido por programa", situacao: "falta" },
+      { nome: "Parecer da Vigilância Sanitária ou declaração de sede só administrativa", situacao: "falta" },
+      {
+        nome: "Ata da mantenedora sobre a autonomia da unidade e demonstrativo de receitas e despesas",
+        situacao: "falta",
+        condicional: "Só se o pedido for por filial",
+      },
+    ],
+    dependeDe: [],
+    fundo: {
+      nome: "FMDCA Santos",
+      comoChega: "Chamamento com termo de fomento (o decreto do fundo prevê pesquisa, estudos e capacitação). Banco de Projetos com CAC 80/20 aprovado em set/2026, só para OSC inscrita.",
+      janela: "Último edital avaliado em dez/2024. Novo edital previsto para 2026, não publicado.",
+      exige: ["cnd-sede"],
+    },
+    alerta: "Visita técnica antes da decisão. O antecedentes vale para TODA a diretoria, não só para o representante.",
+    confianca: "V",
+  },
+  {
+    id: "cmdpi-stos",
+    sigla: "CMDPI Santos",
+    nome: "Conselho Municipal dos Direitos da Pessoa Idosa de Santos",
+    uf: "SP",
+    municipio: "Santos",
+    publico: "idoso",
+    tipo: "conselho",
+    papel: "Inscreve a entidade e os programas (RN 61/2020; o conselho virou CMDPI pela Lei 4.478/2024).",
+    etapa: "nao-iniciado",
+    canal: "Presencial, com agendamento por telefone; documentação incompleta não é recebida · casadosconselhos@santos.sp.gov.br · plenária na 2ª terça do mês, 9h",
+    validade: "Tempo determinado, com atualização anual no 1º quadrimestre. Visita técnica obrigatória.",
+    exige: [
+      { doc: "estatuto" },
+      { doc: "cnpj" },
+      { doc: "alvara" },
+      { doc: "antecedentes", condicional: "Mais certidões cíveis e criminais (estadual e federal) dos dirigentes" },
+      { doc: "relatorio" },
+    ],
+    proprios: [
+      { nome: "Requerimento (Anexo I) e ficha cadastral (Anexo II)", situacao: "falta" },
+      { nome: "Plano de trabalho (Anexo IV)", situacao: "falta" },
+      { nome: "Declarações de funcionamento (Anexo VI) e de idoneidade (Anexo VII)", situacao: "falta" },
+      { nome: "Declaração de inscrição no CMAS/Santos", situacao: "falta", nota: "Perguntar se vale para OSC de educação." },
+      { nome: "Laudo da Vigilância Sanitária e AVCB", situacao: "falta", condicional: "Dispensados para quem atua só em defesa de direitos" },
+    ],
+    dependeDe: [],
+    fundo: {
+      nome: "FMI Santos",
+      comoChega: "Chamamento com termo de fomento: até R$ 300 mil por projeto, 12 meses. O edital 01/2026 NÃO pedia inscrição no CMDPI, mas pedia estatuto com finalidade de atenção à pessoa idosa.",
+      janela: "Edital 01/2026 encerrado (inscrições até 30/10/2026). Próxima janela provável set–out/2027.",
+    },
+    alerta: "Boa aderência: o edital de 2026 tinha eixo de formação de profissionais e de educação intergeracional.",
+    confianca: "V",
+  },
+  {
+    id: "cmdca-cbt",
+    sigla: "CMDCA Cubatão",
+    nome: "Conselho Municipal dos Direitos da Criança e do Adolescente de Cubatão",
+    uf: "SP",
+    municipio: "Cubatão",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Registra organização e projeto (RN 043/2012, texto não localizado). Já registrou OSCs com sede em SP e em BH.",
+    etapa: "consulta",
+    canal: "cmdca@cubatao.sp.gov.br · Rua Salgado Filho, 227, Jd. Costa e Silva · (13) 3376-0504 · assembleia na última quarta do mês",
+    validade: "6 meses no início; depois revalidação anual (projetos) ou bianual (regimes). Renovar 30 dias antes.",
+    exige: [{ doc: "estatuto" }, { doc: "ata-eleicao" }, { doc: "cnpj" }, { doc: "endereco-sede" }],
+    proprios: [{ nome: "Ofício de consulta prévia (pedir a RN 043/2012 e o checklist)", situacao: "falta" }],
+    dependeDe: [],
+    fundo: {
+      nome: "FMDCA Cubatão",
+      comoChega: "CAC/chancela (RN 238/2025): 24+24 meses, 10% fica no fundo, até 2 projetos; exige responsável técnico com registro em conselho de classe. Plano 2026 tem R$ 300 mil para pesquisa e R$ 300 mil para capacitação.",
+      janela: "CAC protocolado a qualquer tempo. Chamamento previsto no plano de 2026, sem edital.",
+      exige: ["responsavel-tecnico"],
+    },
+    alerta: "O CAC exige mais de 2 anos de atuação com crianças EM Cubatão. Houve registro com endereço provisório em escola municipal: consultar o jurídico por causa do ACT.",
+    confianca: "NC",
+  },
+  conselhoSemRegra("cmi-cbt", "CMI Cubatão", "Conselho Municipal do Idoso de Cubatão", "SP", "Cubatão", "cmi@cubatao.sp.gov.br · (13) 3372-4836 · plenária na 2ª quarta do mês, 14h", {
+    nome: "FMI Cubatão",
+    comoChega: "Chamamento (plano 2026, já empenhado). R$ 47 mil para pesquisa e diagnósticos.",
+    janela: "Sem janela.",
+  }, "Faz inscrição de entidades (exigida no edital eleitoral 003/2026), mas a norma não foi localizada."),
+  // ---------------- Piracicaba e São José dos Campos (pesquisa de 07/12/2026)
+  {
+    id: "cmdca-pira",
+    sigla: "CMDCA Piracicaba",
+    nome: "Conselho Municipal dos Direitos da Criança e do Adolescente de Piracicaba",
+    uf: "SP",
+    municipio: "Piracicaba",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Registra a entidade pela lista de 1º registro publicada pelo conselho (sem resolução numerada). Manutenção anual até o último dia útil de junho (Res. 11/2025).",
+    etapa: "nao-iniciado",
+    canal: "Sistema Sem Papel (sempapel.piracicaba.sp.gov.br), serviço \"Pedido de Nova Inscrição / Registros – Casa dos Conselhos\" · cmdcafumdeca@piracicaba.sp.gov.br · (19) 3434-0461 · plenária na 2ª sexta do mês, 8h30",
+    validade: "Não publicada. Documentos de manutenção todo ano até junho.",
+    exige: [
+      { doc: "ata-fundacao" },
+      { doc: "estatuto" },
+      { doc: "ata-eleicao" },
+      { doc: "cnpj" },
+      { doc: "antecedentes", condicional: "De toda a diretoria" },
+      { doc: "contabil" },
+      { doc: "crf" },
+      { doc: "cnd-federal" },
+      { doc: "alvara" },
+      { doc: "endereco-sede" },
+    ],
+    proprios: [
+      { nome: "Ofício ao CMDCA", situacao: "falta" },
+      { nome: "Formulário de cadastro do CMDCA", situacao: "falta" },
+      { nome: "Declaração de idoneidade (modelo do conselho)", situacao: "falta" },
+      { nome: "Plano anual de atividades", situacao: "falta" },
+      { nome: "Laudo do Corpo de Bombeiros", situacao: "falta" },
+      { nome: "Laudo da Vigilância Sanitária", situacao: "falta", condicional: "Se aplicável" },
+      { nome: "Publicação do balanço em jornal de Piracicaba", situacao: "falta" },
+    ],
+    dependeDe: [],
+    fundo: {
+      nome: "FUMDECA Piracicaba",
+      comoChega: "Certificado de captação (+20% retido) e complemento do fundo por classificação. Exige 1 ano de CNPJ e de experiência, habilitação no Sem Papel e inscrição municipal em Piracicaba.",
+      janela: "Edital 01/2026 encerrado (02/07 a 02/08/2026). Próximo provável em meados de 2027. Eixos aderentes: complementar ao âmbito educacional, formação continuada e violência nas escolas.",
+    },
+    alerta: "Alvará, Bombeiros e inscrição municipal locais: na prática exige filial com endereço em Piracicaba.",
+    confianca: "V",
+  },
+  {
+    id: "cmi-pira",
+    sigla: "CMI Piracicaba",
+    nome: "Conselho Municipal do Idoso de Piracicaba",
+    uf: "SP",
+    municipio: "Piracicaba",
+    publico: "idoso",
+    tipo: "conselho",
+    papel: "Inscreve entidade e programa (Res. CMI 01/2017), com lista feita para ILPI. Sede em outro município exige unidade executora em Piracicaba (art. 9º, XX).",
+    etapa: "nao-iniciado",
+    canal: "Presencial na Casa dos Conselhos, com originais (endereço a confirmar) · cmi@piracicaba.sp.gov.br",
+    validade: "2 anos, com atualização até abril.",
+    exige: [
+      { doc: "estatuto" },
+      { doc: "ata-fundacao" },
+      { doc: "ata-eleicao" },
+      { doc: "cnpj" },
+      { doc: "rg-cpf-rep" },
+      { doc: "antecedentes" },
+      { doc: "contabil" },
+      { doc: "relatorio" },
+      { doc: "crf" },
+      { doc: "cnd-federal" },
+      { doc: "endereco-sede" },
+    ],
+    proprios: [
+      { nome: "Requerimento (Anexo I) e formulário de cadastro (Anexo II)", situacao: "falta" },
+      { nome: "Plano anual (Anexo IV) e relação de funcionários (Anexo V)", situacao: "falta" },
+      { nome: "Declaração de idoneidade (Anexo VII)", situacao: "falta" },
+      { nome: "Licença da Vigilância Sanitária ou termo de compromisso", situacao: "falta" },
+    ],
+    dependeDe: [],
+    fundo: {
+      nome: "FMI Piracicaba",
+      comoChega: "Termo de fomento por chamamento.",
+      janela: "Sem chamamento desde 2022; em 2026 o projeto em execução foi renovado (Res. 04/2026).",
+    },
+    alerta: "Norma voltada a ILPI e exige unidade executora no município: aderência baixa.",
+    confianca: "V",
+  },
+  {
+    id: "cmdca-sjc",
+    sigla: "CMDCA SJC",
+    nome: "Conselho Municipal dos Direitos da Criança e do Adolescente de São José dos Campos",
+    uf: "SP",
+    municipio: "São José dos Campos",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Registra a entidade; sem sede administrativa em SJC, registra só o projeto, com endereço e responsável locais e o registro do CMDCA da cidade-sede (Res. 230/2025, art. 6º).",
+    etapa: "nao-iniciado",
+    canal: "Presencial: Av. Dr. João Guilhermino, 429, 1º andar, sala 11 · cmdca@sjc.sp.gov.br · (12) 3921-1440",
+    validade: "Vence em 30/04 de cada ano; revalidação de 60 a 30 dias antes. Visita da Comissão de Registro.",
+    exige: [
+      { doc: "estatuto" },
+      { doc: "ata-eleicao" },
+      { doc: "relacao-diretoria" },
+      { doc: "antecedentes" },
+      { doc: "cnpj" },
+      { doc: "cnd-sede" },
+      { doc: "responsavel-tecnico" },
+    ],
+    proprios: [
+      { nome: "Ofício ao coordenador e formulário de solicitação (Anexo I)", situacao: "falta" },
+      { nome: "Plano de trabalho por programa (Anexo II)", situacao: "falta" },
+      { nome: "Inscrição de programa (Anexo IV)", situacao: "falta" },
+      { nome: "CND de tributos municipais de SJC (mobiliário e imobiliário)", situacao: "falta", condicional: "Se houver inscrição em SJC" },
+    ],
+    dependeDe: [{ id: "cmdca-sp", motivo: "Registro no CMDCA da cidade-sede (Res. 230/2025, art. 6º)", fase: "registro" }],
+    fundo: {
+      nome: "FUMDICAD SJC",
+      comoChega: "Financiamento integral (R$ 100 a 300 mil) ou certificado de captação (R$ 100 mil a R$ 1 mi, +20% retido).",
+      janela: "Edital 01/2026 encerrado (27/04 a 26/05/2026). Próximo provável em abr–mai/2027. O edital exige sede ou instalações em SJC.",
+    },
+    confianca: "V",
+  },
+  {
+    id: "cmdpi-sjc",
+    sigla: "CMDPI SJC",
+    nome: "Conselho Municipal dos Direitos da Pessoa Idosa de São José dos Campos",
+    uf: "SP",
+    municipio: "São José dos Campos",
+    publico: "idoso",
+    tipo: "conselho",
+    papel: "Inscrição obrigatória para receber o FUMID, com efeito de credenciamento (Lei 9.793/2018, art. 6º). Lista de documentos não publicada.",
+    etapa: "consulta",
+    canal: "cmi@sjc.sp.gov.br · (12) 3909-2697 · Rua Henrique Dias, 363, Monte Castelo",
+    validade: "Não publicada",
+    exige: [{ doc: "estatuto" }, { doc: "ata-eleicao" }, { doc: "cnpj" }],
+    proprios: [
+      { nome: "Ofício de consulta prévia (pedir documentos e prazo da inscrição)", situacao: "falta", nota: "URGENTE: o edital do FUMID está aberto até 04/02/2027." },
+      { nome: "CNPJ da filial executora", situacao: "falta" },
+    ],
+    dependeDe: [],
+    fundo: {
+      nome: "FUMID SJC",
+      comoChega: "Certificado de captação: +10% retido, 24 meses, ajuste com 60% captado. Exige inscrição no CMDPI e 1 ano de CNPJ. Protocolo presencial com pendrive.",
+      janela: "ABERTO: Edital 01/CMDPI/2026 (reabertura), envio de 04/01 a 04/02/2027; resultado até 25/03/2027.",
+    },
+    alerta: "Único fundo mapeado com edital aberto. A inscrição no CMDPI é pré-requisito: consultar o conselho já.",
+    confianca: "NC",
   },
   // ---------------- Estado de SP
   {
@@ -691,6 +974,21 @@ export const REGISTROS: Registro[] = [
     },
     confianca: "V",
   },
+  // ---------------- Vespasiano (pesquisa de 07/12/2026)
+  {
+    ...conselhoSemRegra("cmdca-vesp", "CMDCA Vespasiano", "Conselho Municipal dos Direitos da Criança e do Adolescente de Vespasiano", "MG", "Vespasiano", "Presencial na Rua Alberto Silva, 683, Célvia · conselhossmds@vespasiano.mg.gov.br · (31) 3621-2938", {
+      nome: "FMDCA Vespasiano",
+      comoChega: "Chancela por edital anual: CAC de 24 meses, 10% retido, projeto começa com 10% captado.",
+      janela: "Edital 01/2026 encerrado (protocolo até 26/10/2026). Anual, no 2º semestre. Exige 12 meses de inscrição no CMDCA: registro em 2027 só habilita para o edital de 2028.",
+      exige: ["cnd-federal", "cnd-mg", "cndt", "crf"],
+    }, "Registra a entidade e inscreve programas (Lei 2.494/2014, art. 22, X e XI). Sem resolução de registro publicada.", "crianca"),
+    alerta: "Também serve de base para o FIA/MG (aceita CMDCA de qualquer município de MG), mas o CMDCA/BH tem regra publicada e é mais previsível. Linhas de bullying escolar: atenção ao ACT.",
+  },
+  conselhoSemRegra("cmi-vesp", "CMI Vespasiano", "Conselho Municipal do Idoso de Vespasiano", "MG", "Vespasiano", "SMDS · conselhossmds@vespasiano.mg.gov.br · (31) 3621-2938", {
+    nome: "Fundo do idoso de Vespasiano",
+    comoChega: "Habilitado no IR. Regulamentação por decreto e edital não localizados.",
+    janela: "Sem edital conhecido.",
+  }, "Conselho consultivo (Lei 2.034/2003). Regra de inscrição não localizada."),
   // ---------------- Bahia
   {
     id: "cmdca-ssa",
@@ -836,6 +1134,209 @@ export const REGISTROS: Registro[] = [
     comoChega: "Habilitado no IR. Dados do conselho só até 2021.",
     janela: "Sem edital conhecido.",
   }, { alerta: "Conselho e fundo da pessoa idosa não localizados: perguntar no ofício ao CMDCA." }),
+  // ---------------- Pará (pesquisa de 07/12/2026)
+  conselhoSemRegra("cmdca-tuc", "CMDCA Tucuruí", "Conselho Municipal dos Direitos da Criança e do Adolescente de Tucuruí", "PA", "Tucuruí", "Presencial (Rua Lauro Sodré, 846, Santa Isabel, endereço de 2023) ou via SEMAS (Av. Brasília, 402, Bela Vista)", {
+    nome: "FMDCA Tucuruí",
+    comoChega: "Habilitado no IR. Modelo de repasse desconhecido.",
+    janela: "Sem edital conhecido.",
+  }, "Registro pelo ECA (art. 91); conselho da Lei 9.987/2018. Nenhuma resolução publicada; site da prefeitura instável.", "crianca"),
+  conselhoSemRegra("cmdpi-tuc", "CMDPI Tucuruí", "Conselho Municipal dos Direitos da Pessoa Idosa de Tucuruí", "PA", "Tucuruí", "Presencial na Rua Benevides, 82-A, São Francisco (vinculado à SEMAS)", {
+    nome: "Sem fundo habilitado",
+    comoChega: "Não há fundo do idoso de Tucuruí habilitado na Receita (DIRPF 2026).",
+    janela: "Sem edital.",
+  }, "Conselho da Lei 9.810/2015, sem regra de inscrição publicada. A Res. CEDPI-PA 57/2026 serve de norte."),
+  {
+    id: "cedca-pa",
+    sigla: "CEDCA/PA",
+    nome: "Conselho Estadual dos Direitos da Criança e do Adolescente do Pará",
+    uf: "PA",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Tem registro próprio, exigido para o CAC do FEDCA (Res. 102/2024; Res. 118 e 121/2026). Norma do registro não localizada.",
+    etapa: "consulta",
+    canal: "Sede do CEDCA/PA (e-mail oficial não localizado)",
+    exige: [],
+    proprios: [{ nome: "Ofício de consulta prévia (norma do registro e se exige CMDCA municipal)", situacao: "falta" }],
+    dependeDe: [],
+    fundo: {
+      nome: "FEDCA/PA",
+      comoChega: "CAC em fluxo contínuo: 20% retido, 24 + 24 meses.",
+      janela: "Projetos até a 1ª quinzena de cada mês.",
+    },
+    alerta: "Melhor porta do Pará: fluxo mensal, aderência média-alta.",
+    confianca: "NC",
+  },
+  // ---------------- Santa Catarina (pesquisa de 07/12/2026)
+  {
+    id: "cmdca-plh",
+    sigla: "CMDCA Palhoça",
+    nome: "Conselho Municipal dos Direitos da Criança e do Adolescente de Palhoça",
+    uf: "SC",
+    municipio: "Palhoça",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Registra a OSC e inscreve programas (Res. 19/2020, alt. 22/2021). OSC de outro município apresenta o registro do CMDCA da sede. Não registra quem faz só educação formal.",
+    etapa: "nao-iniciado",
+    canal: "Protocolo presencial: Rua Padre João Batista Réus, s/n, Caminho Novo (13h às 19h) · cmdcapalhocasc@gmail.com · (48) 3220-0417",
+    validade: "2 anos, com relatório e plano anuais até abril. Visita in loco antes da plenária.",
+    exige: [
+      { doc: "estatuto" },
+      { doc: "ata-eleicao" },
+      { doc: "cnpj" },
+      { doc: "rg-cpf-rep" },
+      { doc: "antecedentes" },
+      { doc: "contabil" },
+      { doc: "relatorio" },
+      { doc: "alvara", condicional: "Bombeiros e Vigilância Sanitária (ou protocolo), quando houver espaço de atendimento" },
+    ],
+    proprios: [
+      { nome: "Requerimento (Anexo I)", situacao: "falta" },
+      { nome: "Declaração de idoneidade da diretoria (Anexo II)", situacao: "falta" },
+      { nome: "Plano de trabalho (Anexo III)", situacao: "falta" },
+      { nome: "Relatório de atividades (Anexo IV)", situacao: "falta" },
+      { nome: "Declaração de diretoria não remunerada", situacao: "falta" },
+    ],
+    dependeDe: [{ id: "cmdca-sp", motivo: "Registro no CMDCA da sede (Res. 19/2020, art. 4º, §2º)", fase: "registro" }],
+    fundo: {
+      nome: "FIA Palhoça",
+      comoChega: "Chancela com carta de captação (retenção de 10% pela Res. 35/2026; a Res. 50/2025 fala em 20%). O plano 2026 reserva 25% a pesquisa e diagnóstico e 10% a capacitação da rede, por contratação de serviços.",
+      janela: "Chancela de março a agosto (próxima a partir de 01/03/2027), mas exige SEDE em Palhoça. Pesquisa e capacitação entram por contratação, não por fomento.",
+    },
+    alerta: "Há precedente de registro de OSCs com sede em Florianópolis (Res. 22/2026).",
+    confianca: "V",
+  },
+  conselhoSemRegra("cmi-plh", "CMI Palhoça", "Conselho Municipal do Idoso de Palhoça", "SC", "Palhoça", "cmiconselhopalhoca@gmail.com", {
+    nome: "Fundo do idoso de Palhoça",
+    comoChega: "Fundo e editais não localizados.",
+    janela: "Sem edital conhecido.",
+  }, "Inscreve programas (Lei 3.750/2012, não lida). Norma de inscrição não localizada: usar a Res. CEI/SC 15/2024 como referência (estatuto, CNPJ, contas assinadas por contador, relatório, plano; 12 meses no 1º certificado)."),
+  {
+    id: "cmdca-tub",
+    sigla: "CMDCA Tubarão",
+    nome: "Conselho Municipal dos Direitos da Criança e do Adolescente de Tubarão",
+    uf: "SC",
+    municipio: "Tubarão",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Registra a OSC e inscreve programas, inclusive complementares de educação e cultura (Res. 24/2019). OSC de outro município apresenta o registro do CMDCA da sede.",
+    etapa: "nao-iniciado",
+    canal: "Secretaria dos Conselhos (Rua São Manoel, 140) ou Protocolo Web, em PDF · conselhos@tubarao.sc.gov.br · (48) 3906-1037",
+    validade: "Registro 4 anos, programa 2 anos; renovação até 30/04. Visita obrigatória no 1º registro.",
+    exige: [
+      { doc: "estatuto" },
+      { doc: "cnpj" },
+      { doc: "tempo-cnpj" },
+      { doc: "ata-eleicao" },
+      { doc: "endereco-sede" },
+      { doc: "rg-cpf-rep" },
+      { doc: "residencia-rep" },
+      { doc: "antecedentes" },
+      { doc: "cnd-federal" },
+      { doc: "crf" },
+      { doc: "contabil" },
+      { doc: "relatorio" },
+      { doc: "alvara" },
+    ],
+    proprios: [
+      { nome: "Ofício de requerimento (Anexo I)", situacao: "falta" },
+      { nome: "Declaração de cumprimento do ECA (Anexo II)", situacao: "falta" },
+      { nome: "Declaração de gratuidade (Anexo III)", situacao: "falta" },
+      { nome: "Plano de trabalho (Anexo IV)", situacao: "falta" },
+      { nome: "Declaração do gestor responsável (Anexo V)", situacao: "falta" },
+      { nome: "Título de eleitor do representante legal", situacao: "confirmar" },
+    ],
+    dependeDe: [{ id: "cmdca-sp", motivo: "Registro no CMDCA da sede (Res. 24/2019, art. 2º, §1º)", fase: "registro" }],
+    fundo: {
+      nome: "FIA Tubarão",
+      comoChega: "Chamamento com repasse direto (até R$ 100 mil por projeto em 2023) e chancela 002/2026 (regras não lidas).",
+      janela: "Chancela aberta de 17/09/2026 a 17/09/2027 (não confirmado). Chamamento costuma ser de dezembro a janeiro.",
+    },
+    alerta: "Público atendido precisa morar em Tubarão. Renovar o programa exige atestados do Conselho Tutelar, MP e Vara.",
+    confianca: "V",
+  },
+  conselhoSemRegra("cmdpi-tub", "CMDPI Tubarão", "Conselho Municipal dos Direitos da Pessoa Idosa de Tubarão", "SC", "Tubarão", "conselhos@tubarao.sc.gov.br · Sala dos Conselhos (Rua São Manoel, 140)", {
+    nome: "Fundo da pessoa idosa de Tubarão",
+    comoChega: "Chamamento para Termo de Fomento (Edital 002/2026).",
+    janela: "Aberto de 25/11/2026 a 25/01/2027 (não confirmado). Exigência de inscrição prévia e de sede não confirmada.",
+  }, "Inscreve entidades e programas por comissão própria, com visita (Estatuto da Pessoa Idosa, art. 48). Resolução de inscrição não localizada."),
+  // ---------------- Rio Grande do Norte (pesquisa de 07/12/2026)
+  {
+    id: "comdica-nat",
+    sigla: "COMDICA Natal",
+    nome: "Conselho Municipal dos Direitos da Criança e do Adolescente de Natal",
+    uf: "RN",
+    municipio: "Natal",
+    publico: "crianca",
+    tipo: "conselho",
+    papel: "Registra a entidade e inscreve programas (Res. COMDICA 07/2008). Só registra entidade SEDIADA em Natal, com regime do art. 90 do ECA no estatuto.",
+    etapa: "nao-iniciado",
+    canal: "Requerimento timbrado à presidência, com toda a documentação, entregue presencialmente na Casa dos Conselhos (endereço a confirmar). E-mail não publicado.",
+    validade: "2 anos, com atualização anual dos dados. Análise em 20 dias úteis e visita técnica em até 30 dias.",
+    exige: [
+      { doc: "estatuto" },
+      { doc: "ata-eleicao" },
+      { doc: "cnpj" },
+      { doc: "rg-cpf-rep" },
+      { doc: "relacao-diretoria" },
+      { doc: "relatorio" },
+      { doc: "endereco-sede" },
+    ],
+    proprios: [
+      { nome: "Requerimento de registro (modelo da Res. 07/2008)", situacao: "falta" },
+      { nome: "Formulário de registro da entidade", situacao: "falta" },
+      { nome: "Proposta socioeducativa do programa", situacao: "falta" },
+      { nome: "Plano de melhorias", situacao: "falta" },
+      { nome: "Plano de ação do ano vigente", situacao: "falta" },
+      { nome: "Última declaração de IR da entidade (ECF)", situacao: "confirmar" },
+    ],
+    dependeDe: [],
+    fundo: {
+      nome: "FIA Natal",
+      comoChega: "Edital com termo de colaboração, R$ 100 mil por projeto (2023 e 2025). Houve chancela para captação em 2020, sem norma vigente localizada.",
+      janela: "Último edital: jul–out/2025. Nada aberto; o padrão é meio de ano.",
+    },
+    alerta: "Exige sede em Natal e visita às instalações. As Res. 008/2024 e 010/2025 podem ter mudado o procedimento (não lidas). O FIA estadual (LC 780/2025) aceita pesquisa e capacitação: melhor aderência do RN, sem edital localizado.",
+    confianca: "V",
+  },
+  {
+    id: "cmpi-nat",
+    sigla: "CMPI Natal",
+    nome: "Conselho Municipal da Pessoa Idosa de Natal",
+    uf: "RN",
+    municipio: "Natal",
+    publico: "idoso",
+    tipo: "conselho",
+    papel: "Emite certificado de inscrição, exigido pelo FUMAPI (Res. CMPI 04/2023 e 10/2026).",
+    etapa: "nao-iniciado",
+    canal: "Presencial, em envelope com a documentação completa: Rua José Ribeiro Dantas, 416, Lagoa Nova (8h às 14h) · (84) 3232-5025 · cminatal@hotmail.com",
+    validade: "Até 2 anos. Prazo de análise não definido; visita técnica obrigatória.",
+    exige: [
+      { doc: "cnpj" },
+      { doc: "estatuto" },
+      { doc: "ata-eleicao" },
+      { doc: "relacao-diretoria" },
+      { doc: "antecedentes" },
+      { doc: "relatorio" },
+      { doc: "alvara" },
+      { doc: "endereco-sede" },
+    ],
+    proprios: [
+      { nome: "Requerimento padrão do CMPI", situacao: "falta" },
+      { nome: "Checklist de inscrição do CMPI", situacao: "falta" },
+      { nome: "Plano de trabalho do ano", situacao: "falta" },
+      { nome: "Lei municipal de utilidade pública", situacao: "falta", nota: "Exigida pela Res. 10/2026. Perguntar se é eliminatória." },
+      { nome: "Ata de aprovação da prestação de contas do ano anterior", situacao: "confirmar" },
+      { nome: "AVCB", situacao: "falta", nota: "A Res. 04/2023 dispensava para quem não é ILPI; a 10/2026 voltou a pedir. Confirmar." },
+    ],
+    dependeDe: [],
+    fundo: {
+      nome: "FUMAPI Natal",
+      comoChega: "Edital com termo de colaboração, R$ 50 mil por projeto em 2025. Aceita registro no CMPI ou no CMAS.",
+      janela: "Último edital: mai–jul/2025. Nada aberto; padrão de abril–maio.",
+    },
+    alerta: "O estatuto precisa conter os objetivos voltados à pessoa idosa do art. 7 da Res. 10/2026. Foco do fundo é serviço direto: aderência baixa.",
+    confianca: "V",
+  },
 ];
 
 // ---------------------------------------------------------------- territórios
@@ -851,8 +1352,8 @@ export type Territorio = {
 };
 
 export const TERRITORIOS: Territorio[] = [
-  { uf: "SP", nome: "São Paulo", mapeado: true, recorte: "Capital e Estado" },
-  { uf: "MG", nome: "Minas Gerais", mapeado: true, recorte: "Belo Horizonte e Estado" },
+  { uf: "SP", nome: "São Paulo", mapeado: true, recorte: "Capital, Santos, Cubatão, Piracicaba, São José dos Campos e Estado" },
+  { uf: "MG", nome: "Minas Gerais", mapeado: true, recorte: "Belo Horizonte, Vespasiano e Estado" },
   {
     uf: "BA",
     nome: "Bahia",
@@ -861,10 +1362,64 @@ export const TERRITORIOS: Territorio[] = [
     bloqueio: "Presença local: definir o endereço de execução ou a filial na Bahia antes de qualquer protocolo.",
   },
   { uf: "PR", nome: "Paraná", mapeado: false, recorte: "Sugestão: Curitiba e Estado" },
-  { uf: "PA", nome: "Pará", mapeado: false, recorte: "Sugestão: Belém e Estado" },
+  {
+    uf: "PA",
+    nome: "Pará",
+    mapeado: true,
+    recorte: "Tucuruí (prioridade) e Estado. CEDPI-PA inscreve só OSC de âmbito estadual (Res. 57/2026). Belém ainda não pesquisada.",
+  },
+  {
+    uf: "SC",
+    nome: "Santa Catarina",
+    mapeado: true,
+    recorte: "Palhoça e Tubarão (prioridade). Estado: CEDCA e CEI/SC não registram OSC; o FIA/SC exige sede em SC e pré-cadastro no SIGEF.",
+    bloqueio: "Os CMDCAs de Palhoça e Tubarão exigem antes o registro no CMDCA da sede: o CMDCA/SP precisa sair primeiro.",
+  },
+  {
+    uf: "RN",
+    nome: "Rio Grande do Norte",
+    mapeado: true,
+    recorte: "Natal (prioridade)",
+    bloqueio: "Presença local: os dois conselhos de Natal exigem sede ou instalações no município, com visita técnica.",
+  },
   { uf: "GO", nome: "Goiás", mapeado: false, recorte: "Sugestão: Goiânia e Estado" },
   { uf: "PE", nome: "Pernambuco", mapeado: false, recorte: "Sugestão: Recife e Estado" },
 ];
+
+// ---------------------------------------------------------------- prioridade
+
+/**
+ * Municípios em que a equipe pediu prioridade no registro (07/12/2026), na ordem da lista recebida.
+ * Os registros desses municípios aparecem primeiro e na aba "Prioridade".
+ */
+export const MUNICIPIOS_PRIORITARIOS: { municipio: string; uf: string }[] = [
+  { municipio: "Irecê", uf: "BA" },
+  { municipio: "Vespasiano", uf: "MG" },
+  { municipio: "São Paulo", uf: "SP" },
+  { municipio: "Piracicaba", uf: "SP" },
+  { municipio: "São José dos Campos", uf: "SP" },
+  { municipio: "Brumado", uf: "BA" },
+  { municipio: "Jacobina", uf: "BA" },
+  { municipio: "Tucuruí", uf: "PA" },
+  { municipio: "Guanambi", uf: "BA" },
+  { municipio: "Cubatão", uf: "SP" },
+  { municipio: "Belo Horizonte", uf: "MG" },
+  { municipio: "Salvador", uf: "BA" },
+  { municipio: "Palhoça", uf: "SC" },
+  { municipio: "Tubarão", uf: "SC" },
+  { municipio: "Natal", uf: "RN" },
+  { municipio: "Santos", uf: "SP" },
+];
+
+const chaveMun = (municipio: string, uf: string) => `${municipio}/${uf}`;
+const PRIORIDADE = new Map(MUNICIPIOS_PRIORITARIOS.map((m, i) => [chaveMun(m.municipio, m.uf), i]));
+
+/** Registro municipal de um município prioritário. */
+export const prioritario = (r: Registro) => r.municipio != null && PRIORIDADE.has(chaveMun(r.municipio, r.uf));
+
+/** Ordem para listas: prioritários primeiro (na ordem da lista), depois o resto, sem mudar a ordem original. */
+export const ordemPrioridade = (municipio: string | undefined, uf: string) =>
+  municipio != null ? (PRIORIDADE.get(chaveMun(municipio, uf)) ?? 100) : 200;
 
 // ---------------------------------------------------------------- cálculos
 

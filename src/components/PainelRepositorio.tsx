@@ -8,8 +8,11 @@ import {
   GRUPOS_DOC,
   PUBLICOS,
   REGISTROS,
+  MUNICIPIOS_PRIORITARIOS,
   TERRITORIOS,
   aguardando,
+  ordemPrioridade,
+  prioritario,
   disponivel,
   documento,
   estadoDoc,
@@ -25,6 +28,7 @@ import {
 import { IconeAlerta } from "@/components/Icones";
 
 const A_MAPEAR = "a-mapear";
+const PRIORIDADE = "prioridade";
 
 const COR_ESTADO: Record<Estado, string> = {
   ok: "bg-ok-claro text-ok",
@@ -57,13 +61,15 @@ const dataBr = (iso: string) => iso.split("-").reverse().join("/");
 
 export default function PainelRepositorio({ hojeIso }: { hojeIso: string }) {
   const hoje = useMemo(() => new Date(`${hojeIso}T12:00:00Z`), [hojeIso]);
-  const [aba, setAba] = useState<string>("SP");
-  const [selecionado, setSelecionado] = useState<string | null>("cmdca-sp");
+  const [aba, setAba] = useState<string>(PRIORIDADE);
+  const [selecionado, setSelecionado] = useState<string | null>(null);
   const [docMarcado, setDocMarcado] = useState<string | null>(null);
 
   const doTerritorio = REGISTROS.filter((r) => r.uf === aba);
   const territorio = TERRITORIOS.find((t) => t.uf === aba);
-  const reg = selecionado ? REGISTROS.find((r) => r.id === selecionado && r.uf === aba) : undefined;
+  const reg = selecionado
+    ? REGISTROS.find((r) => r.id === selecionado && (aba === PRIORIDADE ? prioritario(r) : r.uf === aba))
+    : undefined;
   const marcados = new Set(docMarcado ? usosDe(docMarcado).map((u) => u.registro.id) : []);
 
   const irPara = (id: string) => {
@@ -77,6 +83,21 @@ export default function PainelRepositorio({ hojeIso }: { hojeIso: string }) {
     <div className="grid gap-8">
       <section className="grid gap-4">
         <nav aria-label="Territórios" className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setAba(PRIORIDADE);
+              setSelecionado(null);
+            }}
+            aria-pressed={aba === PRIORIDADE}
+            className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
+              aba === PRIORIDADE
+                ? "border-magenta bg-magenta text-white"
+                : "border-magenta bg-superficie text-magenta hover:bg-magenta-claro"
+            }`}
+          >
+            ★ Prioridade <span className="opacity-70">· {MUNICIPIOS_PRIORITARIOS.length} municípios</span>
+          </button>
           {TERRITORIOS.filter((t) => t.mapeado).map((t) => {
             const n = REGISTROS.filter((r) => r.uf === t.uf).length;
             return (
@@ -119,7 +140,9 @@ export default function PainelRepositorio({ hojeIso }: { hojeIso: string }) {
           </p>
         )}
 
-        {aba === A_MAPEAR ? (
+        {aba === PRIORIDADE ? (
+          <Prioridade hoje={hoje} selecionado={selecionado} marcados={marcados} aoEscolher={setSelecionado} />
+        ) : aba === A_MAPEAR ? (
           <AMapear />
         ) : (
           <>
@@ -131,7 +154,8 @@ export default function PainelRepositorio({ hojeIso }: { hojeIso: string }) {
                 </span>
               </p>
             )}
-            {doTerritorio.some((r) => r.dependeDe.length > 0) ? (
+            {/* Organograma só quando há ligação dentro do próprio estado (SC depende do CMDCA/SP, que fica em outra aba). */}
+            {doTerritorio.some((r) => r.dependeDe.some((d) => doTerritorio.some((x) => x.id === d.id))) ? (
               <Organograma
                 key={aba}
                 registros={doTerritorio}
@@ -211,7 +235,14 @@ function Cartao({
       } ${apagado ? "opacity-40" : ""}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-bold text-tinta">{r.sigla}</span>
+        <span className="font-bold text-tinta">
+          {prioritario(r) && (
+            <span title="Município prioritário" className="mr-1 text-magenta">
+              ★
+            </span>
+          )}
+          {r.sigla}
+        </span>
         <span title={ETAPAS[r.etapa].dica} className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${COR_ETAPA[r.etapa]}`}>
           {ETAPAS[r.etapa].nome}
         </span>
@@ -390,12 +421,21 @@ function Organograma({ registros, hoje, selecionado, marcados, aoEscolher }: Pro
 }
 
 function PorMunicipio({ registros, hoje, selecionado, marcados, aoEscolher }: PropsCards) {
-  const municipios = [...new Set(registros.map((r) => r.municipio ?? "Estado"))];
+  const uf = registros[0]?.uf ?? "";
+  // Prioritários primeiro (na ordem da lista da equipe); o sort é estável, então o resto mantém a ordem do código.
+  const municipios = [...new Set(registros.map((r) => r.municipio ?? "Estado"))].sort(
+    (a, b) => ordemPrioridade(a === "Estado" ? undefined : a, uf) - ordemPrioridade(b === "Estado" ? undefined : b, uf),
+  );
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {municipios.map((m) => (
         <section key={m} className="grid content-start gap-3 rounded-2xl bg-fundo p-3">
-          <h3 className="px-1 text-sm font-bold text-azul">{m}</h3>
+          <h3 className="flex items-center justify-between gap-2 px-1 text-sm font-bold text-azul">
+            {m}
+            {ordemPrioridade(m === "Estado" ? undefined : m, uf) < 100 && (
+              <span className="rounded-full bg-magenta-claro px-2 py-0.5 text-[11px] text-magenta">★ Prioridade</span>
+            )}
+          </h3>
           {registros
             .filter((r) => (r.municipio ?? "Estado") === m)
             .map((r) => (
@@ -411,6 +451,66 @@ function PorMunicipio({ registros, hoje, selecionado, marcados, aoEscolher }: Pr
             ))}
         </section>
       ))}
+    </div>
+  );
+}
+
+/** Os municípios que a equipe pediu para priorizar, na ordem da lista, com os que ainda não foram pesquisados. */
+function Prioridade({ hoje, selecionado, marcados, aoEscolher }: Omit<PropsCards, "registros">) {
+  const regs = REGISTROS.filter(prioritario);
+  const mapeados = MUNICIPIOS_PRIORITARIOS.filter((m) => regs.some((r) => r.municipio === m.municipio && r.uf === m.uf));
+  const andando = regs.filter((r) => r.etapa === "ativo" || r.etapa === "protocolado").length;
+  return (
+    <div className="grid gap-4">
+      <p className="text-sm text-suave text-pretty">
+        Registro em conselho priorizado nestes {MUNICIPIOS_PRIORITARIOS.length} municípios.{" "}
+        <strong className="text-tinta">
+          {mapeados.length} mapeados, {MUNICIPIOS_PRIORITARIOS.length - mapeados.length} a mapear
+        </strong>{" "}
+        · {regs.length} registros, {andando} ativos ou protocolados.
+      </p>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {MUNICIPIOS_PRIORITARIOS.map((m) => {
+          const daqui = regs.filter((r) => r.municipio === m.municipio && r.uf === m.uf);
+          const bloqueio = TERRITORIOS.find((t) => t.uf === m.uf)?.bloqueio;
+          return (
+            <section
+              key={`${m.municipio}/${m.uf}`}
+              className={`grid content-start gap-3 rounded-2xl p-3 ${daqui.length ? "bg-fundo" : "border border-dashed border-linha"}`}
+            >
+              <h3 className="flex items-center justify-between gap-2 px-1 text-sm font-bold text-azul">
+                <span>
+                  {m.municipio} <span className="font-normal text-suave">/{m.uf}</span>
+                </span>
+                {!daqui.length && (
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${COR_ETAPA["a-mapear"]}`}>A mapear</span>
+                )}
+              </h3>
+              {daqui.length > 0 && bloqueio && (
+                <p className="px-1 text-xs text-urgente text-pretty" title={bloqueio}>
+                  Antes do protocolo: definir a presença local no estado.
+                </p>
+              )}
+              {daqui.map((r) => (
+                <Cartao
+                  key={r.id}
+                  r={r}
+                  hoje={hoje}
+                  ativo={selecionado === r.id}
+                  marcado={marcados.has(r.id)}
+                  apagado={marcados.size > 0 && !marcados.has(r.id)}
+                  aoEscolher={aoEscolher}
+                />
+              ))}
+              {!daqui.length && (
+                <p className="px-1 text-xs text-suave text-pretty">
+                  Conselhos da criança e do adolescente e da pessoa idosa ainda não pesquisados.
+                </p>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }
