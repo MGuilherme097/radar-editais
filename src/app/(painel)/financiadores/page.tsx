@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import FaixaTitulo from "@/components/FaixaTitulo";
 import { IconeAlerta, IconeExterno } from "@/components/Icones";
-import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
+import { lerAcompanhamento, lerOportunidades, lerPares } from "@/lib/armazenamento";
 import {
   FINANCIADORES,
   SITUACOES,
@@ -30,8 +30,8 @@ const reaisCentavos = (v: number) => v.toLocaleString("pt-BR", { style: "currenc
  */
 export default async function PaginaFinanciadores() {
   await connection();
-  const [todas, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
-  const radar = noRadar(todas, acompanhamento);
+  const [todas, acompanhamento, pares] = await Promise.all([lerOportunidades(), lerAcompanhamento(), lerPares()]);
+  const radar = noRadar(todas, acompanhamento, pares);
   const editaisDe = new Map<string, Oportunidade[]>();
   for (const o of radar) {
     const f = financiadorDe(o.financiador);

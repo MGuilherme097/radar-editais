@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import BotaoOnePage from "@/components/BotaoOnePage";
+import CopiasEdital from "@/components/CopiasEdital";
 import Etiquetas from "@/components/Etiquetas";
 import EtapasProposta from "@/components/EtapasProposta";
 import MatrizAderencia from "@/components/MatrizAderencia";
@@ -11,7 +12,8 @@ import FaixaTitulo from "@/components/FaixaTitulo";
 import { IconeAlerta, IconeExterno } from "@/components/Icones";
 import { TextoFaltam } from "@/components/SeloPrazo";
 import StatusDetalhe from "@/components/StatusDetalhe";
-import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
+import { lerAcompanhamento, lerOportunidades, lerPares } from "@/lib/armazenamento";
+import { marcadosDiferentes, noRadar, outrasFontes } from "@/lib/painelDados";
 import { SITUACOES, financiadorDe, situacaoDe } from "@/lib/financiadores";
 import { localizarNavegador } from "@/lib/navegadorPdf";
 import { dataBr, iniciais, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
@@ -33,7 +35,7 @@ const aConfirmar = <span className="italic text-suave">A confirmar no edital.</s
 export default async function PaginaEdital({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
-  const [oportunidades, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
+  const [oportunidades, acompanhamento, pares] = await Promise.all([lerOportunidades(), lerAcompanhamento(), lerPares()]);
   const achada = oportunidades.find((x) => x.id === decodeURIComponent(id));
   if (!achada) notFound();
   const o = comLugar(achada); // preenche o Local quando a fonte não traz
@@ -41,6 +43,12 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
   const valor = textoValor(o);
   const ficha = financiadorDe(o.financiador);
   const semResumo = !o.objetivo && !o.quemPode;
+  // Cópias em outras fontes (regra automática ou decisão da equipe) e opções para "É cópia de…".
+  const outras = outrasFontes(achada, oportunidades, pares);
+  const jaLigados = new Set([o.id, ...outras.map((c) => c.id)]);
+  const opcoes = noRadar(oportunidades, acompanhamento, pares)
+    .filter((x) => !jaLigados.has(x.id))
+    .map((x) => ({ id: x.id, titulo: x.titulo, fonte: x.fonte, prazo: x.prazo }));
 
   return (
     <>
@@ -172,6 +180,17 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
             <section className={`${caixa} grid gap-3`}>
               <h2 className="text-lg font-bold text-azul">Acompanhamento</h2>
               <StatusDetalhe id={o.id} titulo={o.titulo} inicial={acompanhamento[o.id]} />
+            </section>
+
+            <section className={`${caixa} grid gap-3`}>
+              <h2 className="text-lg font-bold text-azul">Outras fontes deste edital</h2>
+              <CopiasEdital
+                id={o.id}
+                prazo={o.prazo}
+                outras={outras}
+                diferentes={marcadosDiferentes(o, pares)}
+                opcoes={opcoes}
+              />
             </section>
 
             <section className={`${caixa} grid gap-2 text-sm`}>

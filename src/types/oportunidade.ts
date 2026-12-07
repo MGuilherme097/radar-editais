@@ -80,6 +80,24 @@ export type Resumo = Pick<
 /** Chave = id da oportunidade. */
 export type MapaAcompanhamento = Record<string, Acompanhamento>;
 
+/** Decisão da equipe sobre dois editais: são o mesmo (cópia de outra fonte) ou são diferentes. */
+export type ParEdital = {
+  a: string;
+  b: string;
+  mesmo: boolean;
+  em: string;
+  /** Cópia dos dados de cada lado: o que sai do radar por ser cópia some da lista, mas o par continua legível. */
+  tituloA: string;
+  fonteA: string;
+  linkA: string;
+  tituloB: string;
+  fonteB: string;
+  linkB: string;
+};
+
+/** Chave = chavePar(a, b) (lib/radar.ts). */
+export type MapaPares = Record<string, ParEdital>;
+
 /** Cópia da oportunidade no momento do descarte: ela some do portal quando encerra. */
 export type Descarte = {
   oportunidadeId: string;

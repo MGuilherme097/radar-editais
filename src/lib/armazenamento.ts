@@ -9,10 +9,19 @@
 //   radar:descartes       lista   JSON de cada descarte, em ordem de registro
 //   radar:coleta          string  JSON com o resultado da última coleta automática
 //   radar:historico       hash    id -> JSON resumido de todo edital que passou pelo radar (desde 16/11/2026)
+//   radar:pares           hash    chavePar(a, b) -> JSON da decisão da equipe: mesmo edital ou diferentes (desde 07/12/2026)
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { lidoNaFonte } from "@/lib/radar";
-import type { Acompanhamento, Descarte, MapaAcompanhamento, Oportunidade, Resumo } from "@/types/oportunidade";
+import type {
+  Acompanhamento,
+  Descarte,
+  MapaAcompanhamento,
+  MapaPares,
+  Oportunidade,
+  ParEdital,
+  Resumo,
+} from "@/types/oportunidade";
 
 const PASTA = join(process.cwd(), "data");
 
@@ -22,6 +31,7 @@ const CHAVES = {
   descartes: "radar:descartes",
   coleta: "radar:coleta",
   historico: "radar:historico",
+  pares: "radar:pares",
 } as const;
 
 /** Só o que o dashboard usa (o histórico cresce sempre: guardar pouco). */
@@ -102,6 +112,36 @@ export async function lerDescartes(): Promise<Descarte[]> {
   if (!usandoRedis) return lerJson<Descarte[]>("descartes.json", []);
   const [lista] = await redis(["LRANGE", CHAVES.descartes, 0, -1]);
   return (Array.isArray(lista) ? (lista as string[]) : []).map((x) => JSON.parse(x) as Descarte);
+}
+
+/** Decisões da equipe sobre pares de editais (mesmo edital ou diferentes). */
+export async function lerPares(): Promise<MapaPares> {
+  if (!usandoRedis) return lerJson<MapaPares>("pares.json", {});
+  const [plano] = await redis(["HGETALL", CHAVES.pares]);
+  const lista = Array.isArray(plano) ? (plano as string[]) : [];
+  const mapa: MapaPares = {};
+  for (let i = 0; i + 1 < lista.length; i += 2) mapa[lista[i]] = JSON.parse(lista[i + 1]) as ParEdital;
+  return mapa;
+}
+
+export async function gravarPar(chave: string, par: ParEdital): Promise<void> {
+  if (usandoRedis) {
+    await redis(["HSET", CHAVES.pares, chave, JSON.stringify(par)]);
+    return;
+  }
+  await emFila(async () => gravarJson("pares.json", { ...(await lerJson<MapaPares>("pares.json", {})), [chave]: par }));
+}
+
+export async function removerPar(chave: string): Promise<void> {
+  if (usandoRedis) {
+    await redis(["HDEL", CHAVES.pares, chave]);
+    return;
+  }
+  await emFila(async () => {
+    const mapa = await lerJson<MapaPares>("pares.json", {});
+    delete mapa[chave];
+    await gravarJson("pares.json", mapa);
+  });
 }
 
 // ---------- Gravação ----------
