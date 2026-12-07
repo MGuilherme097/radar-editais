@@ -11,6 +11,7 @@ import {
 } from "@/lib/armazenamento";
 import { coletarBH, FONTE_BH } from "@/lib/coletaBH";
 import { coletarDOESP, FONTE_DOESP } from "@/lib/coletaDOESP";
+import { coletarDOMSP, FONTE_DOMSP } from "@/lib/coletaDOMSP";
 import { coletarDOU, FONTE_DOU } from "@/lib/coletaDOU";
 import { coletarPortal, PORTAIS } from "@/lib/coletaNoticias";
 import { excluido, listarAbertosProsas, paraOportunidade, triar, triarTexto } from "@/lib/coletaProsas";
@@ -66,15 +67,24 @@ async function doDOESP(porId: Map<string, Oportunidade>, em: string): Promise<Co
   return { fonte: FONTE_DOESP, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
 }
 
+async function doDOMSP(porId: Map<string, Oportunidade>, em: string): Promise<Colhido> {
+  const r = await coletarDOMSP(new Set(porId.keys()), em);
+  return { fonte: FONTE_DOMSP, vistos: r.lidos, candidatas: r.candidatas, prazos: {} };
+}
+
 type Fonte = { nome: string; rodar: (porId: Map<string, Oportunidade>, em: string) => Promise<Colhido> };
 
-/** Todas as fontes, verificadas em 11/11/2026 e 16/11/2026 (acesso público e permitido); o DOU, em 30/11/2026; o DOE-SP, em 02/12/2026. */
+/**
+ * Todas as fontes, verificadas em 11/11/2026 e 16/11/2026 (acesso público e permitido); o DOU, em 30/11/2026;
+ * o DOE-SP, em 02/12/2026; o Diário Oficial da Cidade de SP, em 07/12/2026.
+ */
 const FONTES: Fonte[] = [
   { nome: "Prosas", rodar: doProsas },
   { nome: FONTE_TRANSFEREGOV, rodar: doTransferegov },
   { nome: FONTE_BH, rodar: doBH },
   { nome: FONTE_DOU, rodar: doDOU },
   { nome: FONTE_DOESP, rodar: doDOESP },
+  { nome: FONTE_DOMSP, rodar: doDOMSP },
   ...PORTAIS.map((p) => ({
     nome: p.nome,
     rodar: async (porId: Map<string, Oportunidade>, em: string): Promise<Colhido> => {

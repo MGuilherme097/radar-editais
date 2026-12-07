@@ -161,8 +161,9 @@ export function prazoDe(texto: string, publicado: string) {
 }
 
 /** Publicação com seleção aberta para OSC/projetos? (exportada para testar com textos salvos). */
-export function eSelecaoAberta(texto: string) {
-  return !ABERTURA_FECHADA.test(texto.slice(0, 700)) && SINAL_ABERTO.test(texto) && PUBLICO_OSC.test(texto);
+export function eSelecaoAberta(texto: string, sinalExtra?: RegExp) {
+  const aberto = SINAL_ABERTO.test(texto) || (sinalExtra?.test(texto) ?? false);
+  return !ABERTURA_FECHADA.test(texto.slice(0, 700)) && aberto && PUBLICO_OSC.test(texto);
 }
 
 // ---------- API ----------
