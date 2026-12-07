@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import BotaoImprimir from "@/components/BotaoImprimir";
 import FaixaTitulo from "@/components/FaixaTitulo";
-import { lerAcompanhamento, lerOportunidades } from "@/lib/armazenamento";
+import { lerAcompanhamento, lerOportunidades, lerPares } from "@/lib/armazenamento";
 import { ESTADOS_ATUACAO } from "@/lib/estadosAtuacao";
 import { noRadar } from "@/lib/painelDados";
 import { lidoNaFonte } from "@/lib/radar";
@@ -15,8 +15,8 @@ import { FORA_DO_PERFIL, LINHAS, PERFIL_INSTITUTO as P, TEMA_LIVRE_EXEMPLOS } fr
  */
 export default async function PaginaPerfil() {
   await connection();
-  const [todas, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
-  const radar = noRadar(todas, acompanhamento);
+  const [todas, acompanhamento, pares] = await Promise.all([lerOportunidades(), lerAcompanhamento(), lerPares()]);
+  const radar = noRadar(todas, acompanhamento, pares);
   const porTema = new Map<string, number>();
   for (const o of radar) porTema.set(o.tema, (porTema.get(o.tema) ?? 0) + 1);
   const analisados = radar.filter(lidoNaFonte).length;

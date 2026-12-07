@@ -1,5 +1,5 @@
 // Regras do radar usadas no navegador e no servidor (sem acesso a disco aqui).
-import type { MapaAcompanhamento, Oportunidade, Status } from "@/types/oportunidade";
+import type { MapaAcompanhamento, MapaPares, Oportunidade, Status } from "@/types/oportunidade";
 
 /** Propostas que o Instituto já decidiu construir: ficam numa seção própria no topo. */
 export const EM_ANDAMENTO: Status[] = ["Em aprovação interna", "Em elaboração", "Submetida", "Aprovada"];
@@ -100,8 +100,8 @@ export const prazoCurto = (o: Oportunidade) => {
 
 /** Ids das notícias de portais (prefixos de PORTAIS em lib/coletaNoticias.ts: manter iguais). */
 const ID_NOTICIA = /^(obs3|abcr|filan|itau|gife|cmdcassa|sempre|cemig|feac|tide|sabin|pbh)-/;
-/** Ids de fontes estruturadas oficiais (Transferegov e Diários Oficiais da União e de SP). */
-const ID_OFICIAL = /^(tgov|dou|doesp)-/;
+/** Ids de fontes estruturadas oficiais (Transferegov e Diários Oficiais da União, do Estado e da Cidade de SP). */
+const ID_OFICIAL = /^(tgov|dou|doesp|domsp)-/;
 
 /** Notícia (ou aviso de diário oficial) sem prazo identificado sai depois disso (quase sempre já encerrou). */
 const DIAS_NOTICIA_SEM_PRAZO = 45;
@@ -112,7 +112,7 @@ export function saiDoRadar(o: Oportunidade, status: Status) {
   if (urgencia(o) === "encerrado") return true;
   // Notícia sem prazo e sem ninguém acompanhando: sai depois de 45 dias.
   const dias = diasAte(o.publicado);
-  return (ID_NOTICIA.test(o.id) || /^(dou|doesp)-/.test(o.id)) && !o.prazo && status === "Nova" && dias != null && dias < -DIAS_NOTICIA_SEM_PRAZO;
+  return (ID_NOTICIA.test(o.id) || /^(dou|doesp|domsp)-/.test(o.id)) && !o.prazo && status === "Nova" && dias != null && dias < -DIAS_NOTICIA_SEM_PRAZO;
 }
 
 // ---------- Duplicatas (o mesmo edital vindo de fontes diferentes) ----------
@@ -131,21 +131,121 @@ function palavras(titulo: string) {
   return { numeros, termos };
 }
 
-/** Mesmo prazo e títulos quase iguais (ex.: "BNDES Periferias em Rede (6º ciclo)" no radar e no Prosas). */
-export function mesmoEdital(a: Oportunidade, b: Oportunidade): boolean {
+// ---------- Identidade do edital (camada 2) ----------
+// O número oficial vale mais que o título: o mesmo edital tem títulos bem diferentes em cada fonte
+// ("Edital de Chamamento Público nº 001/CMDCA-SP/2026" no diário, "Edital Temático FUMCAD 2026" no Prosas).
+
+/** "001/CMDCA-SP/2026", "7/SME/2026", "02/2026/SMC/ALDIRBLANC/CICLO2": número + partes separadas por barra. */
+const NUMERO_EDITAL = /\b(\d{1,4})((?:\s?\/\s?[A-Za-zÀ-ú0-9][\w.\-À-ú]*){2,5})/g;
+/** Logo antes do número tem de falar do edital (e não de um termo de colaboração ou contrato citado). */
+const CONTEXTO_EDITAL = /(edital|chamamento|chamada|sele[çc][ãa]o)[^.;]{0,45}$/i;
+const CONTEXTO_OUTRO = /(termo de (colabora|fomento)|\bTC\b|\bTF\b|contrato|conv[êe]nio|portaria|lei|decreto|resolu[çc][ãa]o)[^.;]{0,15}$/i;
+/** Processo SEI da Prefeitura de SP: "6074.2025/0005115-0". */
+const PROCESSO_SEI = /\b(\d{4}\.\d{4}\/\d{7}-\d)\b/g;
+
+const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** Chaves que identificam o edital ("ed:1/cmdcasp/2026", "sei:6074.2025/0005115-0"). Só título e começo do texto. */
+export function identidades(o: Pick<Oportunidade, "titulo" | "objetivo">): string[] {
+  const texto = `${o.titulo} · ${(o.objetivo ?? "").slice(0, 400)}`;
+  const chaves = new Set<string>();
+  for (const m of texto.matchAll(NUMERO_EDITAL)) {
+    const antes = texto.slice(Math.max(0, m.index - 60), m.index);
+    if (!CONTEXTO_EDITAL.test(antes) || CONTEXTO_OUTRO.test(antes)) continue;
+    const partes = m[2].split("/").map((p) => semAcento(p).replace(/[^a-z0-9]/g, "")).filter(Boolean);
+    const ano = partes.find((p) => /^(19|20)\d\d$/.test(p));
+    const siglas = partes.filter((p) => p !== ano && /[a-z]/.test(p));
+    // Sem ano ou sem sigla do órgão ("nº 002/2026") há muitos iguais em municípios diferentes: não identifica.
+    if (!ano || !siglas.length) continue;
+    chaves.add(`ed:${Number(m[1])}/${siglas.join("")}/${ano}`);
+  }
+  for (const m of texto.matchAll(PROCESSO_SEI)) chaves.add(`sei:${m[1]}`);
+  return [...chaves];
+}
+
+// Cache por objeto: duplicadas() compara todos os pares (o dashboard passa centenas de editais).
+const cacheIdent = new WeakMap<object, string[]>();
+const cachePalavras = new WeakMap<object, ReturnType<typeof palavras>>();
+const identDe = (o: Oportunidade) => cacheIdent.get(o) ?? (cacheIdent.set(o, identidades(o)), cacheIdent.get(o)!);
+const palavrasDe = (o: Oportunidade) =>
+  cachePalavras.get(o) ?? (cachePalavras.set(o, palavras(o.titulo)), cachePalavras.get(o)!);
+
+// ---------- Decisões da equipe (camada 4) ----------
+
+/** Chave do par, igual nos dois sentidos. */
+export const chavePar = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+/** Semelhança dos títulos (0 a 1) e quantas palavras em comum. */
+function semelhanca(a: Oportunidade, b: Oportunidade) {
+  const pa = palavrasDe(a);
+  const pb = palavrasDe(b);
+  const comuns = [...pa.termos].filter((p) => pb.termos.has(p)).length;
+  const menor = Math.min(pa.termos.size, pb.termos.size);
+  const numerosBatem = !(pa.numeros.size && pb.numeros.size && ![...pa.numeros].every((n) => pb.numeros.has(n)));
+  return { comuns, razao: menor ? comuns / menor : 0, numerosBatem };
+}
+
+/**
+ * Mesmo edital? Em ordem: decisão da equipe > identidade (número do edital ou processo) > mesmo link >
+ * mesmo prazo e títulos quase iguais (ex.: "BNDES Periferias em Rede (6º ciclo)" no radar e no Prosas).
+ */
+export function mesmoEdital(a: Oportunidade, b: Oportunidade, pares: MapaPares = {}): boolean {
   if (a.id === b.id) return false;
+  const decisao = pares[chavePar(a.id, b.id)];
+  if (decisao) return decisao.mesmo;
+  const ia = identDe(a);
+  const ib = identDe(b);
+  if (ia.some((k) => ib.includes(k))) return true;
+  // Os dois têm número de edital e nenhum bate: são editais diferentes, por mais parecido que seja o título.
+  const editaisA = ia.filter((k) => k.startsWith("ed:"));
+  const editaisB = ib.filter((k) => k.startsWith("ed:"));
+  if (editaisA.length && editaisB.length) return false;
   // Duas notícias (ou notícia e cadastro) apontando para a mesma página de edital.
   if (a.link && a.link === b.link && !/^https?:\/\/[^/]+\/?$/.test(a.link) && !/transferegov/.test(a.link)) return true;
   if ((a.prazo ?? "").slice(0, 10) !== (b.prazo ?? "").slice(0, 10)) return false;
   // Duas entradas da mesma fonte são editais distintos para ela (ex.: dois fomentos com o mesmo nome).
   if (/prosas/i.test(a.fonte) && /prosas/i.test(b.fonte)) return false;
-  const pa = palavras(a.titulo);
-  const pb = palavras(b.titulo);
   // "Lote 1" x "Lote 2", "6º ciclo" x "7º ciclo": números diferentes = editais diferentes.
-  if (pa.numeros.size && pb.numeros.size && ![...pa.numeros].every((n) => pb.numeros.has(n))) return false;
-  const comuns = [...pa.termos].filter((p) => pb.termos.has(p)).length;
-  const menor = Math.min(pa.termos.size, pb.termos.size);
-  return comuns >= 3 && comuns / menor >= 0.8 && (a.prazo != null || comuns / menor === 1);
+  const s = semelhanca(a, b);
+  if (!s.numerosBatem) return false;
+  return s.comuns >= 3 && s.razao >= 0.8 && (a.prazo != null || s.razao === 1);
+}
+
+export type PossivelCopia = { a: Oportunidade; b: Oportunidade; motivo: string };
+
+/**
+ * Pares parecidos que a regra automática não juntou, para a equipe decidir com um clique.
+ * Ficam de fora os já decididos e os que têm números de edital diferentes.
+ */
+export function possiveisCopias(lista: Oportunidade[], pares: MapaPares = {}, max = 12): PossivelCopia[] {
+  const achados: (PossivelCopia & { peso: number })[] = [];
+  for (let i = 0; i < lista.length; i++) {
+    for (let j = i + 1; j < lista.length; j++) {
+      const a = lista[i];
+      const b = lista[j];
+      // Mesma fonte: títulos padronizados que só mudam a cidade ("Chancela de Projetos - CMDPI Barrocas" x
+      // "... Teofilândia") não são cópia; repetição dentro de uma fonte é defeito da fonte, corrigido no coletor.
+      if (a.fonte === b.fonte || pares[chavePar(a.id, b.id)] || mesmoEdital(a, b, pares)) continue;
+      const editaisA = identDe(a).filter((k) => k.startsWith("ed:"));
+      const editaisB = identDe(b).filter((k) => k.startsWith("ed:"));
+      if (editaisA.length && editaisB.length) continue;
+      const s = semelhanca(a, b);
+      if (!s.numerosBatem) continue;
+      const mesmoPrazo = a.prazo != null && a.prazo.slice(0, 10) === (b.prazo ?? "").slice(0, 10);
+      const mesmoFinanciador = a.financiador && semAcento(a.financiador) === semAcento(b.financiador ?? "");
+      let motivo = "";
+      if (mesmoPrazo && s.comuns >= 3 && s.razao >= 0.6) motivo = "títulos parecidos e mesmo prazo";
+      // Prazo diferente (ou ausente numa das fontes): só com título bem parecido.
+      else if (!mesmoPrazo && s.comuns >= 3 && s.razao >= 0.75) motivo = "títulos bem parecidos, prazos diferentes";
+      else if (mesmoPrazo && s.comuns >= 2 && s.razao >= 0.4) motivo = "mesmo prazo e títulos com palavras em comum";
+      else if (mesmoPrazo && mesmoFinanciador) motivo = "mesmo financiador e mesmo prazo";
+      if (motivo) achados.push({ a, b, motivo, peso: s.razao + (mesmoPrazo ? 0.5 : 0) + (mesmoFinanciador ? 0.3 : 0) });
+    }
+  }
+  return achados
+    .sort((x, y) => y.peso - x.peso)
+    .slice(0, max)
+    .map(({ a, b, motivo }) => ({ a, b, motivo }));
 }
 
 /** Qual das duas cópias fica: a que a equipe já acompanha, depois a cadastrada à mão, depois a mais antiga. */
@@ -156,13 +256,14 @@ function peso(o: Oportunidade, acomp: MapaAcompanhamento) {
 }
 
 /** Ids que são cópia de outra oportunidade da lista (e podem sair). */
-export function duplicadas(lista: Oportunidade[], acomp: MapaAcompanhamento): Set<string> {
+export function duplicadas(lista: Oportunidade[], acomp: MapaAcompanhamento, pares: MapaPares = {}): Set<string> {
   const sair = new Set<string>();
   for (let i = 0; i < lista.length; i++) {
     for (let j = i + 1; j < lista.length; j++) {
       const a = lista[i];
       const b = lista[j];
-      if (sair.has(a.id) || sair.has(b.id) || (acomp[a.id] && acomp[b.id]) || !mesmoEdital(a, b)) continue;
+      // Os dois já acompanhados pela equipe: nenhum some sozinho (perderia status, matriz ou cronograma).
+      if (sair.has(a.id) || sair.has(b.id) || (acomp[a.id] && acomp[b.id]) || !mesmoEdital(a, b, pares)) continue;
       const pa = peso(a, acomp);
       const pb = peso(b, acomp);
       sair.add(pb > pa ? a.id : b.id); // empate: fica a que entrou primeiro

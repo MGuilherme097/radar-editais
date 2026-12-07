@@ -4,6 +4,7 @@ import {
   gravarColeta,
   lerAcompanhamento,
   lerOportunidades,
+  lerPares,
   lerUltimaColeta,
   registrarFalhaColeta,
   type ContagemFonte,
@@ -97,10 +98,11 @@ const FONTES: Fonte[] = [
 export async function executarColeta({ simular = false } = {}): Promise<ResultadoColeta> {
   const em = new Date().toISOString();
   try {
-    const [atuais, acompanhamento, anterior] = await Promise.all([
+    const [atuais, acompanhamento, anterior, pares] = await Promise.all([
       lerOportunidades(),
       lerAcompanhamento(),
       lerUltimaColeta().catch(() => null),
+      lerPares().catch(() => ({})),
     ]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
 
@@ -151,9 +153,9 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
         .map((o) => o.id),
     );
 
-    // O mesmo edital por duas fontes: fica uma cópia só.
+    // O mesmo edital por duas fontes: fica uma cópia só (número do edital, link, título e decisões da equipe).
     const ficam = atuais.filter((o) => !remover.has(o.id)).map((o) => (ajustes[o.id] ? { ...o, ...ajustes[o.id] } : o));
-    const copias = duplicadas([...ficam, ...novas], acompanhamento);
+    const copias = duplicadas([...ficam, ...novas], acompanhamento, pares);
     for (const id of copias) if (porId.has(id)) remover.add(id);
     const entram = novas.filter((o) => !copias.has(o.id));
 

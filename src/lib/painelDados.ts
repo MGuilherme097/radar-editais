@@ -1,25 +1,67 @@
 // Contas do dashboard e regra única de "o que aparece no radar". Só servidor (usa a tabela de municípios).
-import { lerAcompanhamento, lerDescartes, lerHistorico, lerOportunidades, lerUltimaColeta } from "@/lib/armazenamento";
-import { diasAte, duplicadas, saiDoRadar, statusDe } from "@/lib/radar";
+import { lerAcompanhamento, lerDescartes, lerHistorico, lerOportunidades, lerPares, lerUltimaColeta } from "@/lib/armazenamento";
+import { chavePar, diasAte, duplicadas, mesmoEdital, saiDoRadar, statusDe } from "@/lib/radar";
 import { comLugar, foraDoTerritorio, lugarDe } from "@/lib/territorio";
 import { ESTADOS_ATUACAO } from "@/lib/estadosAtuacao";
 import {
   STATUS,
   type Descarte,
   type MapaAcompanhamento,
+  type MapaPares,
   type Oportunidade,
   type Resumo,
   type Status,
 } from "@/types/oportunidade";
 
-/** O que aparece hoje na Central de editais: aberto, no território e sem cópias. */
-export function noRadar(todas: Oportunidade[], acomp: MapaAcompanhamento) {
-  const abertas = todas.filter((o) => {
+/** Abertos e no território (antes de tirar as cópias). */
+function abertasNoTerritorio(todas: Oportunidade[], acomp: MapaAcompanhamento) {
+  return todas.filter((o) => {
     const st = statusDe(acomp, o.id);
     return !saiDoRadar(o, st) && !(st === "Nova" && foraDoTerritorio(o));
   });
-  const copias = duplicadas(abertas, acomp);
+}
+
+/** O que aparece hoje na Central de editais: aberto, no território e sem cópias (regras + decisões da equipe). */
+export function noRadar(todas: Oportunidade[], acomp: MapaAcompanhamento, pares: MapaPares = {}) {
+  const abertas = abertasNoTerritorio(todas, acomp);
+  const copias = duplicadas(abertas, acomp, pares);
   return abertas.filter((o) => !copias.has(o.id)).map(comLugar);
+}
+
+/** Outra fonte do mesmo edital, mostrada na página dele. */
+export type OutraFonte = {
+  id: string;
+  titulo: string;
+  fonte: string;
+  link: string;
+  /** "equipe" = a equipe confirmou; "regra" = juntado automaticamente (número do edital, link ou título). */
+  por: "equipe" | "regra";
+};
+
+/**
+ * Cópias de um edital: as que ainda estão na lista (juntadas pela regra ou pela equipe) e as confirmadas pela
+ * equipe que já saíram da lista (o par guarda título, fonte e link).
+ */
+export function outrasFontes(o: Oportunidade, todas: Oportunidade[], pares: MapaPares): OutraFonte[] {
+  const saida = new Map<string, OutraFonte>();
+  for (const x of todas) {
+    if (x.id === o.id || !mesmoEdital(o, x, pares)) continue;
+    const decidido = pares[chavePar(o.id, x.id)]?.mesmo;
+    saida.set(x.id, { id: x.id, titulo: x.titulo, fonte: x.fonte, link: x.link, por: decidido ? "equipe" : "regra" });
+  }
+  for (const p of Object.values(pares)) {
+    if (!p.mesmo || (p.a !== o.id && p.b !== o.id)) continue;
+    const outro = p.a === o.id ? { id: p.b, titulo: p.tituloB, fonte: p.fonteB, link: p.linkB } : { id: p.a, titulo: p.tituloA, fonte: p.fonteA, link: p.linkA };
+    saida.set(outro.id, { ...outro, por: "equipe" });
+  }
+  return [...saida.values()];
+}
+
+/** Editais diferentes que a equipe marcou como "não é cópia" deste. */
+export function marcadosDiferentes(o: Oportunidade, pares: MapaPares) {
+  return Object.values(pares)
+    .filter((p) => !p.mesmo && (p.a === o.id || p.b === o.id))
+    .map((p) => (p.a === o.id ? { id: p.b, titulo: p.tituloB, fonte: p.fonteB } : { id: p.a, titulo: p.tituloA, fonte: p.fonteA }));
 }
 
 export type Barra = { rotulo: string; valor: number };
@@ -69,8 +111,9 @@ export function dadosDashboard(
   historico: Resumo[],
   descartes: Descarte[],
   acomp: MapaAcompanhamento,
+  pares: MapaPares = {},
 ) {
-  const abertas = noRadar(todas, acomp);
+  const abertas = noRadar(todas, acomp, pares);
 
   // Universo de prospectados: histórico + lista atual + cópias guardadas nos descartes.
   const porId = new Map<string, Resumo>();
@@ -88,7 +131,7 @@ export function dadosDashboard(
     ({ ...r, inscricoesContinuas: false, objetivo: "", quemPode: "", contrapartida: "", pontosAtencao: [],
       proximoPasso: "", fonteResumo: "", motivoTriagem: "", excecaoPorte: null }) as Oportunidade;
   const candidatos = [...porId.values()].filter((r) => statusDe(acomp, r.id) !== "Nova" || !foraDoTerritorio(r));
-  const copias = duplicadas(candidatos.map(comoOportunidade), acomp);
+  const copias = duplicadas(candidatos.map(comoOportunidade), acomp, pares);
   const prospectados = candidatos.filter((r) => !copias.has(r.id));
 
   // Status: vale o acompanhamento da equipe, mesmo de editais que já não estão em lista nenhuma.
@@ -164,12 +207,13 @@ export function dadosDashboard(
 
 /** Lê tudo do armazenamento e calcula o dashboard (usado pelas três telas do Dashboard). */
 export async function carregarDashboard() {
-  const [todas, historico, descartes, acomp, coleta] = await Promise.all([
+  const [todas, historico, descartes, acomp, coleta, pares] = await Promise.all([
     lerOportunidades(),
     lerHistorico(),
     lerDescartes(),
     lerAcompanhamento(),
     lerUltimaColeta(),
+    lerPares(),
   ]);
-  return { ...dadosDashboard(todas, historico, descartes, acomp), coleta };
+  return { ...dadosDashboard(todas, historico, descartes, acomp, pares), coleta };
 }
