@@ -10,7 +10,8 @@ import { motivoForaDoPerfil, triarPeloPerfil, type Triagem } from "./perfil.ts";
 
 const TOKEN_URL = "https://prosas.com.br/auth/oauth2/token";
 const LISTA_URL =
-  "https://prosas.com.br/selecao/api/v2/third_party/oportunidades/inscricoes_abertas?include=area_interesses,incentivador";
+  // sort=id: sem ordem fixa a API embaralha as páginas, repete editais e pula outros (07/12/2026: 3 repetidos e 3 perdidos em 493).
+  "https://prosas.com.br/selecao/api/v2/third_party/oportunidades/inscricoes_abertas?include=area_interesses,incentivador&sort=id";
 
 type ItemProsas = {
   id: string;
@@ -53,6 +54,7 @@ async function obterToken(clientId: string) {
 export async function listarAbertosProsas(clientId: string): Promise<EditalProsas[]> {
   const token = await obterToken(clientId);
   const editais: EditalProsas[] = [];
+  const vistos = new Set<string>();
   let pagina = 1;
   let ultima = 1;
   do {
@@ -65,7 +67,8 @@ export async function listarAbertosProsas(clientId: string): Promise<EditalProsa
     ultima = Math.min(Number(j.links?.last ?? 1) || 1, 20); // trava de segurança
     for (const item of j.data ?? []) {
       const a = item.attributes;
-      if (!a.nome) continue;
+      if (!a.nome || vistos.has(String(item.id))) continue;
+      vistos.add(String(item.id));
       editais.push({
         id: String(item.id),
         titulo: a.nome.replace(/\s+/g, " ").trim(),
