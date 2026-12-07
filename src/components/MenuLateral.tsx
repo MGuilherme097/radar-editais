@@ -19,8 +19,8 @@ export default function MenuLateral() {
   return (
     <nav
       aria-label="Menu principal"
-      // Fixo na rolagem: no computador, coluna grudada abaixo do topo; no celular, faixa grudada abaixo do topo.
-      className="sticky top-14 z-10 flex print:hidden shrink-0 gap-1 border-linha bg-superficie max-md:border-b max-md:px-1 md:h-[calc(100dvh-3.5rem)] md:w-24 md:flex-col md:self-start md:border-r md:py-4"
+      // No computador, coluna grudada abaixo do topo; no celular, barra fixa no rodapé (ao alcance do polegar).
+      className="z-10 flex print:hidden shrink-0 gap-1 border-linha bg-superficie max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:border-t max-md:px-1 max-md:pb-[env(safe-area-inset-bottom)] max-md:shadow-[0_-2px_8px_rgba(0,0,0,0.06)] md:sticky md:top-14 md:h-[calc(100dvh-3.5rem)] md:w-24 md:flex-col md:self-start md:border-r md:py-4"
     >
       {ITENS.map(({ href, rotulo, Icone, ativo }) => {
         const marcado = ativo(caminho);
