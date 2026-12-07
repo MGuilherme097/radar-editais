@@ -115,8 +115,11 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
 
     const prazos: Prazos = Object.assign({}, ...colhidos.map((c) => c.prazos));
     // Só os estados onde o Instituto atua (ESTADOS_ATUACAO), nacionais e os de local não identificado.
+    // Trava geral: o mesmo id duas vezes na mesma coleta (página repetida de uma API) entra uma vez só.
+    const idsDaColeta = new Set<string>();
     const novas = colhidos
       .flatMap((c) => c.candidatas)
+      .filter((o) => !idsDaColeta.has(o.id) && !!idsDaColeta.add(o.id))
       .filter((o) => !foraDoTerritorio(o))
       .map((o) => ({ ...o, local: comLugar(o).local })); // preenche o Local quando a fonte não traz
 
