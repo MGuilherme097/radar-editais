@@ -4,7 +4,9 @@ import {
   gravarColeta,
   lerAcompanhamento,
   lerOportunidades,
+  lerUltimaColeta,
   registrarFalhaColeta,
+  type ContagemFonte,
   type InfoColeta,
 } from "@/lib/armazenamento";
 import { coletarBH, FONTE_BH } from "@/lib/coletaBH";
@@ -85,7 +87,11 @@ const FONTES: Fonte[] = [
 export async function executarColeta({ simular = false } = {}): Promise<ResultadoColeta> {
   const em = new Date().toISOString();
   try {
-    const [atuais, acompanhamento] = await Promise.all([lerOportunidades(), lerAcompanhamento()]);
+    const [atuais, acompanhamento, anterior] = await Promise.all([
+      lerOportunidades(),
+      lerAcompanhamento(),
+      lerUltimaColeta().catch(() => null),
+    ]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
 
     const resultados = await Promise.allSettled(FONTES.map((f) => f.rodar(porId, em)));
@@ -138,6 +144,25 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
     for (const id of copias) if (porId.has(id)) remover.add(id);
     const entram = novas.filter((o) => !copias.has(o.id));
 
+    // Contagem por fonte, para notar quando uma fonte para de trazer editais (ex.: atraso do INLABS).
+    const idsAprovados = new Set(novas.map((o) => o.id));
+    const idsEntram = new Set(entram.map((o) => o.id));
+    const contar = (ids: Set<string>, c: Colhido) => c.candidatas.filter((o) => ids.has(o.id)).length;
+    const semLeituraAntes = new Map((anterior?.porFonte ?? []).map((f) => [f.fonte, f.semLeitura]));
+    const porFonte: ContagemFonte[] = FONTES.map((f, i) => {
+      const r = resultados[i];
+      const c = r.status === "fulfilled" ? r.value : null;
+      const lidos = c?.vistos ?? 0;
+      return {
+        fonte: f.nome,
+        lidos,
+        aprovados: c ? contar(idsAprovados, c) : 0,
+        novos: c ? contar(idsEntram, c) : 0,
+        ...(c ? {} : { falhou: true }),
+        semLeitura: c && lidos > 0 ? 0 : (semLeituraAntes.get(f.nome) ?? 0) + 1,
+      };
+    });
+
     const info: InfoColeta = {
       em,
       abertos: colhidos.reduce((s, c) => s + c.vistos, 0),
@@ -145,6 +170,7 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
       novos: entram.length,
       removidos: remover.size,
       ...(falhas.length ? { falhas } : {}),
+      porFonte,
     };
     if (!simular) await gravarColeta(entram, ajustes, info, remover);
     return { ...info, titulosNovos: entram.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };

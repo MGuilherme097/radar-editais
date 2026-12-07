@@ -129,7 +129,22 @@ export type InfoColeta = {
   removidos?: number;
   /** Fontes que falharam numa busca que, no geral, deu certo. */
   falhas?: string[];
+  /** Contagem de cada fonte nesta coleta (desde 07/12/2026). */
+  porFonte?: ContagemFonte[];
   erro?: string;
+};
+
+export type ContagemFonte = {
+  fonte: string;
+  /** Editais abertos lidos na fonte. */
+  lidos: number;
+  /** Passaram na triagem do perfil e do território. */
+  aprovados: number;
+  /** Entraram no radar (sem as cópias de outra fonte). */
+  novos: number;
+  falhou?: boolean;
+  /** Coletas seguidas, contando esta, em que a fonte falhou ou não leu nada (0 = leu algo). */
+  semLeitura: number;
 };
 
 /**
