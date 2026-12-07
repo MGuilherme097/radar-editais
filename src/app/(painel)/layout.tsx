@@ -32,7 +32,8 @@ export default function LayoutPainel({ children }: { children: ReactNode }) {
       </header>
       <div className="flex flex-1 max-md:flex-col">
         <MenuLateral />
-        <div className="min-w-0 flex-1">{children}</div>
+        {/* No celular, folga embaixo para o conteúdo não ficar atrás do menu do rodapé. */}
+        <div className="min-w-0 flex-1 max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))] print:pb-0">{children}</div>
       </div>
     </>
   );
