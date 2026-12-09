@@ -137,6 +137,8 @@ function palavras(titulo: string) {
 
 /** "001/CMDCA-SP/2026", "7/SME/2026", "02/2026/SMC/ALDIRBLANC/CICLO2": número + partes separadas por barra. */
 const NUMERO_EDITAL = /\b(\d{1,4})((?:\s?\/\s?[A-Za-zÀ-ú0-9][\w.\-À-ú]*){2,5})/g;
+/** "nº 2/2026", "02/2026": só número e ano, sem sigla do órgão. */
+const NUMERO_EDITAL_CURTO = /\b(\d{1,4})\s?\/\s?((?:19|20)\d\d)\b(?!\s?\/)/g;
 /** Logo antes do número tem de falar do edital (e não de um termo de colaboração ou contrato citado). */
 const CONTEXTO_EDITAL = /(edital|chamamento|chamada|sele[çc][ãa]o)[^.;]{0,45}$/i;
 const CONTEXTO_OUTRO = /(termo de (colabora|fomento)|\bTC\b|\bTF\b|contrato|conv[êe]nio|portaria|lei|decreto|resolu[çc][ãa]o)[^.;]{0,15}$/i;
@@ -163,10 +165,27 @@ export function identidades(o: Pick<Oportunidade, "titulo" | "objetivo">): strin
   return [...chaves];
 }
 
+/**
+ * Números de edital sem sigla ("2/2026"). Não identificam o edital sozinhos (vários municípios têm o seu
+ * "Chamamento 2/2026"), mas com o mesmo local são indício para "Possíveis cópias".
+ */
+function numerosCurtos(o: Pick<Oportunidade, "titulo" | "objetivo">): Set<string> {
+  const texto = `${o.titulo} · ${(o.objetivo ?? "").slice(0, 400)}`;
+  const curtos = new Set<string>();
+  for (const m of texto.matchAll(NUMERO_EDITAL_CURTO)) {
+    const antes = texto.slice(Math.max(0, m.index - 60), m.index);
+    if (CONTEXTO_EDITAL.test(antes) && !CONTEXTO_OUTRO.test(antes)) curtos.add(`${Number(m[1])}/${m[2]}`);
+  }
+  return curtos;
+}
+
 // Cache por objeto: duplicadas() compara todos os pares (o dashboard passa centenas de editais).
 const cacheIdent = new WeakMap<object, string[]>();
 const cachePalavras = new WeakMap<object, ReturnType<typeof palavras>>();
 const identDe = (o: Oportunidade) => cacheIdent.get(o) ?? (cacheIdent.set(o, identidades(o)), cacheIdent.get(o)!);
+const cacheCurtos = new WeakMap<object, Set<string>>();
+const curtosDe = (o: Oportunidade) =>
+  cacheCurtos.get(o) ?? (cacheCurtos.set(o, numerosCurtos(o)), cacheCurtos.get(o)!);
 const palavrasDe = (o: Oportunidade) =>
   cachePalavras.get(o) ?? (cachePalavras.set(o, palavras(o.titulo)), cachePalavras.get(o)!);
 
@@ -176,12 +195,16 @@ const palavrasDe = (o: Oportunidade) =>
 export const chavePar = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** Semelhança dos títulos (0 a 1) e quantas palavras em comum. */
-function semelhanca(a: Oportunidade, b: Oportunidade) {
+function semelhanca(a: Oportunidade, b: Oportunidade, zerosIguais = false) {
   const pa = palavrasDe(a);
   const pb = palavrasDe(b);
   const comuns = [...pa.termos].filter((p) => pb.termos.has(p)).length;
   const menor = Math.min(pa.termos.size, pb.termos.size);
-  const numerosBatem = !(pa.numeros.size && pb.numeros.size && ![...pa.numeros].every((n) => pb.numeros.has(n)));
+  // Nos avisos, "02" e "2" são o mesmo número; na junção automática a comparação segue literal.
+  const num = (s: Set<string>) => (zerosIguais ? new Set([...s].map((n) => String(Number(n)))) : s);
+  const na = num(pa.numeros);
+  const nb = num(pb.numeros);
+  const numerosBatem = !(na.size && nb.size && ![...na].every((n) => nb.has(n)));
   return { comuns, razao: menor ? comuns / menor : 0, numerosBatem };
 }
 
@@ -216,6 +239,7 @@ export type PossivelCopia = { a: Oportunidade; b: Oportunidade; motivo: string }
 /**
  * Pares parecidos que a regra automática não juntou, para a equipe decidir com um clique.
  * Ficam de fora os já decididos e os que têm números de edital diferentes.
+ * Princípio: na dúvida, avisa (quem decide é a equipe); só a junção automática é rígida.
  */
 export function possiveisCopias(lista: Oportunidade[], pares: MapaPares = {}, max = 12): PossivelCopia[] {
   const achados: (PossivelCopia & { peso: number })[] = [];
@@ -223,13 +247,22 @@ export function possiveisCopias(lista: Oportunidade[], pares: MapaPares = {}, ma
     for (let j = i + 1; j < lista.length; j++) {
       const a = lista[i];
       const b = lista[j];
+      if (pares[chavePar(a.id, b.id)] || mesmoEdital(a, b, pares)) continue;
+      // Mesmo número de edital sem sigla ("2/2026") e mesmo local: indício forte, vale até dentro da mesma fonte.
+      const local = semAcento(a.local ?? "").trim();
+      const mesmoLocal = local !== "" && local === semAcento(b.local ?? "").trim();
+      const numero = mesmoLocal ? [...curtosDe(a)].find((n) => curtosDe(b).has(n)) : undefined;
+      if (numero) {
+        achados.push({ a, b, motivo: `mesmo nº de edital (${numero}) e mesmo local`, peso: 2 });
+        continue;
+      }
       // Mesma fonte: títulos padronizados que só mudam a cidade ("Chancela de Projetos - CMDPI Barrocas" x
       // "... Teofilândia") não são cópia; repetição dentro de uma fonte é defeito da fonte, corrigido no coletor.
-      if (a.fonte === b.fonte || pares[chavePar(a.id, b.id)] || mesmoEdital(a, b, pares)) continue;
+      if (a.fonte === b.fonte) continue;
       const editaisA = identDe(a).filter((k) => k.startsWith("ed:"));
       const editaisB = identDe(b).filter((k) => k.startsWith("ed:"));
       if (editaisA.length && editaisB.length) continue;
-      const s = semelhanca(a, b);
+      const s = semelhanca(a, b, true);
       if (!s.numerosBatem) continue;
       const mesmoPrazo = a.prazo != null && a.prazo.slice(0, 10) === (b.prazo ?? "").slice(0, 10);
       const mesmoFinanciador = a.financiador && semAcento(a.financiador) === semAcento(b.financiador ?? "");
