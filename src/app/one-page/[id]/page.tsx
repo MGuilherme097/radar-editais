@@ -160,7 +160,8 @@ export default async function OnePage({ params, searchParams }: Props) {
   const estilo = { "--acento": cor.forte, "--acento-claro": cor.claro } as CSSProperties;
 
   return (
-    <div className={`${plexSans.variable} ${plexSerif.variable} min-h-full bg-[#e6e8ef] print:bg-white`}>
+    // data-tema="claro": o one page é um documento A4, sai sempre claro mesmo no modo escuro.
+    <div data-tema="claro" className={`${plexSans.variable} ${plexSerif.variable} min-h-full bg-[#e6e8ef] print:bg-white`}>
       {/* Barra só de tela: some na impressão e no PDF */}
       <div className="mx-auto flex w-[210mm] max-w-full items-center justify-between py-4 text-sm print:hidden">
         <Link href={`/editais/${o.id}`} className="font-semibold text-azul">
