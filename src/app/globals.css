@@ -50,3 +50,27 @@ body {
 dialog::backdrop {
   background: rgb(8 12 40 / 0.55);
 }
+
+/* Cards da Central de editais surgem ao entrar na tela durante a rolagem.
+   Só CSS (scroll-driven animations): onde o navegador não suporta, o card aparece normal.
+   A animação fica num invólucro para não brigar com o "levantar" do card no hover. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .surge-ao-rolar {
+      animation: surgir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
