@@ -6,6 +6,7 @@ import BotaoOnePage from "@/components/BotaoOnePage";
 import CopiasEdital from "@/components/CopiasEdital";
 import Etiquetas from "@/components/Etiquetas";
 import EtapasProposta from "@/components/EtapasProposta";
+import FolhasMarca from "@/components/FolhasMarca";
 import MatrizAderencia from "@/components/MatrizAderencia";
 import SeloAderencia from "@/components/SeloAderencia";
 import { IconeAlerta, IconeExterno } from "@/components/Icones";
@@ -18,7 +19,7 @@ import { localizarNavegador } from "@/lib/navegadorPdf";
 import { dataBr, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
 import { comLugar } from "@/lib/territorio";
 
-const caixa = "rounded-2xl border border-linha bg-superficie p-6";
+const caixa = "rounded-folha border border-linha bg-superficie p-6";
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -51,12 +52,9 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      {/* Cabeçalho: faixa azul com o título (uma vez só) e o cartão-resumo sobreposto a ela. */}
-      <header className="relative overflow-hidden bg-azul">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_-20%,rgb(177_25_124/0.45),transparent_55%)]"
-        />
+      {/* Cabeçalho: faixa da marca com o título (uma vez só) e o cartão-resumo sobreposto a ela. */}
+      <header className="relative overflow-hidden bg-marca">
+        <FolhasMarca />
         <div className="relative mx-auto grid max-w-7xl gap-3 px-4 pb-16 pt-5 md:px-8">
           <Link
             href="/"
@@ -66,20 +64,20 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
           </Link>
           <div className="grid gap-1.5">
             {o.financiador && (
-              <p className="text-xs font-bold uppercase tracking-widest text-magenta-claro">{o.financiador}</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-ciano">{o.financiador}</p>
             )}
             <h1 className="max-w-4xl text-2xl font-bold leading-tight text-white text-balance md:text-3xl">
               {o.titulo}
             </h1>
           </div>
         </div>
-        <div className="relative h-1 bg-magenta" />
+        <div className="relative h-[3px] bg-folha" />
       </header>
 
       <main className="mx-auto grid max-w-7xl gap-5 px-4 pb-6 md:px-8">
         <section
           aria-label="Resumo do edital"
-          className="relative -mt-11 grid gap-5 rounded-2xl border border-linha bg-superficie p-5 shadow-md md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-8 md:p-6"
+          className="relative -mt-11 grid gap-5 rounded-folha border border-linha bg-superficie p-5 shadow-md md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-8 md:p-6"
         >
           <div className="grid gap-0.5">
             <span className="text-xs font-bold uppercase tracking-wider text-magenta">Inscrições até</span>
@@ -101,7 +99,7 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
               href={o.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2 rounded-lg bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro"
+              className="inline-flex w-fit items-center gap-2 rounded-botao bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro"
             >
               <IconeExterno className="size-4" />
               Abrir edital na fonte

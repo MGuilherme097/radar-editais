@@ -15,7 +15,7 @@ export default async function Entrar({ searchParams }: Props) {
       <form
         method="post"
         action="/api/entrar"
-        className="grid w-full max-w-sm gap-5 rounded-2xl border border-linha bg-superficie p-8 shadow-lg"
+        className="grid w-full max-w-sm gap-5 rounded-folha border border-linha bg-superficie p-8 shadow-lg"
       >
         <div className="grid gap-1">
           <span className="text-3xl font-extrabold tracking-tight text-azul">
@@ -42,7 +42,7 @@ export default async function Entrar({ searchParams }: Props) {
             Senha incorreta. Tente de novo.
           </p>
         )}
-        <button type="submit" className="rounded-lg bg-azul px-4 py-2.5 font-bold text-white hover:bg-azul-escuro">
+        <button type="submit" className="rounded-botao bg-azul px-4 py-2.5 font-bold text-white hover:bg-azul-escuro">
           Entrar
         </button>
         <p className="text-xs text-suave">O acesso fica salvo neste navegador por 30 dias.</p>

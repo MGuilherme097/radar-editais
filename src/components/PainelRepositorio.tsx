@@ -147,7 +147,7 @@ export default function PainelRepositorio({ hojeIso }: { hojeIso: string }) {
         ) : (
           <>
             {territorio?.bloqueio && (
-              <p className="flex items-start gap-3 rounded-2xl border border-urgente bg-urgente-claro p-4 text-sm text-tinta">
+              <p className="flex items-start gap-3 rounded-folha border border-urgente bg-urgente-claro p-4 text-sm text-tinta">
                 <IconeAlerta className="mt-0.5 size-5 shrink-0 text-urgente" />
                 <span className="text-pretty">
                   <strong>Bloqueio do território.</strong> {territorio.bloqueio}
@@ -182,7 +182,7 @@ export default function PainelRepositorio({ hojeIso }: { hojeIso: string }) {
           <Detalhe r={reg} hoje={hoje} aoMarcarDoc={setDocMarcado} aoIr={irPara} />
         ) : (
           aba !== A_MAPEAR && (
-            <p className="rounded-2xl border border-dashed border-linha p-6 text-sm text-suave">
+            <p className="rounded-folha border border-dashed border-linha p-6 text-sm text-suave">
               Clique num card para ver a checklist completa, o canal de protocolo e o fundo que o registro destrava.
             </p>
           )
@@ -230,7 +230,7 @@ function Cartao({
       type="button"
       onClick={() => aoEscolher(r.id)}
       aria-pressed={ativo}
-      className={`relative z-10 grid w-full content-start gap-2 rounded-2xl border bg-superficie p-4 text-left transition ${
+      className={`relative z-10 grid w-full content-start gap-2 rounded-folha border bg-superficie p-4 text-left transition ${
         ativo ? "border-azul ring-2 ring-azul" : marcado ? "border-magenta ring-2 ring-magenta" : "border-linha hover:border-azul"
       } ${apagado ? "opacity-40" : ""}`}
     >
@@ -429,7 +429,7 @@ function PorMunicipio({ registros, hoje, selecionado, marcados, aoEscolher }: Pr
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {municipios.map((m) => (
-        <section key={m} className="grid content-start gap-3 rounded-2xl bg-fundo p-3">
+        <section key={m} className="grid content-start gap-3 rounded-folha bg-fundo p-3">
           <h3 className="flex items-center justify-between gap-2 px-1 text-sm font-bold text-azul">
             {m}
             {ordemPrioridade(m === "Estado" ? undefined : m, uf) < 100 && (
@@ -476,7 +476,7 @@ function Prioridade({ hoje, selecionado, marcados, aoEscolher }: Omit<PropsCards
           return (
             <section
               key={`${m.municipio}/${m.uf}`}
-              className={`grid content-start gap-3 rounded-2xl p-3 ${daqui.length ? "bg-fundo" : "border border-dashed border-linha"}`}
+              className={`grid content-start gap-3 rounded-folha p-3 ${daqui.length ? "bg-fundo" : "border border-dashed border-linha"}`}
             >
               <h3 className="flex items-center justify-between gap-2 px-1 text-sm font-bold text-azul">
                 <span>
@@ -519,7 +519,7 @@ function AMapear() {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {TERRITORIOS.filter((t) => !t.mapeado).map((t) => (
-        <article key={t.uf} className="grid content-start gap-2 rounded-2xl border border-dashed border-linha p-5">
+        <article key={t.uf} className="grid content-start gap-2 rounded-folha border border-dashed border-linha p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-lg font-bold text-tinta">{t.nome}</h3>
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${COR_ETAPA["a-mapear"]}`}>A mapear</span>
@@ -560,7 +560,7 @@ function Detalhe({
   const p = progresso(r, hoje);
   const dependentes = REGISTROS.filter((x) => x.dependeDe.some((d) => d.id === r.id));
   return (
-    <article className="grid gap-5 rounded-2xl border border-linha bg-superficie p-6">
+    <article className="grid gap-5 rounded-folha border border-linha bg-superficie p-6">
       <header className="grid gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-bold text-tinta">{r.sigla}</h2>

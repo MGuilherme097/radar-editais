@@ -85,7 +85,7 @@ export default async function PaginaCronograma() {
       <FaixaTitulo titulo="Cronograma das propostas" />
       <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-5 px-4 py-6 md:px-8">
         {frentes.length === 0 ? (
-          <div className="grid gap-2 rounded-2xl border border-dashed border-linha bg-superficie p-8 text-center text-suave">
+          <div className="grid gap-2 rounded-folha border border-dashed border-linha bg-superficie p-8 text-center text-suave">
             <p>Nenhuma proposta com cronograma ainda.</p>
             <p className="text-sm">
               Abra um edital em preparação e use &quot;Montar cronograma pelo modelo&quot;, na seção Cronograma da proposta.{" "}
@@ -112,7 +112,7 @@ export default async function PaginaCronograma() {
                   cor: congestionadas.length ? "text-breve" : "text-ok",
                 },
               ].map((c) => (
-                <div key={c.rotulo} className="grid gap-1 rounded-2xl border border-linha bg-superficie p-4">
+                <div key={c.rotulo} className="grid gap-1 rounded-folha border border-linha bg-superficie p-4">
                   <span className={`text-3xl font-extrabold tabular-nums ${c.cor}`}>{c.n}</span>
                   <span className="text-xs text-suave">{c.rotulo}</span>
                 </div>
@@ -121,7 +121,7 @@ export default async function PaginaCronograma() {
 
             {/* Atenção agora */}
             {(atrasadas.length > 0 || daSemana.length > 0) && (
-              <section className="grid min-w-0 gap-3 rounded-2xl border border-linha bg-superficie p-5">
+              <section className="grid min-w-0 gap-3 rounded-folha border border-linha bg-superficie p-5">
                 <h2 className="text-lg font-bold text-azul">Para esta semana</h2>
                 <ul className="grid gap-2 text-sm">
                   {[...atrasadas, ...daSemana]
@@ -150,7 +150,7 @@ export default async function PaginaCronograma() {
             )}
 
             {/* Linha do tempo */}
-            <section className="grid min-w-0 gap-3 rounded-2xl border border-linha bg-superficie p-5">
+            <section className="grid min-w-0 gap-3 rounded-folha border border-linha bg-superficie p-5">
               <div className="grid gap-1">
                 <h2 className="text-lg font-bold text-azul">Semana a semana</h2>
                 <p className="text-sm text-suave">

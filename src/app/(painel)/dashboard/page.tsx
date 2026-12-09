@@ -38,7 +38,7 @@ export default async function PaginaDashboard() {
             <Link
               key={href}
               href={href}
-              className="group grid gap-3 rounded-2xl border border-linha bg-superficie p-6 transition-colors hover:border-azul hover:bg-azul-claro"
+              className="group grid gap-3 rounded-folha border border-linha bg-superficie p-6 transition-colors hover:border-azul hover:bg-azul-claro"
             >
               <Icone className="size-9 text-azul" />
               <span className="text-xl font-extrabold text-azul">{titulo}</span>

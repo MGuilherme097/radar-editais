@@ -88,14 +88,14 @@ export default function EtapasProposta({ o, inicial }: { o: Oportunidade; inicia
           <button
             type="button"
             onClick={() => mudar(etapasModelo(o.prazo, modalidade))}
-            className="rounded-lg bg-azul px-4 py-2 text-sm font-bold text-white hover:bg-azul-escuro"
+            className="rounded-botao bg-azul px-4 py-2 text-sm font-bold text-white hover:bg-azul-escuro"
           >
             Montar cronograma pelo modelo
           </button>
           <button
             type="button"
             onClick={() => mudar([{ id: novoId(), nome: "", tipo: "eliminatoria", esforco: "media", ate: submissao }])}
-            className="rounded-lg border border-azul px-4 py-2 text-sm font-semibold text-azul hover:bg-azul-claro"
+            className="rounded-botao border border-azul px-4 py-2 text-sm font-semibold text-azul hover:bg-azul-claro"
           >
             Começar do zero
           </button>
@@ -215,7 +215,7 @@ export default function EtapasProposta({ o, inicial }: { o: Oportunidade; inicia
           type="button"
           onClick={salvar}
           disabled={salvando || !mudou || etapas.some((e) => !e.nome.trim())}
-          className="rounded-lg bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro disabled:opacity-50"
+          className="rounded-botao bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro disabled:opacity-50"
         >
           {salvando ? "Salvando…" : "Salvar cronograma"}
         </button>

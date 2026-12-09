@@ -29,8 +29,8 @@ export default function MenuLateral() {
             key={href}
             href={href}
             aria-current={marcado ? "page" : undefined}
-            className={`flex min-w-0 flex-col items-center gap-1 px-1 py-2 text-[11px] max-md:flex-1 max-md:px-1 font-medium transition-colors md:mx-1 md:rounded-lg ${
-              marcado ? "text-azul md:bg-azul-claro" : "text-suave hover:text-azul"
+            className={`flex min-w-0 flex-col items-center gap-1 px-1 py-2 text-[11px] max-md:flex-1 max-md:px-1 font-medium transition-colors md:mx-1 md:rounded-botao ${
+              marcado ? "font-semibold text-azul-escuro md:bg-azul-claro md:shadow-[inset_3px_0_0_var(--color-ciano)]" : "text-suave hover:text-azul"
             }`}
           >
             <Icone className="size-6" />

@@ -1,13 +1,14 @@
-/** Faixa colorida com o título da página (equivalente à faixa verde do Prosas). */
+import FolhasMarca from "@/components/FolhasMarca";
+
+/** Faixa de título das telas: gradiente marinho→roxo da marca, com as folhas do Instituto à direita. */
 export default function FaixaTitulo({ titulo }: { titulo: string }) {
   return (
-    <div className="bg-azul">
-      <div className="mx-auto max-w-7xl px-4 py-5 md:px-8">
-        <h1 className="text-lg font-bold uppercase tracking-wide text-white text-balance md:text-xl">
-          {titulo}
-        </h1>
+    <div className="relative overflow-hidden bg-marca">
+      <FolhasMarca />
+      <div className="relative mx-auto max-w-7xl px-4 py-6 md:px-8">
+        <h1 className="text-xl font-bold text-white text-balance md:text-2xl">{titulo}</h1>
       </div>
-      <div className="h-1 bg-magenta" />
+      <div className="relative h-[3px] bg-folha" />
     </div>
   );
 }

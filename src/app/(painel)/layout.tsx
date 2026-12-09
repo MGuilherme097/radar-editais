@@ -11,15 +11,17 @@ export default function LayoutPainel({ children }: { children: ReactNode }) {
       {/* Altura fixa (h-14): o menu lateral gruda logo abaixo dela. */}
       <header className="sticky top-0 z-20 h-14 border-b print:hidden border-linha bg-superficie">
         <div className="flex h-full items-center justify-between gap-4 px-4 md:px-6">
-          <Link href="/" className="flex items-baseline gap-2">
-            <span className="text-xl font-extrabold tracking-tight text-azul">
-              radar<span className="text-magenta">.</span>
+          <Link href="/" className="flex items-center gap-3" aria-label="Radar de Editais do Instituto Ânima: início">
+            {/* Logo oficial, do site do Instituto (public/logo-instituto-anima.svg). */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-instituto-anima.svg" alt="Instituto Ânima" width={151} height={20} className="h-4 w-auto sm:h-5" />
+            <span aria-hidden className="h-6 w-px bg-linha" />
+            <span className="text-xl font-extrabold tracking-tight text-azul-escuro">
+              radar<span className="text-ciano">.</span>
             </span>
-            <span className="text-sm font-semibold text-tinta max-sm:hidden">Radar de Editais</span>
           </Link>
           <div className="flex items-center gap-4">
             <SinoNotificacoes />
-            <span className="text-xs font-bold uppercase tracking-widest text-magenta">Instituto Ânima</span>
             {senhaConfigurada() && (
               <form method="post" action="/api/sair">
                 <button type="submit" className="text-xs font-semibold text-suave hover:text-azul">

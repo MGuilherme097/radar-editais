@@ -169,7 +169,7 @@ export default async function OnePage({ params, searchParams }: Props) {
         <div className="flex gap-2">
           <BotaoImprimir automatico={imprimir === "1"} />
           {pdfNoServidor && (
-            <a href={`/api/one-page/${o.id}`} className="rounded-lg bg-azul px-4 py-2 font-semibold text-white">
+            <a href={`/api/one-page/${o.id}`} className="rounded-botao bg-azul px-4 py-2 font-semibold text-white">
               Baixar PDF
             </a>
           )}
