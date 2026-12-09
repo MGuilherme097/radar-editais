@@ -234,10 +234,10 @@ export const LINHAS: Linha[] = [
     tema: "Temas transversais",
     nota: 9,
     descricao: "Os temas das ênfases e eletivas dos cursos: o coração do repertório.",
-    exemplos: ["educação financeira", "projeto de vida", "tecnologias digitais", "IA na educação", "socioemocional", "saúde mental na escola", "clima escolar", "cultura de paz", "neurociência", "metodologias ativas", "consumo consciente", "golpes financeiros"],
+    exemplos: ["educação financeira", "projeto de vida", "tecnologias digitais", "IA na educação", "socioemocional", "acolhimento psicossocial e escuta", "saúde mental na escola", "clima escolar", "cultura de paz", "neurociência", "metodologias ativas", "consumo consciente", "golpes financeiros"],
     // Temas das ênfases e eletivas (matrizes curriculares 2025-2026 e extensões 2026).
     termos:
-      /\b(educacao financeira|financas pessoais|cidadania financeira|comportamento financeiro|consumo consciente|educacao para o consumo|(golpes|fraudes) (financeir|digita)\w*|projeto de vida|proposito de vida|tecnologias? digita\w*|educacao digital|letramento digital|cultura digital|inclusao digital|competencias? digita\w*|seguranca digital|inteligencia artificial na educacao|ia na educacao|socioemociona\w*|educacao empreendedora|neurociencia\w*|saude mental (escolar|na escola|de (estudantes|professores|educadores))|clima escolar|convivencia escolar|cultura de paz|praticas restaurativas|mediacao de conflitos|metodologias ativas|gamificacao)\b/,
+      /\b(educacao financeira|financas pessoais|cidadania financeira|comportamento financeiro|consumo consciente|educacao para o consumo|(golpes|fraudes) (financeir|digita)\w*|projeto de vida|proposito de vida|tecnologias? digita\w*|educacao digital|letramento digital|cultura digital|inclusao digital|competencias? digita\w*|seguranca digital|inteligencia artificial na educacao|ia na educacao|socioemociona\w*|acolhimento psicossocial|escuta (qualificada|ativa|psicossocial)|saude emocional|bem-estar emocional|educacao empreendedora|neurociencia\w*|saude mental (escolar|na escola|de (estudantes|professores|educadores))|clima escolar|convivencia escolar|cultura de paz|praticas restaurativas|mediacao de conflitos|metodologias ativas|gamificacao)\b/,
   },
   {
     tema: "Formação de professores",
@@ -247,6 +247,16 @@ export const LINHAS: Linha[] = [
     // Inclui todo o público das pós: coordenação, direção, vice-direção e gestores das Secretarias.
     termos:
       /\b(formacao (continuada|docente|em servico|de (professores|educadores|gestores|docentes|diretores|coordenadores))|professor\w*|docentes?|educadores|coordena\w* pedagogic\w*|diretor(es|as)? escola\w*|vice-?dire\w*|gestores escolares|gestao escolar|gestao democratica|lideranca (educacional|escolar|pedagogica)|gestao da aprendizagem|gestores? (municipa\w* )?(da|de) educacao|tecnicos das secretarias|undime|consed|secretarias? (estadua\w* |municipa\w* )?de educacao|politicas? (publicas? )?educaciona\w*|redes? (publicas? |municipa\w* |estadua\w* )?de ensino|matriz(es)? curricular\w*|curriculo|bncc|bnc-?(formacao|diretor)|projeto politico-?pedagogico)\b/,
+  },
+  {
+    // 09/12/2026: nota 7 -> 8 e acima de "Educação básica" (senão "letramento" leva o edital para lá). Interesse
+    // da diretoria em programas para idosos (saúde física e mental, letramento), ligados ao LIPPS 2027.
+    tema: "Pessoa idosa",
+    nota: 8,
+    descricao: "Programas para idosos: letramento (digital, financeiro, em saúde), saúde física e mental, conselhos da pessoa idosa. Conecta com o LIPPS 2027.",
+    exemplos: ["idosos", "envelhecimento ativo e saudável", "longevidade", "terceira idade", "letramento em saúde", "universidade aberta à terceira idade", "conselho e fundo do idoso", "60+"],
+    termos:
+      /\b(idos[oa]s?|envelhec\w*|longevidade|terceira idade|melhor idade|unati|universidade aberta (a|da) terceira idade|letramento em saude|educacao em saude|cmdpi|conselho do idoso|fundo do idoso)\b|\b60 ?\+/,
   },
   {
     tema: "Educação básica",
@@ -264,13 +274,6 @@ export const LINHAS: Linha[] = [
     descricao: "Oferta nova (pós EDUAMB e extensão no Pará em construção). Só na escola: restauração e obras seguem fora.",
     exemplos: ["educação ambiental", "escolas sustentáveis", "COM-VIDA", "educação climática"],
     termos: /\b(educacao ambiental|escolas? sustentave\w*|com-?vida|educacao climatica)\b/,
-  },
-  {
-    tema: "Pessoa idosa",
-    nota: 7,
-    descricao: "Parcerias com os conselhos dos direitos da pessoa idosa (educação financeira e inclusão digital para idosos).",
-    exemplos: ["idosos", "envelhecimento", "longevidade", "conselho e fundo do idoso", "60+"],
-    termos: /\b(idos[oa]s?|envelhec\w*|longevidade|cmdpi|conselho do idoso|fundo do idoso)\b|\b60 ?\+/,
   },
   {
     tema: "Infância e adolescência",
@@ -318,9 +321,13 @@ export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegEx
     // ILPI de Recife (18/11/2026): "Serviço de Acolhimento a Pessoas Idosas em Instituição de Longa Permanência"
     // 23/11/2026: Centro-Dia de proteção social especial (Indaiatuba) e "atendimento a pessoas idosas" com o fundo
     // do idoso (Mariópolis): execução de serviço local, não projeto educativo.
-    exemplos: ["acolhimento institucional", "ILPI / longa permanência", "casa-lar", "abrigos", "comunidades terapêuticas", "serviços de convivência", "Centro-Dia e proteção social especial", "atendimento direto a idosos"],
+    // 09/12/2026: abrandado para programas com idosos (LIPPS 2027). Saíram daqui "atendimento a pessoas idosas"
+    // (objeto genérico dos fundos do idoso), "proteção social básica", "serviços socioassistenciais" e
+    // convivência/SCFV: entram com alerta (ver ATENCAO_SERVICO). Seguem fora o acolhimento institucional e a
+    // proteção especial.
+    exemplos: ["acolhimento institucional", "ILPI / longa permanência", "casa-lar", "abrigos", "comunidades terapêuticas", "Centro-Dia e proteção social especial"],
     termos:
-      /\b(acolhimento institucional|servicos? de acolhimento|longa permanencia|ilpis?|casas?[- ]lar|abrigos?|comunidades? terapeuticas?|servicos? de convivencia|servicos? socioassistencia\w*|protecao social (especial|basica)|centros?[- ]dia|scfv|atendimento (a|as|de) (pessoas? )?(idos[oa]s|com deficiencia))\b/,
+      /\b(acolhimento institucional|servicos? de acolhimento|longa permanencia|ilpis?|casas?[- ]lar|abrigos?|comunidades? terapeuticas?|protecao social especial|centros?[- ]dia|atendimento (a|as|de) (pessoas? )?com deficiencia)\b/,
   },
   {
     motivo: "saúde e atendimento clínico",
@@ -399,6 +406,13 @@ export const TEMA_LIVRE_EXEMPLOS = ["Petrobras", "BNDES", "Itaú", "Vale", "Cemi
 export const TEMA_LIVRE =
   /\b(edp|petrobras|itau|bndes|cemig|kinross|vale|crianca esperanca|votorantim|bradesco|santander|natura|gerdau|usiminas|arcelor\w*|neoenergia|energisa|enel|copel|sabesp|mapfre|projetos incentivados|incentivad[oa]s|pronas|pronon)\b/;
 
+/**
+ * Não exclui, mas avisa: convivência/SCFV e proteção básica podem ser projeto educativo com idosos (oficinas,
+ * letramento) ou execução de serviço contínuo referenciado ao CRAS. A equipe decide.
+ */
+export const ATENCAO_SERVICO =
+  /\b(servicos? de convivencia|scfv|convivencia e fortalecimento de vinculos|servicos? socioassistencia\w*|protecao social basica)\b/;
+
 /** Motivo de exclusão pelo título (ou null se o título não diz que está fora). */
 export function motivoForaDoPerfil(bruto: string): string | null {
   const texto = semAcento(bruto);
@@ -424,8 +438,12 @@ export function triarPeloPerfil(titulo: string, extra = "", bonus = 0): Triagem 
     const achado = texto.match(l.termos);
     if (!achado) continue;
     const contexto = texto.match(CONTEXTO);
+    const servico = texto.match(ATENCAO_SERVICO);
     const motivo =
-      `linha "${l.tema}" pelo termo "${achado[0]}"` + (contexto ? `, em contexto de "${contexto[0]}"` : "") + " (sem IA)";
+      `linha "${l.tema}" pelo termo "${achado[0]}"` +
+      (contexto ? `, em contexto de "${contexto[0]}"` : "") +
+      (servico ? `; atenção: "${servico[0]}" pode ser execução de serviço contínuo, conferir se é projeto` : "") +
+      " (sem IA)";
     return { tema: l.tema, nota: Math.min(10, l.nota + bonus), motivo };
   }
   const livre = texto.match(TEMA_LIVRE);
