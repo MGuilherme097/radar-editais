@@ -1,14 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { InfoColeta } from "@/lib/armazenamento";
+import { alertaFontes, MIN_PARADA } from "@/lib/saudeFontes";
 
 const dataHora = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-
-/** Coletas seguidas sem ler nada a partir das quais a fonte aparece como parada. */
-const MIN_PARADA = 3;
 
 /**
  * Rodapé discreto da Central de editais: quando foi a última busca automática,
@@ -19,13 +17,20 @@ export default function BotaoColetar({ ultima }: { ultima: InfoColeta | null }) 
   const [rodando, setRodando] = useState(false);
   const [aviso, setAviso] = useState("");
   const [verFontes, setVerFontes] = useState(false);
-  const paradas = (ultima?.porFonte ?? []).filter((f) => f.semLeitura >= MIN_PARADA);
-  const falhas = ultima?.falhas ?? [];
-  const problemas = falhas.length + paradas.length;
-  const detalheProblemas = [
-    ...falhas,
-    ...paradas.map((f) => `${f.fonte}: sem dados há ${f.semLeitura} coletas`),
-  ].join("\n");
+  // Mesma regra do alerta no sino (lib/saudeFontes.ts).
+  const alerta = alertaFontes(ultima);
+  const problemas = alerta?.problemas.length ?? 0;
+  const detalheProblemas = alerta?.problemas.join("\n") ?? "";
+
+  // "Ver todas as fontes" no sino leva para /#fontes: chega com a tabela aberta.
+  useEffect(() => {
+    const abrirSeHash = () => {
+      if (window.location.hash === "#fontes") setVerFontes(true);
+    };
+    abrirSeHash();
+    window.addEventListener("hashchange", abrirSeHash);
+    return () => window.removeEventListener("hashchange", abrirSeHash);
+  }, []);
 
   async function coletar() {
     setRodando(true);
@@ -46,7 +51,7 @@ export default function BotaoColetar({ ultima }: { ultima: InfoColeta | null }) 
   const ok = ultima && !ultima.erro && !problemas;
 
   return (
-    <footer className="mt-12 border-t border-linha pt-3 text-xs text-suave">
+    <footer id="fontes" className="mt-12 scroll-mt-24 border-t border-linha pt-3 text-xs text-suave">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="flex items-center gap-1.5">
           <span aria-hidden className={`size-1.5 rounded-full ${ok ? "bg-ok" : ultima ? "bg-urgente" : "bg-linha"}`} />
