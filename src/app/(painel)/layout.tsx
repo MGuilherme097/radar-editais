@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import BotaoTema from "@/components/BotaoTema";
 import MenuLateral from "@/components/MenuLateral";
 import SinoNotificacoes from "@/components/SinoNotificacoes";
 import { senhaConfigurada } from "@/lib/sessao";
@@ -12,15 +13,18 @@ export default function LayoutPainel({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-20 h-14 border-b print:hidden border-linha bg-superficie">
         <div className="flex h-full items-center justify-between gap-4 px-4 md:px-6">
           <Link href="/" className="flex items-center gap-3" aria-label="Radar de Editais do Instituto Ânima: início">
-            {/* Logo oficial, do site do Instituto (public/logo-instituto-anima.svg). */}
+            {/* Logo oficial, do site do Instituto; no modo escuro, a versão negativa (letras claras). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-instituto-anima.svg" alt="Instituto Ânima" width={151} height={20} className="h-4 w-auto sm:h-5" />
+            <img src="/logo-instituto-anima.svg" alt="Instituto Ânima" width={151} height={20} className="h-4 w-auto sm:h-5 dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-instituto-anima-negativo.svg" alt="Instituto Ânima" width={151} height={20} className="hidden h-4 w-auto sm:h-5 dark:block" />
             <span aria-hidden className="h-6 w-px bg-linha" />
-            <span className="text-xl font-extrabold tracking-tight text-azul-escuro">
+            <span className="text-xl font-extrabold tracking-tight text-tinta">
               radar<span className="text-ciano">.</span>
             </span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <BotaoTema />
             <SinoNotificacoes />
             {senhaConfigurada() && (
               <form method="post" action="/api/sair">

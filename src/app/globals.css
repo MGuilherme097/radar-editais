@@ -1,30 +1,32 @@
 @import "tailwindcss";
 
+/* dark: = tema escuro escolhido no botão do topo (ou o do sistema, até alguém escolher). */
+@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));
+
 /* Identidade Instituto Ânima, tirada do site oficial (institutoanima.org.br, kit do Elementor, 12/2026):
    marinho #002A6A, azul #1E4487, ciano #2CC7FF, roxo #5F2C82, magenta #B31E83. */
 @theme inline {
-  --color-azul: #1e4487;
-  --color-azul-escuro: #002a6a;
-  --color-azul-claro: #e7f0fa;
-  --color-magenta: #b31e83;
-  --color-magenta-claro: #fbe8f4;
-  --color-ciano: #2cc7ff;
-  --color-ciano-claro: #9cdaec;
-  --color-roxo: #5f2c82;
-  --color-fundo: #f4f6fa;
-  --color-superficie: #ffffff;
-  --color-tinta: #002a6a;
-  --color-suave: #56628a;
-  --color-linha: #dde3ef;
-  --color-chip: #edf2f9;
-
-  /* Prazo */
-  --color-urgente: #c4271b;
-  --color-urgente-claro: #fdecea;
-  --color-breve: #9a5b00;
-  --color-breve-claro: #fff4dc;
-  --color-ok: #1d7a46;
-  --color-ok-claro: #e5f5ec;
+  /* Cores = variáveis do tema (claro/escuro), definidas logo abaixo. */
+  --color-azul: var(--azul);
+  --color-azul-escuro: var(--azul-escuro);
+  --color-azul-claro: var(--azul-claro);
+  --color-magenta: var(--magenta);
+  --color-magenta-claro: var(--magenta-claro);
+  --color-ciano: var(--ciano);
+  --color-ciano-claro: var(--ciano-claro);
+  --color-roxo: var(--roxo);
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-linha: var(--linha);
+  --color-chip: var(--chip);
+  --color-urgente: var(--urgente);
+  --color-urgente-claro: var(--urgente-claro);
+  --color-breve: var(--breve);
+  --color-breve-claro: var(--breve-claro);
+  --color-ok: var(--ok);
+  --color-ok-claro: var(--ok-claro);
 
   /* O site usa a AmsiPro (paga); aqui vai a Figtree, gratuita e do mesmo desenho geométrico.
      Para trocar pela AmsiPro quando a comunicação mandar os arquivos: só esta linha e o layout raiz. */
@@ -55,8 +57,58 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-:root {
+/* Tema claro (padrão). [data-tema="claro"] força o claro num trecho, como o one page. */
+:root,
+[data-tema="claro"] {
   color-scheme: light;
+  --azul: #1e4487;
+  --azul-escuro: #002a6a;
+  --azul-claro: #e7f0fa;
+  --magenta: #b31e83;
+  --magenta-claro: #fbe8f4;
+  --ciano: #2cc7ff;
+  --ciano-claro: #9cdaec;
+  --roxo: #5f2c82;
+  --fundo: #f4f6fa;
+  --superficie: #ffffff;
+  --tinta: #002a6a;
+  --suave: #56628a;
+  --linha: #dde3ef;
+  --chip: #edf2f9;
+  /* Prazo */
+  --urgente: #c4271b;
+  --urgente-claro: #fdecea;
+  --breve: #9a5b00;
+  --breve-claro: #fff4dc;
+  --ok: #1d7a46;
+  --ok-claro: #e5f5ec;
+}
+
+/* Tema escuro: marinho profundo da marca. Só na tela: a impressão sai sempre clara. */
+@media screen {
+  [data-tema="escuro"] {
+    color-scheme: dark;
+    --azul: #4f80e0;
+    --azul-escuro: #3a68c4;
+    --azul-claro: #1c2b5c;
+    --magenta: #d04a9f;
+    --magenta-claro: #3a1834;
+    --ciano: #2cc7ff;
+    --ciano-claro: #1d5670;
+    --roxo: #8a5cc0;
+    --fundo: #0a1330;
+    --superficie: #111c3e;
+    --tinta: #e6ecf8;
+    --suave: #9aa8c9;
+    --linha: #26355f;
+    --chip: #1a2850;
+    --urgente: #f0695e;
+    --urgente-claro: #3b1619;
+    --breve: #e8a94a;
+    --breve-claro: #3a2a0c;
+    --ok: #3fae6d;
+    --ok-claro: #11331f;
+  }
 }
 
 body {
@@ -66,8 +118,8 @@ body {
 
 /* Fundo pontilhado do topo da página do edital (como no Prosas). */
 .pontilhado {
-  background-color: #eceef4;
-  background-image: radial-gradient(#c3c8d8 1px, transparent 1px);
+  background-color: var(--fundo);
+  background-image: radial-gradient(var(--linha) 1px, transparent 1px);
   background-size: 14px 14px;
 }
 
