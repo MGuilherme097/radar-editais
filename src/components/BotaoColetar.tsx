@@ -10,12 +10,22 @@ const dataHora = (iso: string) =>
 /** Coletas seguidas sem ler nada a partir das quais a fonte aparece como parada. */
 const MIN_PARADA = 3;
 
-/** Mostra a última coleta automática e permite rodar uma agora. */
+/**
+ * Rodapé discreto da Central de editais: quando foi a última busca automática,
+ * se alguma fonte deu problema e um atalho para buscar agora.
+ */
 export default function BotaoColetar({ ultima }: { ultima: InfoColeta | null }) {
   const router = useRouter();
   const [rodando, setRodando] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [verFontes, setVerFontes] = useState(false);
   const paradas = (ultima?.porFonte ?? []).filter((f) => f.semLeitura >= MIN_PARADA);
+  const falhas = ultima?.falhas ?? [];
+  const problemas = falhas.length + paradas.length;
+  const detalheProblemas = [
+    ...falhas,
+    ...paradas.map((f) => `${f.fonte}: sem dados há ${f.semLeitura} coletas`),
+  ].join("\n");
 
   async function coletar() {
     setRodando(true);
@@ -33,75 +43,90 @@ export default function BotaoColetar({ ultima }: { ultima: InfoColeta | null }) 
     }
   }
 
+  const ok = ultima && !ultima.erro && !problemas;
+
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-linha bg-superficie px-4 py-3 text-sm">
-      <p className="text-suave">
-        {ultima ? (
-          <>
-            Última busca: <b className="text-tinta">{dataHora(ultima.em)}</b>
-            {ultima.erro ? (
-              <span className="text-urgente"> · falhou ({ultima.erro})</span>
-            ) : (
-              <> · {ultima.novos === 1 ? "1 edital novo" : `${ultima.novos} editais novos`}</>
-            )}
-            {ultima.falhas?.length ? (
-              <span className="text-urgente" title={ultima.falhas.join("\n")}>
-                {" "}
-                · {ultima.falhas.length === 1 ? "1 fonte falhou" : `${ultima.falhas.length} fontes falharam`}
-              </span>
-            ) : null}
-            {paradas.length ? (
-              <span className="text-urgente" title={paradas.map((f) => `${f.fonte}: ${f.semLeitura} coletas`).join("\n")}>
-                {" "}
-                · {paradas.length === 1 ? "1 fonte sem dados" : `${paradas.length} fontes sem dados`} há {MIN_PARADA}+ coletas
-              </span>
-            ) : null}
-          </>
-        ) : (
-          "Busca automática todo dia pela manhã."
+    <footer className="mt-12 border-t border-linha pt-3 text-xs text-suave">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden className={`size-1.5 rounded-full ${ok ? "bg-ok" : ultima ? "bg-urgente" : "bg-linha"}`} />
+          {ultima ? (
+            <>
+              Atualizado em {dataHora(ultima.em)}
+              {ultima.erro ? (
+                <span className="text-urgente"> · a busca falhou ({ultima.erro})</span>
+              ) : (
+                <> · {ultima.novos === 1 ? "1 novo" : `${ultima.novos} novos`}</>
+              )}
+            </>
+          ) : (
+            "Busca automática todo dia pela manhã"
+          )}
+        </span>
+        {problemas > 0 && (
+          <span className="text-urgente" title={detalheProblemas}>
+            {problemas === 1 ? "1 fonte com problema" : `${problemas} fontes com problema`}
+          </span>
         )}
-        {aviso && <span className="ml-2 font-semibold text-azul">{aviso}</span>}
-      </p>
-      {ultima?.porFonte?.length ? (
-        <details className="order-last w-full">
-          <summary className="cursor-pointer text-suave">Ver por fonte</summary>
-          <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="text-suave">
-                <tr>
-                  <th className="py-1 pr-3 font-normal">Fonte</th>
-                  <th className="py-1 pr-3 text-right font-normal">Lidos</th>
-                  <th className="py-1 pr-3 text-right font-normal">Na triagem</th>
-                  <th className="py-1 pr-3 text-right font-normal">Novos</th>
-                  <th className="py-1 font-normal">Situação</th>
+        {aviso && (
+          <span className="font-semibold text-azul" aria-live="polite">
+            {aviso}
+          </span>
+        )}
+        <span className="ml-auto flex items-center gap-3">
+          {ultima?.porFonte?.length ? (
+            <button
+              type="button"
+              onClick={() => setVerFontes((v) => !v)}
+              aria-expanded={verFontes}
+              className="hover:text-tinta hover:underline underline-offset-2"
+            >
+              {verFontes ? "Ocultar fontes" : "Fontes"}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={coletar}
+            disabled={rodando}
+            className="flex items-center gap-1 font-semibold text-azul hover:underline underline-offset-2 disabled:opacity-60"
+          >
+            <span aria-hidden className={rodando ? "inline-block animate-spin" : ""}>
+              ↻
+            </span>
+            {rodando ? "Buscando…" : "Buscar agora"}
+          </button>
+        </span>
+      </div>
+
+      {verFontes && ultima?.porFonte?.length ? (
+        <div className="mt-3 overflow-x-auto rounded-xl border border-linha bg-superficie px-3 py-2">
+          <table className="w-full text-left">
+            <thead>
+              <tr>
+                <th className="py-1 pr-3 font-normal">Fonte</th>
+                <th className="py-1 pr-3 text-right font-normal">Lidos</th>
+                <th className="py-1 pr-3 text-right font-normal">Na triagem</th>
+                <th className="py-1 pr-3 text-right font-normal">Novos</th>
+                <th className="py-1 font-normal">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ultima.porFonte.map((f) => (
+                <tr key={f.fonte} className="border-t border-linha">
+                  <td className="py-1 pr-3 text-tinta">{f.fonte}</td>
+                  <td className="py-1 pr-3 text-right">{f.lidos}</td>
+                  <td className="py-1 pr-3 text-right">{f.aprovados}</td>
+                  <td className="py-1 pr-3 text-right">{f.novos}</td>
+                  <td className={`py-1 ${f.semLeitura >= MIN_PARADA || f.falhou ? "text-urgente" : ""}`}>
+                    {f.falhou ? "falhou" : f.lidos ? "ok" : "nada lido"}
+                    {f.semLeitura > 1 ? ` (${f.semLeitura} coletas seguidas)` : ""}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {ultima.porFonte.map((f) => (
-                  <tr key={f.fonte} className="border-t border-linha">
-                    <td className="py-1 pr-3 text-tinta">{f.fonte}</td>
-                    <td className="py-1 pr-3 text-right">{f.lidos}</td>
-                    <td className="py-1 pr-3 text-right">{f.aprovados}</td>
-                    <td className="py-1 pr-3 text-right">{f.novos}</td>
-                    <td className={`py-1 ${f.semLeitura >= MIN_PARADA || f.falhou ? "text-urgente" : ""}`}>
-                      {f.falhou ? "falhou" : f.lidos ? "ok" : "nada lido"}
-                      {f.semLeitura > 1 ? ` (${f.semLeitura} coletas seguidas)` : ""}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
-      <button
-        type="button"
-        onClick={coletar}
-        disabled={rodando}
-        className="rounded-lg border border-azul px-3 py-1.5 font-semibold text-azul hover:bg-azul-claro disabled:opacity-60"
-      >
-        {rodando ? "Buscando…" : "Buscar novos editais"}
-      </button>
-    </div>
+    </footer>
   );
 }

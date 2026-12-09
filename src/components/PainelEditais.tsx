@@ -69,7 +69,9 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
   const grade = (lista: Oportunidade[]) => (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-4">
       {lista.map((o) => (
-        <CartaoEdital key={o.id} o={o} acomp={acomp[o.id]} onSalvo={setAcomp} />
+        <div key={o.id} className="surge-ao-rolar grid">
+          <CartaoEdital o={o} acomp={acomp[o.id]} onSalvo={setAcomp} />
+        </div>
       ))}
     </div>
   );

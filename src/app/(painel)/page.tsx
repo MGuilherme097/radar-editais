@@ -38,9 +38,9 @@ export default async function PaginaInicial() {
     <>
       <FaixaTitulo titulo="Central de editais" />
       <main className="mx-auto max-w-7xl px-4 py-6 md:px-8">
-        <BotaoColetar ultima={ultimaColeta} />
         <PossiveisCopias pares={sugeridos} />
         <PainelEditais oportunidades={oportunidades} acompanhamentoInicial={acompanhamento} />
+        <BotaoColetar ultima={ultimaColeta} />
       </main>
     </>
   );
