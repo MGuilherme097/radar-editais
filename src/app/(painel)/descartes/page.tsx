@@ -16,13 +16,13 @@ export default async function PaginaDescartes() {
       <FaixaTitulo titulo="Histórico de descartes" />
       <main className="mx-auto grid max-w-7xl gap-4 px-4 py-6 md:px-8">
         {descartes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-linha bg-superficie p-8 text-center text-suave">
+          <div className="rounded-folha border border-dashed border-linha bg-superficie p-8 text-center text-suave">
             Nenhum descarte registrado ainda. Ao marcar uma oportunidade como &quot;Descartada&quot;, o motivo aparece aqui.
           </div>
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4">
             {descartes.map((d) => (
-              <article key={`${d.oportunidadeId}-${d.em}`} className="grid content-start gap-2 rounded-2xl border border-linha bg-superficie p-5">
+              <article key={`${d.oportunidadeId}-${d.em}`} className="grid content-start gap-2 rounded-folha border border-linha bg-superficie p-5">
                 <span className="text-xs text-suave">Descartada em {dataBr(d.em)}</span>
                 <h2 className="font-bold leading-snug">
                   <Link href={`/editais/${d.oportunidadeId}`} className="hover:text-azul">

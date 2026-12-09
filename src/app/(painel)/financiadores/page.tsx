@@ -53,7 +53,7 @@ export default async function PaginaFinanciadores() {
     <>
       <FaixaTitulo titulo="Financiadores" />
       <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 md:px-8">
-        <section className="grid gap-2 rounded-2xl border border-linha bg-superficie p-6">
+        <section className="grid gap-2 rounded-folha border border-linha bg-superficie p-6">
           <p className="text-xs font-bold uppercase tracking-widest text-magenta">Relações institucionais</p>
           <h2 className="text-xl font-bold text-balance md:text-2xl">Quem financia e já financiou o Instituto</h2>
           <p className="text-sm text-suave text-pretty">
@@ -84,7 +84,7 @@ export default async function PaginaFinanciadores() {
           return (
             <section
               key={f.id + p.programa}
-              className={`flex items-start gap-3 rounded-2xl border p-4 text-sm text-tinta ${
+              className={`flex items-start gap-3 rounded-folha border p-4 text-sm text-tinta ${
                 urgente ? "border-urgente bg-urgente-claro" : "border-breve bg-breve-claro"
               }`}
             >
@@ -113,7 +113,7 @@ export default async function PaginaFinanciadores() {
           </section>
         ))}
 
-        <section className="grid gap-1 rounded-2xl border border-dashed border-linha p-6">
+        <section className="grid gap-1 rounded-folha border border-dashed border-linha p-6">
           <h2 className="text-lg font-bold text-azul">{SITUACOES.prospeccao.nome}</h2>
           <p className="text-sm text-suave text-pretty">
             Nenhum ainda. Próximo passo: incluir os financiadores que a equipe está prospectando, com a mesma ficha e a mesma
@@ -133,7 +133,7 @@ function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunida
     (b.termino ?? b.inicio ?? "").localeCompare(a.termino ?? a.inicio ?? ""),
   );
   return (
-    <article id={f.id} className="grid scroll-mt-20 content-start gap-4 rounded-2xl border border-linha bg-superficie p-6">
+    <article id={f.id} className="grid scroll-mt-20 content-start gap-4 rounded-folha border border-linha bg-superficie p-6">
       <header className="flex items-start gap-4">
         <span
           aria-hidden
@@ -291,7 +291,7 @@ function BlocoParceria({ p }: { p: Parceria }) {
 
 function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
-    <div className="grid gap-1 rounded-2xl border border-linha bg-superficie p-4">
+    <div className="grid gap-1 rounded-folha border border-linha bg-superficie p-4">
       <span className="text-2xl font-extrabold tabular-nums text-azul">{valor}</span>
       <span className="text-xs text-suave text-pretty">{rotulo}</span>
     </div>

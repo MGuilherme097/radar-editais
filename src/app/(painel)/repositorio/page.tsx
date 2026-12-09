@@ -37,7 +37,7 @@ export default async function PaginaRepositorio() {
     <>
       <FaixaTitulo titulo="Repositório" />
       <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 md:px-8">
-        <section className="grid gap-2 rounded-2xl border border-linha bg-superficie p-6">
+        <section className="grid gap-2 rounded-folha border border-linha bg-superficie p-6">
           <p className="text-xs font-bold uppercase tracking-widest text-magenta">Habilitação para captar</p>
           <h2 className="text-xl font-bold text-balance md:text-2xl">Registros em conselhos: o que temos e o que falta</h2>
           <p className="text-sm text-suave text-pretty">
@@ -64,7 +64,7 @@ export default async function PaginaRepositorio() {
         </section>
 
         {vencidos.length > 0 && (
-          <section className="flex items-start gap-3 rounded-2xl border border-urgente bg-urgente-claro p-4 text-sm text-tinta">
+          <section className="flex items-start gap-3 rounded-folha border border-urgente bg-urgente-claro p-4 text-sm text-tinta">
             <IconeAlerta className="mt-0.5 size-5 shrink-0 text-urgente" />
             <p className="text-pretty">
               <strong>Reemitir:</strong> {vencidos.map((d) => `${d.nome} (venceu em ${dataBr(d.validoAte!)})`).join("; ")}.
@@ -79,7 +79,7 @@ export default async function PaginaRepositorio() {
           </header>
           <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {travas.map((g) => (
-              <li key={g.doc.id} className="grid content-start gap-1 rounded-2xl border border-linha bg-superficie p-4">
+              <li key={g.doc.id} className="grid content-start gap-1 rounded-folha border border-linha bg-superficie p-4">
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-sm font-bold text-tinta">{g.doc.nome}</span>
                   <span className="shrink-0 rounded-full bg-chip px-2 py-0.5 text-[11px] font-bold text-suave">
@@ -102,7 +102,7 @@ export default async function PaginaRepositorio() {
 
 function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
-    <div className="grid gap-1 rounded-2xl border border-linha bg-superficie p-4">
+    <div className="grid gap-1 rounded-folha border border-linha bg-superficie p-4">
       <span className="text-2xl font-extrabold tabular-nums text-azul">{valor}</span>
       <span className="text-xs text-suave text-pretty">{rotulo}</span>
     </div>

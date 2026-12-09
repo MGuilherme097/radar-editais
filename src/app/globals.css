@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
-/* Identidade Instituto Ânima: azul-marinho + magenta (mesma paleta do artifact do radar). */
+/* Identidade Instituto Ânima, tirada do site oficial (institutoanima.org.br, kit do Elementor, 12/2026):
+   marinho #002A6A, azul #1E4487, ciano #2CC7FF, roxo #5F2C82, magenta #B31E83. */
 @theme inline {
-  --color-azul: #0b3d91;
-  --color-azul-escuro: #082c6a;
-  --color-azul-claro: #e8eefb;
-  --color-magenta: #b1197c;
+  --color-azul: #1e4487;
+  --color-azul-escuro: #002a6a;
+  --color-azul-claro: #e7f0fa;
+  --color-magenta: #b31e83;
   --color-magenta-claro: #fbe8f4;
-  --color-fundo: #f4f5f9;
+  --color-ciano: #2cc7ff;
+  --color-ciano-claro: #9cdaec;
+  --color-roxo: #5f2c82;
+  --color-fundo: #f4f6fa;
   --color-superficie: #ffffff;
-  --color-tinta: #14193a;
-  --color-suave: #5a6180;
-  --color-linha: #dfe2ee;
-  --color-chip: #eef1fa;
+  --color-tinta: #002a6a;
+  --color-suave: #56628a;
+  --color-linha: #dde3ef;
+  --color-chip: #edf2f9;
 
   /* Prazo */
   --color-urgente: #c4271b;
@@ -22,8 +26,33 @@
   --color-ok: #1d7a46;
   --color-ok-claro: #e5f5ec;
 
-  --font-sans: var(--font-geist-sans);
+  /* O site usa a AmsiPro (paga); aqui vai a Figtree, gratuita e do mesmo desenho geométrico.
+     Para trocar pela AmsiPro quando a comunicação mandar os arquivos: só esta linha e o layout raiz. */
+  --font-sans: var(--font-figtree);
   --font-mono: var(--font-geist-mono);
+}
+
+/* Assinatura de forma do Instituto: cantos em "folha" (dois bem curvos, dois quase retos, alternados).
+   No site: caixas 70px 15px 70px 15px e botões 30px 6px 30px 6px; aqui em escala de painel. */
+@utility rounded-folha {
+  border-radius: 28px 8px 28px 8px;
+}
+@utility rounded-botao {
+  border-radius: 16px 4px 16px 4px;
+}
+
+/* Gradientes da marca (logo e ilustrações do site). */
+@utility bg-marca {
+  background-image: linear-gradient(100deg, #002a6a 0%, #1e4487 45%, #5f2c82 100%);
+}
+@utility bg-folha {
+  background-image: linear-gradient(90deg, #5f2c82 0%, #564798 35%, #2cc7ff 100%);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
 :root {

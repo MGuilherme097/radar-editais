@@ -22,7 +22,7 @@ export default function CartaoEdital({ o, acomp, onSalvo }: Props) {
 
   return (
     <article
-      className={`group relative flex flex-col rounded-2xl border border-linha bg-superficie shadow-sm transition hover:-translate-y-0.5 hover:border-azul/40 hover:shadow-md ${
+      className={`group relative flex flex-col rounded-folha border border-linha bg-superficie shadow-sm transition hover:-translate-y-0.5 hover:border-azul/40 hover:shadow-md ${
         descartada ? "opacity-60" : ""
       }`}
     >
@@ -44,7 +44,7 @@ export default function CartaoEdital({ o, acomp, onSalvo }: Props) {
       <div className="flex flex-1 flex-col gap-2 px-4">
         <h2 className="line-clamp-3 text-[15px] font-bold leading-snug text-tinta">
           {/* O link cobre o card inteiro; o seletor de status fica por cima (z-10). */}
-          <Link href={`/editais/${o.id}`} className="after:absolute after:inset-0 after:rounded-2xl group-hover:text-azul">
+          <Link href={`/editais/${o.id}`} className="after:absolute after:inset-0 after:rounded-folha group-hover:text-azul">
             {o.titulo}
           </Link>
         </h2>

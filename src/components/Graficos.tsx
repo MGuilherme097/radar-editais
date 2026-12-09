@@ -6,7 +6,7 @@ type Barra = { rotulo: string; valor: number };
 
 export function Cartao({ titulo, nota, children }: { titulo: string; nota?: string; children: ReactNode }) {
   return (
-    <figure className="grid content-start gap-3 rounded-2xl border border-linha bg-superficie p-5">
+    <figure className="grid content-start gap-3 rounded-folha border border-linha bg-superficie p-5">
       <figcaption>
         <h3 className="text-sm font-bold text-tinta">{titulo}</h3>
         {nota && <p className="mt-0.5 text-xs text-suave">{nota}</p>}
@@ -79,7 +79,7 @@ export function Colunas({ dados }: { dados: Barra[] }) {
 /** Número de destaque com rótulo. */
 export function Indicador({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: string; detalhe?: string; destaque?: boolean }) {
   return (
-    <div className={`grid gap-1 rounded-2xl border p-4 ${destaque ? "border-azul bg-azul-claro" : "border-linha bg-superficie"}`}>
+    <div className={`grid gap-1 rounded-folha border p-4 ${destaque ? "border-azul bg-azul-claro" : "border-linha bg-superficie"}`}>
       <span className="text-xs font-semibold text-suave">{rotulo}</span>
       <span className="text-2xl font-extrabold tabular-nums text-azul">{valor}</span>
       {detalhe && <span className="text-xs text-suave">{detalhe}</span>}

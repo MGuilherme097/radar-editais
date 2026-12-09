@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 const estiloBotao =
-  "inline-flex items-center gap-2 rounded-lg bg-magenta px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60";
+  "inline-flex items-center gap-2 rounded-botao bg-magenta px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60";
 
 const IconeBaixar = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-4" aria-hidden>

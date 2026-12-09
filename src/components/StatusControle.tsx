@@ -79,7 +79,7 @@ export default function StatusControle({ id, titulo, status, onSalvo, compacto }
       <dialog
         ref={dialogo}
         aria-labelledby={`${idCampo}-titulo`}
-        className="m-auto w-[min(560px,calc(100vw-32px))] rounded-2xl border border-linha bg-superficie p-6 text-tinta shadow-2xl"
+        className="m-auto w-[min(560px,calc(100vw-32px))] rounded-folha border border-linha bg-superficie p-6 text-tinta shadow-2xl"
       >
         <form onSubmit={confirmarDescarte} className="grid gap-3">
           <h2 id={`${idCampo}-titulo`} className="text-lg font-bold text-azul text-balance">
@@ -111,7 +111,7 @@ export default function StatusControle({ id, titulo, status, onSalvo, compacto }
               <button
                 type="submit"
                 disabled={!motivo.trim()}
-                className="rounded-lg bg-azul px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="rounded-botao bg-azul px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
                 Registrar descarte
               </button>

@@ -59,7 +59,7 @@ export default function PossiveisCopias({ pares }: { pares: ParSugerido[] }) {
   }
 
   return (
-    <details className="mb-4 rounded-2xl border border-breve/40 bg-breve-claro/40 p-4">
+    <details className="mb-4 rounded-folha border border-breve/40 bg-breve-claro/40 p-4">
       <summary className="cursor-pointer text-sm font-semibold text-tinta">
         Possíveis cópias ({visiveis.length}): editais parecidos que podem ser o mesmo vindo de fontes diferentes
       </summary>
@@ -83,7 +83,7 @@ export default function PossiveisCopias({ pares }: { pares: ParSugerido[] }) {
                   type="button"
                   disabled={salvando === k}
                   onClick={() => decidir(p, true)}
-                  className="rounded-lg bg-azul px-3 py-1.5 font-semibold text-white hover:bg-azul-escuro disabled:opacity-60"
+                  className="rounded-botao bg-azul px-3 py-1.5 font-semibold text-white hover:bg-azul-escuro disabled:opacity-60"
                 >
                   É o mesmo edital
                 </button>
@@ -91,7 +91,7 @@ export default function PossiveisCopias({ pares }: { pares: ParSugerido[] }) {
                   type="button"
                   disabled={salvando === k}
                   onClick={() => decidir(p, false)}
-                  className="rounded-lg border border-linha px-3 py-1.5 font-semibold text-tinta hover:border-azul/40 disabled:opacity-60"
+                  className="rounded-botao border border-linha px-3 py-1.5 font-semibold text-tinta hover:border-azul/40 disabled:opacity-60"
                 >
                   São diferentes
                 </button>

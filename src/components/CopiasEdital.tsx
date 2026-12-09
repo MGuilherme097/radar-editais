@@ -133,7 +133,7 @@ export default function CopiasEdital({ id, prazo, outras, diferentes, opcoes }: 
             type="button"
             disabled={!escolha || salvando}
             onClick={() => decidir(escolha, true)}
-            className="justify-self-start rounded-lg bg-azul px-3 py-1.5 font-semibold text-white hover:bg-azul-escuro disabled:opacity-50"
+            className="justify-self-start rounded-botao bg-azul px-3 py-1.5 font-semibold text-white hover:bg-azul-escuro disabled:opacity-50"
           >
             {salvando ? "Salvando…" : "É o mesmo edital"}
           </button>

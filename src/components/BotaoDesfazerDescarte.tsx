@@ -48,7 +48,7 @@ export default function BotaoDesfazerDescarte({ id, statusAnterior = "Nova", onD
         type="button"
         onClick={desfazer}
         disabled={salvando}
-        className="justify-self-start rounded-lg border border-azul px-3 py-1.5 text-sm font-semibold text-azul hover:bg-azul-claro disabled:opacity-60"
+        className="justify-self-start rounded-botao border border-azul px-3 py-1.5 text-sm font-semibold text-azul hover:bg-azul-claro disabled:opacity-60"
       >
         {salvando ? "Desfazendo…" : "↶ Desfazer descarte"}
       </button>

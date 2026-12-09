@@ -115,7 +115,7 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
         {avancada && (
           <div
             id="busca-avancada"
-            className="flex flex-wrap items-end gap-3 rounded-2xl border border-linha bg-superficie p-4"
+            className="flex flex-wrap items-end gap-3 rounded-folha border border-linha bg-superficie p-4"
           >
             <label className={rotulo}>
               Fonte
@@ -193,7 +193,7 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
       </section>
 
       {novos.length > 0 && (
-        <section className="grid gap-3 rounded-2xl border border-magenta/30 bg-magenta/5 p-4">
+        <section className="grid gap-3 rounded-folha border border-magenta/30 bg-magenta/5 p-4">
           <div>
             <h2 className="text-xs font-bold uppercase tracking-widest text-magenta">Novos no radar ({novos.length})</h2>
             <p className="mt-1 text-sm text-suave">Entraram pela coleta nos últimos 3 dias e ainda não foram avaliados.</p>
@@ -220,7 +220,7 @@ export default function PainelEditais({ oportunidades, acompanhamentoInicial }: 
         {demais.length ? (
           grade(demais)
         ) : (
-          <div className="rounded-2xl border border-dashed border-linha bg-superficie p-8 text-center text-suave">
+          <div className="rounded-folha border border-dashed border-linha bg-superficie p-8 text-center text-suave">
             {novos.length
               ? "As demais oportunidades com esses filtros estão em “Novos no radar”, acima."
               : `Nenhuma oportunidade com ${DIAS_MINIMOS} dias ou mais de prazo com esses filtros.`}

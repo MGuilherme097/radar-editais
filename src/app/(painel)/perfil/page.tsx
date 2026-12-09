@@ -31,7 +31,7 @@ export default async function PaginaPerfil() {
       <FaixaTitulo titulo="Perfil do Instituto" />
       <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 md:px-8">
         {/* Abertura */}
-        <section className="grid gap-4 rounded-2xl border border-linha bg-superficie p-6 md:grid-cols-[1fr_auto] md:items-center">
+        <section className="grid gap-4 rounded-folha border border-linha bg-superficie p-6 md:grid-cols-[1fr_auto] md:items-center">
           <div className="grid gap-2">
             <p className="text-xs font-bold uppercase tracking-widest text-magenta">Atualizada em {P.atualizadoEm}</p>
             <h2 className="text-xl font-bold text-balance md:text-2xl">
@@ -222,7 +222,7 @@ export default async function PaginaPerfil() {
 
 function Secao({ titulo, subtitulo, children }: { titulo: string; subtitulo?: string; children: ReactNode }) {
   return (
-    <section className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-linha bg-superficie p-6 break-inside-avoid-page">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-folha border border-linha bg-superficie p-6 break-inside-avoid-page">
       <header className="grid gap-1">
         <h2 className="text-lg font-bold text-azul">{titulo}</h2>
         {subtitulo && <p className="text-sm text-suave text-pretty">{subtitulo}</p>}
@@ -234,7 +234,7 @@ function Secao({ titulo, subtitulo, children }: { titulo: string; subtitulo?: st
 
 function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
-    <div className="grid gap-1 rounded-2xl border border-linha bg-superficie p-4">
+    <div className="grid gap-1 rounded-folha border border-linha bg-superficie p-4">
       <span className="text-2xl font-extrabold tabular-nums text-azul">{valor}</span>
       <span className="text-xs text-suave text-pretty">{rotulo}</span>
     </div>

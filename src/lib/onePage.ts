@@ -5,11 +5,11 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 
 /** Cor de destaque por tema, como os one pages feitos à mão (cada edital com seu tom). */
 export function corDoTema(tema: string): { forte: string; claro: string } {
-  if (/educa/i.test(tema)) return { forte: "#0b3d91", claro: "#eef2fa" };
+  if (/educa/i.test(tema)) return { forte: "#1e4487", claro: "#e7f0fa" };
   if (/inf[aâ]ncia|adolesc/i.test(tema)) return { forte: "#1d5f7a", claro: "#eaf2f6" };
   if (/periferi|territ/i.test(tema)) return { forte: "#5b3f8c", claro: "#f2eff8" };
   if (/idos/i.test(tema)) return { forte: "#8a4b14", claro: "#f8f1e9" };
-  return { forte: "#b1197c", claro: "#fbeef6" };
+  return { forte: "#b31e83", claro: "#fbeef6" };
 }
 
 /** "R$ 2 mi", "R$ 500 mil", "R$ 30,24 mi". */

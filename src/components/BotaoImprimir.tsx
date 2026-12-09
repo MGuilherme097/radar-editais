@@ -22,7 +22,7 @@ export default function BotaoImprimir({ automatico = false }: { automatico?: boo
     <button
       type="button"
       onClick={() => window.print()}
-      className="rounded-lg border border-azul bg-superficie px-4 py-2 font-semibold text-azul hover:bg-azul-claro"
+      className="rounded-botao border border-azul bg-superficie px-4 py-2 font-semibold text-azul hover:bg-azul-claro"
     >
       Imprimir / salvar PDF
     </button>

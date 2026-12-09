@@ -159,7 +159,7 @@ export default function MatrizAderencia({ o, inicial }: { o: Oportunidade; inici
           type="button"
           onClick={salvar}
           disabled={salvando || !mudou}
-          className="rounded-lg bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro disabled:opacity-50"
+          className="rounded-botao bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro disabled:opacity-50"
         >
           {salvando ? "Salvando…" : "Salvar matriz"}
         </button>
