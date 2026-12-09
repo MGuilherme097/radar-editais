@@ -8,7 +8,6 @@ import Etiquetas from "@/components/Etiquetas";
 import EtapasProposta from "@/components/EtapasProposta";
 import MatrizAderencia from "@/components/MatrizAderencia";
 import SeloAderencia from "@/components/SeloAderencia";
-import FaixaTitulo from "@/components/FaixaTitulo";
 import { IconeAlerta, IconeExterno } from "@/components/Icones";
 import { TextoFaltam } from "@/components/SeloPrazo";
 import StatusDetalhe from "@/components/StatusDetalhe";
@@ -16,7 +15,7 @@ import { lerAcompanhamento, lerOportunidades, lerPares } from "@/lib/armazenamen
 import { marcadosDiferentes, noRadar, outrasFontes } from "@/lib/painelDados";
 import { SITUACOES, financiadorDe, situacaoDe } from "@/lib/financiadores";
 import { localizarNavegador } from "@/lib/navegadorPdf";
-import { dataBr, iniciais, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
+import { dataBr, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
 import { comLugar } from "@/lib/territorio";
 
 const caixa = "rounded-2xl border border-linha bg-superficie p-6";
@@ -52,66 +51,67 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <FaixaTitulo titulo={o.titulo} />
-      <main className="mx-auto grid max-w-7xl gap-5 px-4 py-6 md:px-8">
-        <div className="flex items-center justify-between border-b border-linha pb-2 text-xs font-semibold uppercase">
-          <Link href="/" className="text-suave hover:text-azul">
-            « Voltar
+      {/* Cabeçalho: faixa azul com o título (uma vez só) e o cartão-resumo sobreposto a ela. */}
+      <header className="relative overflow-hidden bg-azul">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_-20%,rgb(177_25_124/0.45),transparent_55%)]"
+        />
+        <div className="relative mx-auto grid max-w-7xl gap-3 px-4 pb-16 pt-5 md:px-8">
+          <Link
+            href="/"
+            className="w-fit text-xs font-semibold text-white/70 transition-colors hover:text-white"
+          >
+            ← Central de editais
           </Link>
-          <span className="font-extrabold normal-case tracking-tight text-linha">radar.</span>
+          <div className="grid gap-1.5">
+            {o.financiador && (
+              <p className="text-xs font-bold uppercase tracking-widest text-magenta-claro">{o.financiador}</p>
+            )}
+            <h1 className="max-w-4xl text-2xl font-bold leading-tight text-white text-balance md:text-3xl">
+              {o.titulo}
+            </h1>
+          </div>
         </div>
+        <div className="relative h-1 bg-magenta" />
+      </header>
 
-        {/* Cabeçalho com faixa pontilhada e selo do financiador, como no Prosas */}
-        <section className="overflow-hidden rounded-2xl border border-linha bg-superficie">
-          <div className="pontilhado h-24 md:h-32" />
-          <div className="flex flex-wrap items-end gap-5 px-6 pb-6">
-            <div
-              aria-hidden
-              className="-mt-14 grid size-28 shrink-0 place-items-center rounded-xl border-4 border-superficie bg-azul text-3xl font-extrabold text-white shadow-md md:-mt-20 md:size-36 md:text-4xl"
+      <main className="mx-auto grid max-w-7xl gap-5 px-4 pb-6 md:px-8">
+        <section
+          aria-label="Resumo do edital"
+          className="relative -mt-11 grid gap-5 rounded-2xl border border-linha bg-superficie p-5 shadow-md md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-8 md:p-6"
+        >
+          <div className="grid gap-0.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-magenta">Inscrições até</span>
+            <span className="text-2xl font-bold tabular-nums text-tinta">
+              {o.prazo ? dataBr(o.prazo) : o.inscricoesContinuas ? "Fluxo contínuo" : "Sem data informada"}
+            </span>
+            <TextoFaltam o={o} />
+          </div>
+          <div className="grid gap-2 md:border-l md:border-linha md:pl-8">
+            <p className="text-sm text-tinta">
+              <span className="font-semibold text-suave">Valor: </span>
+              {valor ?? <span className="italic text-suave">a confirmar no edital</span>}
+            </p>
+            <Etiquetas o={o} />
+            <SeloAderencia o={o} acomp={acompanhamento[o.id]} />
+          </div>
+          <div className="grid gap-2 md:justify-items-end">
+            <a
+              href={o.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-2 rounded-lg bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro"
             >
-              {iniciais(o.financiador || o.titulo)}
-            </div>
-            <div className="grid min-w-0 flex-1 basis-72 gap-2 pt-2">
-              <Etiquetas o={o} />
-              <SeloAderencia o={o} acomp={acompanhamento[o.id]} />
-              <p className="text-xl font-light leading-snug text-tinta text-balance md:text-2xl">{o.titulo}</p>
-            </div>
-            <div className="grid justify-items-end gap-2">
-              <a
-                href={o.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-azul px-4 py-2 text-sm font-semibold text-azul hover:bg-azul-claro"
-              >
-                <IconeExterno className="size-4" />
-                Abrir na fonte
-              </a>
-              <BotaoOnePage id={o.id} pdfNoServidor={localizarNavegador() !== null} />
-            </div>
+              <IconeExterno className="size-4" />
+              Abrir edital na fonte
+            </a>
+            <BotaoOnePage id={o.id} pdfNoServidor={localizarNavegador() !== null} />
           </div>
         </section>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="grid gap-5">
-            {/* Inscrições */}
-            <section className={`${caixa} flex flex-wrap items-center justify-between gap-4`}>
-              <div className="grid gap-0.5">
-                <span className="text-sm font-bold text-magenta">Inscrições até:</span>
-                <span className="text-2xl font-bold tabular-nums text-tinta">
-                  {o.prazo ? dataBr(o.prazo) : o.inscricoesContinuas ? "Fluxo contínuo" : "Sem data informada"}
-                </span>
-                <TextoFaltam o={o} />
-              </div>
-              <a
-                href={o.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-azul px-5 py-2.5 text-sm font-bold text-white hover:bg-azul-escuro"
-              >
-                <IconeExterno className="size-4" />
-                Acessar
-              </a>
-            </section>
 
             <section className={`${caixa} grid gap-6`}>
               {semResumo && (
@@ -122,7 +122,6 @@ export default async function PaginaEdital({ params }: { params: Promise<{ id: s
                 </p>
               )}
               <Secao titulo="Sobre">{o.objetivo || aConfirmar}</Secao>
-              <Secao titulo="Valor">{valor ?? aConfirmar}</Secao>
               <Secao titulo="Quem pode participar">{o.quemPode || aConfirmar}</Secao>
               {o.contrapartida && <Secao titulo="Contrapartida">{o.contrapartida}</Secao>}
               {o.pontosAtencao.length > 0 && (
