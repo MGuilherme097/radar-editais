@@ -250,10 +250,10 @@ export const LINHAS: Linha[] = [
   },
   {
     // 09/12/2026: nota 7 -> 8 e acima de "Educação básica" (senão "letramento" leva o edital para lá). Interesse
-    // da diretoria em programas para idosos (saúde física e mental, letramento), ligados ao LIPPS 2027.
+    // da diretoria em programas para idosos (saúde física e mental, letramento), ligados ao LIPPE 2027.
     tema: "Pessoa idosa",
     nota: 8,
-    descricao: "Programas para idosos: letramento (digital, financeiro, em saúde), saúde física e mental, conselhos da pessoa idosa. Conecta com o LIPPS 2027.",
+    descricao: "Programas para idosos: letramento (digital, financeiro, em saúde), saúde física e mental, conselhos da pessoa idosa. Conecta com o LIPPE 2027.",
     exemplos: ["idosos", "envelhecimento ativo e saudável", "longevidade", "terceira idade", "letramento em saúde", "universidade aberta à terceira idade", "conselho e fundo do idoso", "60+"],
     termos:
       /\b(idos[oa]s?|envelhec\w*|longevidade|terceira idade|melhor idade|unati|universidade aberta (a|da) terceira idade|letramento em saude|educacao em saude|cmdpi|conselho do idoso|fundo do idoso)\b|\b60 ?\+/,
@@ -321,7 +321,7 @@ export const FORA_DO_PERFIL: { motivo: string; exemplos: string[]; termos: RegEx
     // ILPI de Recife (18/11/2026): "Serviço de Acolhimento a Pessoas Idosas em Instituição de Longa Permanência"
     // 23/11/2026: Centro-Dia de proteção social especial (Indaiatuba) e "atendimento a pessoas idosas" com o fundo
     // do idoso (Mariópolis): execução de serviço local, não projeto educativo.
-    // 09/12/2026: abrandado para programas com idosos (LIPPS 2027). Saíram daqui "atendimento a pessoas idosas"
+    // 09/12/2026: abrandado para programas com idosos (LIPPE 2027). Saíram daqui "atendimento a pessoas idosas"
     // (objeto genérico dos fundos do idoso), "proteção social básica", "serviços socioassistenciais" e
     // convivência/SCFV: entram com alerta (ver ATENCAO_SERVICO). Seguem fora o acolhimento institucional e a
     // proteção especial.
