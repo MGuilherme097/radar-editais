@@ -95,6 +95,21 @@ const FONTES: Fonte[] = [
   })),
 ];
 
+/**
+ * Tempo-limite de cada fonte. A rota tem 60 s (maxDuration): uma fonte lenta não pode segurar as outras.
+ * Em 14/12/2026 o Portal de BH levou 306 s e o Transferegov 160 s, e a coleta inteira caía sem gravar nada.
+ * A fonte que estoura conta como falha (aparece em "semLeitura") e as demais entram normalmente.
+ */
+const LIMITE_POR_FONTE_MS = 40_000;
+
+function comLimite<T>(p: Promise<T>, ms: number, nome: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const estouro = new Promise<never>((_, rejeitar) => {
+    timer = setTimeout(() => rejeitar(new Error(`${nome}: sem resposta em ${ms / 1000} s`)), ms);
+  });
+  return Promise.race([p, estouro]).finally(() => clearTimeout(timer));
+}
+
 export async function executarColeta({ simular = false } = {}): Promise<ResultadoColeta> {
   const em = new Date().toISOString();
   try {
@@ -106,7 +121,7 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
     ]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
 
-    const resultados = await Promise.allSettled(FONTES.map((f) => f.rodar(porId, em)));
+    const resultados = await Promise.allSettled(FONTES.map((f) => comLimite(f.rodar(porId, em), LIMITE_POR_FONTE_MS, f.nome)));
     const colhidos = resultados.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
     const falhas = resultados.flatMap((r, i) =>
       r.status === "rejected"
