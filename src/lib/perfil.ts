@@ -234,19 +234,21 @@ export const LINHAS: Linha[] = [
     tema: "Temas transversais",
     nota: 9,
     descricao: "Os temas das ênfases e eletivas dos cursos: o coração do repertório.",
-    exemplos: ["educação financeira", "projeto de vida", "tecnologias digitais", "IA na educação", "socioemocional", "acolhimento psicossocial e escuta", "saúde mental na escola", "clima escolar", "cultura de paz", "neurociência", "metodologias ativas", "consumo consciente", "golpes financeiros"],
+    exemplos: ["educação financeira", "projeto de vida", "tecnologias digitais", "IA na educação", "socioemocional", "acolhimento psicossocial e escuta", "saúde mental na escola", "clima escolar", "cultura de paz", "neurociência", "metodologias ativas", "consumo consciente", "golpes financeiros", "inovação educacional"],
     // Temas das ênfases e eletivas (matrizes curriculares 2025-2026 e extensões 2026).
     termos:
-      /\b(educacao financeira|financas pessoais|cidadania financeira|comportamento financeiro|consumo consciente|educacao para o consumo|(golpes|fraudes) (financeir|digita)\w*|projeto de vida|proposito de vida|tecnologias? digita\w*|educacao digital|letramento digital|cultura digital|inclusao digital|competencias? digita\w*|seguranca digital|inteligencia artificial na educacao|ia na educacao|socioemociona\w*|acolhimento psicossocial|escuta (qualificada|ativa|psicossocial)|saude emocional|bem-estar emocional|educacao empreendedora|neurociencia\w*|saude mental (escolar|na escola|de (estudantes|professores|educadores))|clima escolar|convivencia escolar|cultura de paz|praticas restaurativas|mediacao de conflitos|metodologias ativas|gamificacao)\b/,
+      /\b(educacao financeira|financas pessoais|cidadania financeira|comportamento financeiro|consumo consciente|educacao para o consumo|(golpes|fraudes) (financeir|digita)\w*|projeto de vida|proposito de vida|tecnologias? digita\w*|educacao digital|letramento digital|cultura digital|inclusao digital|competencias? digita\w*|seguranca digital|inteligencia artificial na educacao|ia na educacao|socioemociona\w*|acolhimento psicossocial|escuta (qualificada|ativa|psicossocial)|saude emocional|bem-estar emocional|educacao empreendedora|neurociencia\w*|saude mental (escolar|na escola|de (estudantes|professores|educadores))|clima escolar|convivencia escolar|cultura de paz|praticas restaurativas|mediacao de conflitos|metodologias ativas|gamificacao|inovacao (educaciona\w*|pedagogica|na educacao|e aprendizagem)|tecnologias? educaciona\w*|tecnologias? (e inovacao )?na educacao)\b/,
   },
   {
     tema: "Formação de professores",
     nota: 9,
     descricao: "O público das pós e extensões e as parcerias com as redes: o núcleo da atuação desde 2021.",
-    exemplos: ["formação continuada", "professores", "coordenação pedagógica", "diretores e vice-diretores", "gestão democrática", "gestão da aprendizagem", "Secretarias de Educação", "UNDIME", "currículo e BNCC", "políticas educacionais"],
+    exemplos: ["formação continuada", "professores", "coordenação pedagógica", "diretores e vice-diretores", "gestão democrática", "gestão da aprendizagem", "Secretarias de Educação", "UNDIME", "currículo e BNCC", "políticas educacionais", "gestão educacional e pedagógica", "valorização profissional", "planejamento e financiamento da educação"],
     // Inclui todo o público das pós: coordenação, direção, vice-direção e gestores das Secretarias.
+    // 15/12/2026: termos do mapa de temas enviado pelo usuário (gestão educacional/pedagógica, valorização
+    // profissional, planejamento e financiamento da educação, indicadores educacionais).
     termos:
-      /\b(formacao (continuada|docente|em servico|de (professores|educadores|gestores|docentes|diretores|coordenadores))|professor\w*|docentes?|educadores|coordena\w* pedagogic\w*|diretor(es|as)? escola\w*|vice-?dire\w*|gestores escolares|gestao escolar|gestao democratica|lideranca (educacional|escolar|pedagogica)|gestao da aprendizagem|gestores? (municipa\w* )?(da|de) educacao|tecnicos das secretarias|undime|consed|secretarias? (estadua\w* |municipa\w* )?de educacao|politicas? (publicas? )?educaciona\w*|redes? (publicas? |municipa\w* |estadua\w* )?de ensino|matriz(es)? curricular\w*|curriculo|bncc|bnc-?(formacao|diretor)|projeto politico-?pedagogico)\b/,
+      /\b(formacao (continuada|docente|em servico|de (professores|educadores|gestores|docentes|diretores|coordenadores))|professor\w*|docentes?|educadores|coordena\w* pedagogic\w*|diretor(es|as)? escola\w*|vice-?dire\w*|gestores escolares|gestao escolar|gestao democratica|lideranca (educacional|escolar|pedagogica)|gestao da aprendizagem|gestores? (municipa\w* )?(da|de) educacao|tecnicos das secretarias|undime|consed|secretarias? (estadua\w* |municipa\w* )?de educacao|politicas? (publicas? )?educaciona\w*|redes? (publicas? |municipa\w* |estadua\w* )?de ensino|matriz(es)? curricular\w*|curriculo|bncc|bnc-?(formacao|diretor)|projeto politico-?pedagogico|gestao (educaciona\w*|pedagogica)|gestao de pessoas (na|da) (educacao|escola|rede)|valorizacao (profissional|docente|do magisterio|dos (profissionais|trabalhadores) da educacao)|planejamento educaciona\w*|financiamento da educacao|fundeb|indicadores (educaciona\w*|da educacao))\b/,
   },
   {
     // 09/12/2026: nota 7 -> 8 e acima de "Educação básica" (senão "letramento" leva o edital para lá). Interesse
@@ -262,9 +264,9 @@ export const LINHAS: Linha[] = [
     tema: "Educação básica",
     nota: 8,
     descricao: "Escola pública e aprendizagem dos estudantes, alcançados por meio dos professores.",
-    exemplos: ["escolas", "alfabetização", "recomposição das aprendizagens", "ensino fundamental e médio", "educação especial e inclusiva", "protagonismo juvenil", "avaliação educacional", "material didático"],
+    exemplos: ["escolas", "alfabetização", "recomposição das aprendizagens", "ensino fundamental e médio", "educação especial e inclusiva", "protagonismo juvenil", "avaliação educacional", "material didático", "permanência escolar", "equidade educacional", "educação profissional e tecnológica (EPT)", "relação escola-família-comunidade"],
     termos:
-      /\b(educacao basica|escolas?|escolar\w*|alfabetiza\w*|recomposicao (das )?aprendizage\w*|ensino (fundamental|medio)|educacao infantil|eja|educacao (especial|inclusiva)|pedagogic\w*|letramento|aprendizagem|estudantes|alunos|protagonismo (juvenil|estudantil)|recursos educaciona\w*|materia(l|is) didatic\w*|avaliacao (educacional|em larga escala|externa))\b/,
+      /\b(educacao basica|escolas?|escolar\w*|alfabetiza\w*|recomposicao (das )?aprendizage\w*|ensino (fundamental|medio)|educacao infantil|eja|educacao (especial|inclusiva)|pedagogic\w*|letramento|aprendizagem|estudantes|alunos|protagonismo (juvenil|estudantil)|recursos educaciona\w*|materia(l|is) didatic\w*|avaliacao (educacional|em larga escala|externa|da aprendizagem|diagnostica|formativa)|permanencia (escolar|estudantil|na escola)|acesso e permanencia|equidade (educaciona\w*|na educacao|escolar)|educacao profissional( e tecnologica)?|ept|escola[- ]familia(-comunidade)?|familias? (e|na) escola|relacao (entre )?escola e familia)\b/,
   },
   {
     // Oferta nova (pós EDUAMB e extensão no Pará em construção). Só a educação ambiental; restauração, bacias etc.
