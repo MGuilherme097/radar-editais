@@ -2,6 +2,7 @@
 // Cada fonte roda separada: se uma falhar, as outras seguem e a falha aparece no topo do app.
 import {
   gravarColeta,
+  gravarRecusas,
   lerAcompanhamento,
   lerOportunidades,
   lerPares,
@@ -17,6 +18,7 @@ import { coletarDOU, FONTE_DOU } from "@/lib/coletaDOU";
 import { coletarPortal, PORTAIS } from "@/lib/coletaNoticias";
 import { excluido, listarAbertosProsas, paraOportunidade, triar, triarTexto } from "@/lib/coletaProsas";
 import { coletarTransferegov, FONTE_TRANSFEREGOV } from "@/lib/coletaTransferegov";
+import { anotarRecusa, recolherRecusas } from "@/lib/recusas";
 import { duplicadas, lidoNaFonte, saiDoRadar, statusDe } from "@/lib/radar";
 import { comLugar, foraDoTerritorio } from "@/lib/territorio";
 import type { Oportunidade } from "@/types/oportunidade";
@@ -44,6 +46,7 @@ async function doProsas(porId: Map<string, Oportunidade>, em: string): Promise<C
     if (e.prazo && e.prazo < em.slice(0, 10)) continue;
     const t = triar(e);
     if (t) candidatas.push(paraOportunidade(e, t, em));
+    else anotarRecusa("Prosas", e.titulo, e.titulo, `https://produtos.prosas.com.br/editais/edital?edital_id=${e.id}`);
   }
   return { fonte: "Prosas", vistos: abertos.length, candidatas, prazos };
 }
@@ -121,6 +124,7 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
     ]);
     const porId = new Map(atuais.map((o) => [o.id, o]));
 
+    recolherRecusas(); // descarta sobra de uma coleta anterior que caiu no meio
     const resultados = await Promise.allSettled(FONTES.map((f) => comLimite(f.rodar(porId, em), LIMITE_POR_FONTE_MS, f.nome)));
     const colhidos = resultados.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
     const falhas = resultados.flatMap((r, i) =>
@@ -202,7 +206,13 @@ export async function executarColeta({ simular = false } = {}): Promise<Resultad
       ...(falhas.length ? { falhas } : {}),
       porFonte,
     };
-    if (!simular) await gravarColeta(entram, ajustes, info, remover);
+    // Recusados pela régua do perfil (camada "Ficou de fora" do Mapa de temas). Uma fonte que estourou o
+    // tempo-limite pode ter anotado parte: vale assim mesmo, são só títulos.
+    const recusas = recolherRecusas();
+    if (!simular) {
+      await gravarColeta(entram, ajustes, info, remover);
+      await gravarRecusas(recusas, em).catch(() => undefined); // não derruba a coleta
+    }
     return { ...info, titulosNovos: entram.map((o) => o.titulo), prazosAtualizados: Object.keys(prazos).length };
   } catch (e) {
     const info: InfoColeta = {

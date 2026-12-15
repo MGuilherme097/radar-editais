@@ -16,6 +16,7 @@
 import type { Oportunidade } from "../types/oportunidade";
 import { prazoDoTexto } from "./coletaNoticias.ts";
 import { triarTexto } from "./coletaProsas.ts";
+import { anotarRecusa } from "./recusas.ts";
 
 export const FONTE_DOESP = "Diário Oficial do Estado de São Paulo";
 const API = "https://do-api-web-search.doe.sp.gov.br/v2";
@@ -225,7 +226,10 @@ export function paraOportunidade(h: Achado, pub: Publicacao, agora: string): Opo
   // O título do DOE-SP é genérico e o objeto às vezes não aparece com esse nome: a régua lê também o
   // começo do texto (o filtro da fonte já garantiu que é seleção aberta para OSC).
   const t = triarTexto(`${tituloOriginal}: ${objeto ?? ""}`, `${orgao} ${texto.slice(0, 800)}`);
-  if (!t) return null;
+  if (!t) {
+    anotarRecusa(FONTE_DOESP, titulo, `${tituloOriginal}: ${objeto ?? ""}`, `${SITE}/${h.slug || pub.slug}`);
+    return null;
+  }
 
   const publicado = (pub.date || h.date || "").slice(0, 10) || null;
   const hoje = agora.slice(0, 10);

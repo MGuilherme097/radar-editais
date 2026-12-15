@@ -10,9 +10,11 @@
 //   radar:coleta          string  JSON com o resultado da última coleta automática
 //   radar:historico       hash    id -> JSON resumido de todo edital que passou pelo radar (desde 16/11/2026)
 //   radar:pares           hash    chavePar(a, b) -> JSON da decisão da equipe: mesmo edital ou diferentes (desde 07/12/2026)
+//   radar:recusas         string  JSON com os editais que a régua do perfil recusou nos últimos 30 dias (desde 15/12/2026)
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { lidoNaFonte } from "@/lib/radar";
+import { DIAS_RECUSAS, type Recusa, type RecusaGuardada } from "@/lib/recusas";
 import type {
   Acompanhamento,
   Descarte,
@@ -32,6 +34,7 @@ const CHAVES = {
   coleta: "radar:coleta",
   historico: "radar:historico",
   pares: "radar:pares",
+  recusas: "radar:recusas",
 } as const;
 
 /** Só o que o dashboard usa (o histórico cresce sempre: guardar pouco). */
@@ -239,6 +242,34 @@ export async function lerHistorico(): Promise<Resumo[]> {
   const saida: Resumo[] = [];
   for (let i = 1; i < lista.length; i += 2) saida.push(JSON.parse(lista[i]) as Resumo);
   return saida;
+}
+
+/** Editais recusados pela régua do perfil, para a camada "Ficou de fora" do Mapa de temas. */
+export async function lerRecusas(): Promise<RecusaGuardada[]> {
+  if (!usandoRedis) return lerJson<RecusaGuardada[]>("recusas.json", []);
+  const [json] = await redis(["GET", CHAVES.recusas]);
+  return typeof json === "string" ? (JSON.parse(json) as RecusaGuardada[]) : [];
+}
+
+/**
+ * Junta as recusas desta coleta às guardadas: a mesma (fonte + título) atualiza a última vez em que foi vista;
+ * some quem não aparece há mais de DIAS_RECUSAS dias. Só a coleta grava (uma vez por dia).
+ */
+export async function gravarRecusas(novas: Recusa[], em: string): Promise<void> {
+  const chave = (r: Recusa) => `${r.fonte}|${r.titulo.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()}`;
+  const limite = new Date(Date.parse(em) - DIAS_RECUSAS * 86_400_000).toISOString();
+  const mapa = new Map((await lerRecusas()).filter((r) => r.ultimaVez >= limite).map((r) => [chave(r), r]));
+  for (const r of novas) {
+    const antes = mapa.get(chave(r));
+    mapa.set(chave(r), { ...r, primeiraVez: antes?.primeiraVez ?? em, ultimaVez: em });
+  }
+  // Trava de tamanho: as vistas mais recentemente ficam.
+  const lista = [...mapa.values()].sort((a, b) => b.ultimaVez.localeCompare(a.ultimaVez)).slice(0, 4000);
+  if (usandoRedis) {
+    await redis(["SET", CHAVES.recusas, JSON.stringify(lista)]);
+    return;
+  }
+  await gravarJson("recusas.json", lista);
 }
 
 export async function registrarFalhaColeta(info: InfoColeta): Promise<void> {

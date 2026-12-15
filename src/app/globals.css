@@ -27,6 +27,8 @@
   --color-breve-claro: var(--breve-claro);
   --color-ok: var(--ok);
   --color-ok-claro: var(--ok-claro);
+  --color-mapa-perfil: var(--mapa-perfil);
+  --color-mapa-radar: var(--mapa-radar);
 
   /* O site usa a AmsiPro (paga); aqui vai a Figtree, gratuita e do mesmo desenho geométrico.
      Para trocar pela AmsiPro quando a comunicação mandar os arquivos: só esta linha e o layout raiz. */
@@ -82,6 +84,9 @@ h3 {
   --breve-claro: #fff4dc;
   --ok: #1d7a46;
   --ok-claro: #e5f5ec;
+  /* Mapa de temas (validadas em contraste e daltonismo, 15/12/2026): termo do perfil e termo que também está no radar. */
+  --mapa-perfil: #b31e83;
+  --mapa-radar: #0b7fab;
 }
 
 /* Tema escuro: marinho profundo da marca. Só na tela: a impressão sai sempre clara. */
@@ -108,6 +113,8 @@ h3 {
     --breve-claro: #3a2a0c;
     --ok: #3fae6d;
     --ok-claro: #11331f;
+    --mapa-perfil: #e06bb3;
+    --mapa-radar: #22a8d8;
   }
 }
 

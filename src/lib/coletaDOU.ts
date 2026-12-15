@@ -11,6 +11,7 @@ import { inflateRawSync } from "node:zlib";
 import type { Oportunidade } from "../types/oportunidade";
 import { prazoDoTexto } from "./coletaNoticias.ts";
 import { triarTexto } from "./coletaProsas.ts";
+import { anotarRecusa } from "./recusas.ts";
 
 export const FONTE_DOU = "Diário Oficial da União (INLABS)";
 const SITE = "https://inlabs.in.gov.br";
@@ -181,7 +182,10 @@ export function analisarXml(xmls: string[], conhecidos: Set<string>, agora: stri
     const objeto = objetoDe(m.texto, m.identifica);
     const quem = financiador(m.orgao);
     const t = triarTexto(`${m.identifica}: ${objeto}`, quem);
-    if (!t) continue;
+    if (!t) {
+      anotarRecusa(FONTE_DOU, `${m.identifica || m.tipo}: ${objeto}`, `${m.identifica}: ${objeto}`, m.link || null);
+      continue;
+    }
     const prazo = m.publicado ? prazoDoTexto(m.texto, m.publicado) : null;
     if (prazo && prazo < hoje) continue;
     const federal = !m.orgao.startsWith("Prefeituras");
