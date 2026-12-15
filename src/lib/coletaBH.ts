@@ -9,6 +9,7 @@
 import type { Oportunidade } from "../types/oportunidade";
 import { prazoDoTexto } from "./coletaNoticias.ts";
 import { triarTexto } from "./coletaProsas.ts";
+import { anotarRecusa } from "./recusas.ts";
 
 export const FONTE_BH = "Prefeitura de Belo Horizonte — Portal das Parcerias";
 const SITE = "https://prefeitura.pbh.gov.br";
@@ -77,6 +78,7 @@ export async function coletarBH(conhecidos: Set<string>, agora: string) {
   for (const l of linhas) {
     // Triagem pelo objeto antes de abrir a página (economiza acessos).
     const t = triarTexto(l.objeto);
+    if (!t) anotarRecusa(FONTE_BH, l.objeto, l.objeto, l.url);
     if (!t || lidos >= MAX_LEITURAS) continue;
     lidos++;
     const html = await baixar(l.url);

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import FaixaTitulo from "@/components/FaixaTitulo";
-import { IconeGrade, IconeGrafico } from "@/components/Icones";
+import { IconeBussola, IconeGrade, IconeGrafico } from "@/components/Icones";
 import { carregarDashboard } from "@/lib/painelDados";
 import { reais } from "@/lib/radar";
 
 const numero = (n: number) => n.toLocaleString("pt-BR");
 
-/** Escolha entre as duas telas do Dashboard. */
+/** Escolha entre as telas do Dashboard. */
 export default async function PaginaDashboard() {
   await connection(); // lê os dados a cada acesso, não no build
   const { radar, gestao } = await carregarDashboard();
@@ -19,6 +19,13 @@ export default async function PaginaDashboard() {
       texto: "Editais abertos por tema, estado, prazo e fonte, e editais prospectados por ano.",
       resumo: `${numero(radar.abertas)} abertas · ${numero(radar.novasSemana)} novas na semana`,
       Icone: IconeGrade,
+    },
+    {
+      href: "/dashboard/temas",
+      titulo: "Mapa de temas",
+      texto: "Os temas que mais aparecem nos editais: os do radar e os que a triagem deixou de fora.",
+      resumo: "Para achar temas novos de prospecção",
+      Icone: IconeBussola,
     },
     {
       href: "/dashboard/gestao",
@@ -33,7 +40,7 @@ export default async function PaginaDashboard() {
     <>
       <FaixaTitulo titulo="Dashboard de editais" />
       <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8 md:px-8">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           {botoes.map(({ href, titulo, texto, resumo, Icone }) => (
             <Link
               key={href}

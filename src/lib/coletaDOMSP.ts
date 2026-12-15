@@ -14,6 +14,7 @@
 import type { Oportunidade } from "../types/oportunidade";
 import { eSelecaoAberta, objetoDe, prazoDe, textoDoHtml } from "./coletaDOESP.ts";
 import { triarTexto } from "./coletaProsas.ts";
+import { anotarRecusa } from "./recusas.ts";
 
 export const FONTE_DOMSP = "Diário Oficial da Cidade de São Paulo";
 const SITE = "https://diariooficial.prefeitura.sp.gov.br/";
@@ -201,7 +202,10 @@ export function paraOportunidade(h: Achado, texto: string, agora: string): Oport
     ? `${cabeca}: ${objeto.slice(0, 110)}${objeto.length > 110 ? "…" : ""}`
     : `${cabeca} — ${h.orgao}`;
   const t = triarTexto(`${cabeca}: ${objeto ?? ""}`, `${orgao} ${texto.slice(0, 800)}`);
-  if (!t) return null;
+  if (!t) {
+    anotarRecusa(FONTE_DOMSP, titulo, `${cabeca}: ${objeto ?? ""}`, h.link);
+    return null;
+  }
 
   const hoje = agora.slice(0, 10);
   const prazo = h.publicado ? (prazoDoCronograma(texto, h.publicado) ?? prazoDe(texto, h.publicado)) : null;

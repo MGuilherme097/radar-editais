@@ -47,3 +47,4 @@ externos/
 # resultado da última coleta quando o app roda sem Upstash
 /data/coleta.json
 /data/pares.json
+/data/recusas.json
