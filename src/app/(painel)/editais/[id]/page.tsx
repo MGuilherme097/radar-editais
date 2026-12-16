@@ -14,7 +14,8 @@ import { TextoFaltam } from "@/components/SeloPrazo";
 import StatusDetalhe from "@/components/StatusDetalhe";
 import { lerAcompanhamento, lerOportunidades, lerPares } from "@/lib/armazenamento";
 import { marcadosDiferentes, noRadar, outrasFontes } from "@/lib/painelDados";
-import { SITUACOES, financiadorDe, situacaoDe } from "@/lib/financiadores";
+import { SITUACOES, financiadorDe, paraVisitante, situacaoDe } from "@/lib/financiadores";
+import { lerModo } from "@/lib/modo";
 import { localizarNavegador } from "@/lib/navegadorPdf";
 import { dataBr, lidoNaFonte, proximoPasso, textoValor } from "@/lib/radar";
 import { comLugar } from "@/lib/territorio";
@@ -35,13 +36,20 @@ const aConfirmar = <span className="italic text-suave">A confirmar no edital.</s
 export default async function PaginaEdital({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
-  const [oportunidades, acompanhamento, pares] = await Promise.all([lerOportunidades(), lerAcompanhamento(), lerPares()]);
+  const [oportunidades, acompanhamento, pares, modo] = await Promise.all([
+    lerOportunidades(),
+    lerAcompanhamento(),
+    lerPares(),
+    lerModo(),
+  ]);
   const achada = oportunidades.find((x) => x.id === decodeURIComponent(id));
   if (!achada) notFound();
   const o = comLugar(achada); // preenche o Local quando a fonte não traz
 
   const valor = textoValor(o);
-  const ficha = financiadorDe(o.financiador);
+  // Fora do modo proprietário, só relações comprovadas por fonte aberta (lib/financiadores.ts).
+  const fichaCompleta = financiadorDe(o.financiador);
+  const ficha = fichaCompleta && (modo.dev ? fichaCompleta : paraVisitante(fichaCompleta));
   const semResumo = !o.objetivo && !o.quemPode;
   // Cópias em outras fontes (regra automática ou decisão da equipe) e opções para "É cópia de…".
   const outras = outrasFontes(achada, oportunidades, pares);

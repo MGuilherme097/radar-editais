@@ -446,6 +446,25 @@ export function financiadorDe(nomeNoEdital: string | null | undefined): Financia
   );
 }
 
+/**
+ * Versão do financiador para quem NÃO está no modo proprietário (lib/modo.ts).
+ * A lista de contratos da equipe é interna: some a fonte e, nas parcerias que a citam,
+ * somem vigência e objeto. Parceria sem fonte aberta some inteira, e o financiador
+ * sem nenhuma fonte aberta também (null).
+ * A situação ("Financia hoje", "Já financiou") é calculada antes, com a vigência completa.
+ */
+export function paraVisitante(f: Financiador): Financiador | null {
+  const parcerias = f.parcerias
+    .filter((p) => p.fontes.some((fo) => !fo.interna))
+    .map((p) => {
+      if (!p.fontes.some((fo) => fo.interna)) return p;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { inicio, termino, descricao, ...aberto } = p;
+      return { ...aberto, fontes: p.fontes.filter((fo) => !fo.interna) };
+    });
+  return parcerias.length ? { ...f, situacao: situacaoDe(f), parcerias } : null;
+}
+
 export const totalDivulgado = (f: Financiador) => f.parcerias.reduce((s, p) => s + (p.valor ?? 0), 0);
 
 /** Ano mais recente de término (ou de início) entre as parcerias: para ordenar quem financiou por último. */
