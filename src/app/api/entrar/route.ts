@@ -1,5 +1,15 @@
 import { NextResponse } from "next/server";
-import { COOKIE_SESSAO, DURACAO_SESSAO, senhaConfere, senhaConfigurada, tokenDaSessao } from "@/lib/sessao";
+import {
+  COOKIE_DEV,
+  COOKIE_PREVIA,
+  COOKIE_SESSAO,
+  DURACAO_SESSAO,
+  senhaConfere,
+  senhaConfigurada,
+  senhaDevConfere,
+  tokenDaSessao,
+  tokenDev,
+} from "@/lib/sessao";
 
 /**
  * Só aceita voltar para caminhos do próprio site.
@@ -25,7 +35,9 @@ export async function POST(req: Request) {
 
   if (!senhaConfigurada()) return NextResponse.redirect(new URL(destino, req.url), 303);
 
-  if (!senhaConfere(senha)) {
+  // A senha de proprietário também abre o app (dá a sessão da equipe + o modo dev).
+  const dono = senhaDevConfere(senha);
+  if (!dono && !senhaConfere(senha)) {
     await new Promise((r) => setTimeout(r, 1000)); // freia tentativas em série
     const volta = new URL("/entrar", req.url);
     volta.searchParams.set("erro", "1");
@@ -34,12 +46,17 @@ export async function POST(req: Request) {
   }
 
   const resposta = NextResponse.redirect(new URL(destino, req.url), 303);
-  resposta.cookies.set(COOKIE_SESSAO, tokenDaSessao(), {
+  const opcoes = {
     httpOnly: true,
     secure: new URL(req.url).protocol === "https:",
-    sameSite: "lax",
+    sameSite: "lax" as const,
     path: "/",
     maxAge: DURACAO_SESSAO,
-  });
+  };
+  resposta.cookies.set(COOKIE_SESSAO, tokenDaSessao(), opcoes);
+  // Entrar com a senha da equipe no mesmo navegador tira o modo dev.
+  if (dono) resposta.cookies.set(COOKIE_DEV, tokenDev(), opcoes);
+  else resposta.cookies.delete(COOKIE_DEV);
+  resposta.cookies.delete(COOKIE_PREVIA);
   return resposta;
 }

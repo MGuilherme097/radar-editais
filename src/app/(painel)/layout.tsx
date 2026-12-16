@@ -3,10 +3,13 @@ import Link from "next/link";
 import BotaoTema from "@/components/BotaoTema";
 import MenuLateral from "@/components/MenuLateral";
 import SinoNotificacoes from "@/components/SinoNotificacoes";
+import BotaoModo from "@/components/BotaoModo";
+import { lerModo } from "@/lib/modo";
 import { senhaConfigurada } from "@/lib/sessao";
 
 /** Casca do painel: barra de topo + menu lateral. */
-export default function LayoutPainel({ children }: { children: ReactNode }) {
+export default async function LayoutPainel({ children }: { children: ReactNode }) {
+  const modo = await lerModo();
   return (
     <>
       {/* Altura fixa (h-14): o menu lateral gruda logo abaixo dela. */}
@@ -24,6 +27,7 @@ export default function LayoutPainel({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
+            {modo.dono && <BotaoModo previa={modo.previa} />}
             <BotaoTema />
             <SinoNotificacoes />
             {senhaConfigurada() && (
