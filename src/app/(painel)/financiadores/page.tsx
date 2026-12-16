@@ -10,6 +10,7 @@ import {
   diasParaTerminar,
   financiadorDe,
   ordenar,
+  paraVisitante,
   renovacaoProxima,
   situacaoDe,
   vigente,
@@ -18,6 +19,7 @@ import {
   type Parceria,
   type TipoFinanciador,
 } from "@/lib/financiadores";
+import { lerModo } from "@/lib/modo";
 import { noRadar } from "@/lib/painelDados";
 import { dataBr, iniciais } from "@/lib/radar";
 import type { Oportunidade } from "@/types/oportunidade";
@@ -27,10 +29,18 @@ const reaisCentavos = (v: number) => v.toLocaleString("pt-BR", { style: "currenc
 /**
  * Financiadores do Instituto: um card por organização, separados por tipo.
  * Tudo vem de src/lib/financiadores.ts (só fontes abertas, sem nomes de pessoas).
+ * Fora do modo proprietário (lib/modo.ts): sem os avisos de renovação e sem os dados da
+ * lista interna de contratos (vigência, objeto, parcerias que só ela comprova).
  */
 export default async function PaginaFinanciadores() {
   await connection();
-  const [todas, acompanhamento, pares] = await Promise.all([lerOportunidades(), lerAcompanhamento(), lerPares()]);
+  const [todas, acompanhamento, pares, modo] = await Promise.all([
+    lerOportunidades(),
+    lerAcompanhamento(),
+    lerPares(),
+    lerModo(),
+  ]);
+  const lista = modo.dev ? FINANCIADORES : FINANCIADORES.map(paraVisitante).filter((f): f is Financiador => f != null);
   const radar = noRadar(todas, acompanhamento, pares);
   const editaisDe = new Map<string, Oportunidade[]>();
   for (const o of radar) {
@@ -38,16 +48,18 @@ export default async function PaginaFinanciadores() {
     if (f) editaisDe.set(f.id, [...(editaisDe.get(f.id) ?? []), o]);
   }
 
-  const atuais = FINANCIADORES.filter((f) => situacaoDe(f) === "atual");
-  const retomar = FINANCIADORES.filter((f) => situacaoDe(f) === "anterior" && f.tipo !== "contratante");
-  const comValor = FINANCIADORES.flatMap((f) => f.parcerias).filter((p) => p.valor != null).length;
-  const totalParcerias = FINANCIADORES.reduce((s, f) => s + f.parcerias.length, 0);
-  const total = FINANCIADORES.reduce((s, f) => s + totalDivulgado(f), 0);
-  // Mais urgente primeiro.
-  const renovar = FINANCIADORES.flatMap((f) => f.parcerias.filter((p) => renovacaoProxima(p)).map((p) => ({ f, p }))).sort(
-    (a, b) => (diasParaTerminar(a.p) ?? 0) - (diasParaTerminar(b.p) ?? 0),
-  );
-  const tipos = (Object.keys(TIPOS) as TipoFinanciador[]).filter((t) => FINANCIADORES.some((f) => f.tipo === t));
+  const atuais = lista.filter((f) => situacaoDe(f) === "atual");
+  const retomar = lista.filter((f) => situacaoDe(f) === "anterior" && f.tipo !== "contratante");
+  const comValor = lista.flatMap((f) => f.parcerias).filter((p) => p.valor != null).length;
+  const totalParcerias = lista.reduce((s, f) => s + f.parcerias.length, 0);
+  const total = lista.reduce((s, f) => s + totalDivulgado(f), 0);
+  // Mais urgente primeiro. Só o proprietário vê (informação de decisão da equipe de projetos).
+  const renovar = modo.dev
+    ? lista
+        .flatMap((f) => f.parcerias.filter((p) => renovacaoProxima(p)).map((p) => ({ f, p })))
+        .sort((a, b) => (diasParaTerminar(a.p) ?? 0) - (diasParaTerminar(b.p) ?? 0))
+    : [];
+  const tipos = (Object.keys(TIPOS) as TipoFinanciador[]).filter((t) => lista.some((f) => f.tipo === t));
 
   return (
     <>
@@ -58,14 +70,20 @@ export default async function PaginaFinanciadores() {
           <h2 className="text-xl font-bold text-balance md:text-2xl">Quem financia e já financiou o Instituto</h2>
           <p className="text-sm text-suave text-pretty">
             Valores só de fontes abertas (portais de transparência, sites oficiais, relatório publicado), citadas em cada
-            card. A lista de contratos da equipe confirma a relação e descreve o objeto, mas seus valores não entram. Cada
-            ficha registra a organização, nunca pessoas.
+            card.{" "}
+            {modo.dev
+              ? "A lista de contratos da equipe confirma a relação e descreve o objeto, mas seus valores não entram. "
+              : ""}
+            Cada ficha registra a organização, nunca pessoas.
           </p>
         </section>
 
-        <section aria-label="Resumo em números" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <section
+          aria-label="Resumo em números"
+          className={`grid grid-cols-2 gap-3 ${modo.dev ? "md:grid-cols-4" : "md:grid-cols-3"}`}
+        >
           <Numero
-            valor={String(FINANCIADORES.length)}
+            valor={String(lista.length)}
             rotulo={`organizações: ${atuais.length} financiam hoje, ${retomar.length} já financiaram (relação a retomar)`}
           />
           <Numero valor={String(totalParcerias)} rotulo={`parcerias, ${comValor} com valor em fonte aberta`} />
@@ -73,7 +91,7 @@ export default async function PaginaFinanciadores() {
             valor={total ? `R$ ${(total / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi` : "—"}
             rotulo="em valores divulgados (fontes abertas)"
           />
-          <Numero valor={String(renovar.length)} rotulo="parcerias vigentes terminando em até 18 meses" />
+          {modo.dev && <Numero valor={String(renovar.length)} rotulo="parcerias vigentes terminando em até 18 meses" />}
         </section>
 
         {renovar.map(({ f, p }) => {
@@ -106,7 +124,7 @@ export default async function PaginaFinanciadores() {
               <p className="text-sm text-suave">{TIPOS[t].dica}</p>
             </header>
             <div className="grid gap-4 lg:grid-cols-2">
-              {FINANCIADORES.filter((f) => f.tipo === t).sort(ordenar).map((f) => (
+              {lista.filter((f) => f.tipo === t).sort(ordenar).map((f) => (
                 <CartaoFinanciador key={f.id} f={f} editais={editaisDe.get(f.id) ?? []} />
               ))}
             </div>
@@ -194,8 +212,9 @@ function CartaoFinanciador({ f, editais }: { f: Financiador; editais: Oportunida
 
 function BlocoParceria({ p }: { p: Parceria }) {
   const ano = (d?: string) => d?.slice(0, 4);
+  // Sem vigência (versão para visitante): fica só o ano da assinatura, se divulgado.
   const periodo = !p.inicio
-    ? "período a confirmar"
+    ? ano(p.assinatura) ?? ""
     : !p.termino
       ? ano(p.inicio)
       : ano(p.inicio) === ano(p.termino)
