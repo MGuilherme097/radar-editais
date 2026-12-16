@@ -27,3 +27,33 @@ export function tokenValido(token: string | null | undefined) {
   if (!senhaConfigurada()) return true;
   return Boolean(token) && iguais(Buffer.from(token!), Buffer.from(tokenDaSessao()));
 }
+
+// ---------------------------------------------------------------------------
+// Modo proprietário (dev): segunda senha, só de quem cuida do app.
+//
+// Quem entra com SENHA_DEV ganha a sessão normal da equipe MAIS o cookie radar_dev,
+// que libera os avisos técnicos (fontes com falha, erros da coleta, tabela das fontes).
+// Quem entra com SENHA_EQUIPE vê só a interface de uso.
+// Sem SENHA_EQUIPE (máquina local) todo mundo é proprietário. Sem SENHA_DEV na Vercel, ninguém é.
+// ---------------------------------------------------------------------------
+
+export const COOKIE_DEV = "radar_dev";
+/** "Ver como a equipe": o proprietário esconde os avisos técnicos para conferir a tela da equipe. */
+export const COOKIE_PREVIA = "radar_previa";
+
+export const devConfigurado = () => Boolean(process.env.SENHA_DEV);
+
+const hmacDev = (texto: string) => createHmac("sha256", process.env.SENHA_DEV ?? "").update(texto).digest();
+
+/** Valor do cookie radar_dev. Trocar SENHA_DEV desliga o modo em todos os navegadores. */
+export const tokenDev = () => hmacDev("radar-editais:dev:v1").toString("hex");
+
+export const senhaDevConfere = (senha: string) =>
+  devConfigurado() && iguais(hmacDev(`senha:${senha}`), hmacDev(`senha:${process.env.SENHA_DEV}`));
+
+/** true se este navegador é do proprietário. */
+export function tokenDevValido(token: string | null | undefined) {
+  if (!senhaConfigurada()) return true;
+  if (!devConfigurado()) return false;
+  return Boolean(token) && iguais(Buffer.from(token!), Buffer.from(tokenDev()));
+}
